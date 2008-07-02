@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="src/main/java"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.utils"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.registry"/>
+	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/bounce/bounce/0.11/bounce-0.11.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>
