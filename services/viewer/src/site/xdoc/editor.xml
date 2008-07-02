@@ -1,0 +1,122 @@
+<document>
+
+  <properties>
+    <author email="info@xngr.org">Edwin Dankert</author>
+	  <title>Editor</title>
+  </properties>
+
+  <head>
+		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+	  <meta http-equiv="Content-Language" content="EN"/>
+	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
+	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
+  </head>
+
+  <body>
+		<div class="adsense">
+		  	<script type="text/javascript" src="js/google.js"/>
+				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
+  	</div>
+    <section name="XML Editor">
+      <p>The <b>XML Editor</b> component is a text-based XML editor and can be used to 
+edit XML Documents in the XNGR XML Browser application. The editor has all basic 
+functionality needed for a XML Editor. Besides the normal editing actions like 
+Cut, Copy, Paste, Find, Goto and Undo/Redo, it also supports any documents encoded in UTF-8, 
+syntax highlighting, automatic tag completion and indentation, block indentation and the 
+XML Document can be validated against a XML Schema or DTD.</p>
+
+<img src="images/Editor.gif" alt="Editor Screen-shot" align="center"/>
+</section>
+
+<section name="Features">
+<subsection name="Tag Selected Text &#160;&#160;&#160;(Ctrl-T)">
+<p>To set tags around selected text, invoke the <b>Tag...</b> option, this will open 
+a dialog which allows you to set a name for the tag.
+</p>
+</subsection>
+<subsection name="Comment Selected Text &#160;&#160;&#160;(Ctrl-K)">
+<p>To comment-out text, select the text you want to comment and invoke the <b>Comment</b> option.</p>
+</subsection>
+<subsection name="Format Document &#160;&#160;&#160;(F4)">
+<p>The document can be formatted by using the <b>Format</b> option. The XML Document has to 
+be <a href="#wellformed">well-formed</a> or <a href="#valid">valid</a> for the formatting option to work. 
+The formatting style can be changed in the preferences to allow for indentation of 
+elements with mixed content.</p>
+<p>
+Indent Mixed Content:
+<pre><code>&lt;text&gt;
+  This 
+  &lt;i&gt;text&lt;/i&gt; 
+  gives an example of what happens when the 
+  &lt;b&gt;Indent Mixed Content&lt;/b&gt;
+  preference is enabled.
+&lt;/text&gt;</code></pre>
+Do not Indent Mixed Content:
+<pre><code>&lt;text&gt;
+This &lt;i&gt;text&lt;/i&gt; gives an example of what happens when the
+&lt;b&gt;Indent Mixed Content&lt;/b&gt; preference is not enabled.
+&lt;/text&gt;</code></pre>
+</p>
+</subsection>
+<subsection name="Automatic Tag Completion">
+<p>This feature automatically creates an end-tag after a start-tag has been entered. 
+<i>Automatic tag completion can be turned off in the preferences.</i></p>
+</subsection>
+<subsection name="Block (Un)Indentation &#160;&#160;&#160;((Shift)-TAB)">
+<p>Block Indentation, indents or unindents a line or selected lines by a number of spaces.
+<i>The number of spaces for (un)indentation can be set in the preferences.</i></p>
+</subsection>
+<subsection name="Automatic Indentation">
+<p>Automatically indents the next line.</p>
+</subsection>
+<subsection name="Validate against a DTD">
+<p><a href="#valid">Validate</a> the XML against the defined DTD.</p>
+<p>To validate against a DTD, the DTD needs to be defined in the document using the DOCTYPE element, like this:
+<pre><code>&lt;!DOCTYPE test PUBLIC "http://test.org//1.0" "http://test.org/test.dtd"&gt;</code></pre>
+</p>
+</subsection>
+<subsection name="Validate against a XML Schema">
+<p><a href="#valid">Validate</a> the XML against the defined XML Schema.</p>
+<p>
+A Schema can be defined in XML like this for a Schema without namespaces:
+<pre><code>&lt;test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="http://test.org/test.xsd"/&gt;</code></pre>
+like this for a schema with namespaces:
+<pre><code>&lt;test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://test.org/test.xsd"
+    xmlns="http://test.org/"/&gt;</code></pre>
+</p>
+</subsection>
+<subsection name="Well-Formed XML">
+<p>
+<a name="wellformed"></a>A well-formed XML document is a XML document that has matching start- 
+and end-tags or correct 
+empty-element tags and no overlapping markup. Well-formedness does not check for any rules 
+as identified by the associated DTD or Schema and needs all entity references to be resolved. 
+The XML Editor has an extended set of common built-in entities, this set is used when checking 
+for well-formedness. So the parser will not complain when it encounters any of the following 
+entities: <code>&amp;copy;</code>, <code>&amp;euro;</code>, <code>&amp;quot;</code> etc...
+</p>
+<p>
+To check for well-formedness, make sure the <b>Valid</b> option is disabled 
+when parsing the document.<br/>
+<i>Note: A document is also parsed when saved and formatted.</i>
+</p>
+</subsection>
+<subsection name="Valid XML">
+<p>
+<a name="valid"></a>A Valid XML document is a <a href="#wellformed">well-formed</a> XML document that is 
+validated against the rules defined by the associated DTD or Schema and needs all entity 
+references to be resolved. The extended set of common built-in entities, is not used for 
+validation, so all entity references need to be defined in the associated DTD. 
+</p>
+<p>
+To Validate an XML Document, make sure the <b>Valid</b> option is enabled 
+when parsing the document.<br/>
+<i>Note: A document is also parsed when saved and formatted.</i>
+</p>
+</subsection>
+</section>
+  </body>
+</document>

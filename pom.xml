@@ -1,0 +1,103 @@
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.xngr</groupId>
+  <artifactId>overall</artifactId>
+  <packaging>pom</packaging>
+  <version>2.0-beta-1</version>
+  <name>XNGR XML Browser</name>
+  <url>http://www.xngr.org</url>
+  <description>XNGR XML Browser</description>
+  <issueManagement>
+    <system>Bugzilla</system>
+    <url>http://sourceforge.net/tracker/?atid=445486&amp;group_id=46235&amp;func=browse</url>
+  </issueManagement>
+  <inceptionYear>2002</inceptionYear>
+  <modules>
+    <module>service</module>
+    <module>registry</module>
+    <module>manager</module>
+    <module>explorer</module>
+    <module>services</module>
+    <module>utils</module>
+  </modules>
+  <mailingLists>
+    <mailingList>
+      <name>XNGR Development List</name>
+      <subscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-development</subscribe>
+      <unsubscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-development</unsubscribe>
+      <post>mailto:xngr-development@lists.sourceforge.net</post>
+      <archive>http://sourceforge.net/mailarchive/forum.php?forum_name=xngr-development</archive>
+    </mailingList>
+    <mailingList>
+      <name>XNGR User List</name>
+      <subscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-user</subscribe>
+      <unsubscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-user</unsubscribe>
+      <post>mailto:xngr-user@lists.sourceforge.net</post>
+      <archive>http://sourceforge.net/mailarchive/forum.php?forum_name=xngr-user</archive>
+    </mailingList>
+  </mailingLists>
+  <developers>
+    <developer>
+      <id>edankert</id>
+      <name>Edwin Dankert</name>
+      <email>edankert@gmail.com</email>
+      <url>http://www.edankert.com/</url>
+      <organization/>
+      <roles>
+        <role>Java Developer</role>
+        <role>Administrator</role>
+      </roles>
+    </developer>
+  </developers>
+  <licenses>
+    <license>
+      <name>Mozzila Public License 1.1</name>
+      <url>http://www.mozilla.org/MPL/MPL-1.1.html</url>
+    </license>
+  </licenses>
+  <scm>
+    <connection>scm:cvs:pserver:anonymous@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</connection>
+    <developerConnection>scm:cvs:ext:developername@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</developerConnection>
+    <url>http://xngr.cvs.sourceforge.net/xngr/</url>
+  </scm>
+  <organization>
+    <name>Edwin Dankert</name>
+    <url>http://www.edankert.com</url>
+  </organization>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-site-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>site</goal>
+            </goals> 
+          </execution>
+        </executions>
+      </plugin>
+<!--
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <source>1.5</source>
+          <target>1.5</target>
+        </configuration>
+      </plugin>
+-->
+      <plugin>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>2.2-beta-1</version>
+        <configuration>
+          <descriptors>
+            <descriptor>src/main/assembly/distribution.xml</descriptor>
+          </descriptors>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
