@@ -1,0 +1,423 @@
+<document>
+
+  <properties>
+    <author email="info@xngr.org">Edwin Dankert</author>
+	  <title>Examples</title>
+  </properties>
+
+  <head>
+		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+	  <meta http-equiv="Content-Language" content="EN"/>
+	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
+	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
+  </head>
+
+  <body>
+		<div class="adsense">
+		  	<script type="text/javascript" src="js/google.js"/>
+				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
+  	</div>
+    <section name="Simple Example"><a name="Simple"></a>
+<p>To start developing a new service can be very simple, for a service that displays 
+"Hello World [arguments]" on the command-line when opened from the desktop, just 
+follow the next steps:</p>
+<subsection name="Step 1">
+<p>Create the file <code>SimpleService.java</code> and copy the next code in there:</p>
+<p><source>
+import org.xngr.*;
+
+public class SimpleService extends <a href="api/org/xngr/XService.html">XService</a> {
+  public void open( String[] arguments) {
+    System.out.println( "Hello World: ["+arguments[0]+"]");
+  }
+
+  public boolean close() {
+    return true;
+  }
+
+  // Does not register an action with any element-type
+  public <a href="api/org/xngr/XAction.html">XAction</a>[] getActions( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { return null;}
+
+  // Is not associated with an element-type
+  public void open( <a href="api/org/xngr/XElement.html">XElement</a> element) {}
+  public <a href="api/org/xngr/XDecorator.html">XDecorator</a> getDecorator( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { return null;}
+}
+</source></p>
+</subsection>
+
+<subsection name="Step 2">
+<p>Compile the java file and make sure that <code>xngr.jar</code> file is included in 
+the classpath.</p>
+</subsection>
+
+<subsection name="Step 3">
+<p>Create a <code>service.xml</code> file that needs to contain the following elements:</p>
+<p><source>
+&lt;service-description xmlns="urn:xngr.org:service.v01"&gt;
+  &lt;title&gt;Simple Service&lt;/title&gt;
+  &lt;description&gt;The Simple Service Description&lt;/description&gt;
+  &lt;argument&gt;Arguments&lt;/argument&gt;
+  &lt;icon&gt;/icons/SimpleIcon.gif&lt;/icon&gt;
+  &lt;author&gt;Author&lt;/author&gt;
+  &lt;reference&gt;Website&lt;/reference&gt;
+  &lt;version&gt;01&lt;/version&gt;
+  &lt;copyright&gt;Copyright (C) 2002 - 2008 Author&lt;/copyright&gt;
+  &lt;service>SimpleService&lt;/service&gt;
+&lt;/service-description&gt;
+</source></p>
+
+<p>Note: for a complete description and to verify the <code>service.xml</code> file, 
+see the <code>service-description.dtd</code> file, this file can be found in the 
+installation directory.
+</p>
+</subsection>
+
+<subsection name="Step 4">
+<p>Create an icon for the service!</p>
+</subsection>
+
+<subsection name="Step 5">
+<p>Jar everything correctly together in a <code>.jar</code> file.<br/>
+Use the command-line: '<code>jar cvf simple.jar .</code>'</p>
+
+<p>The directory structure for the <code>simple.jar</code> file should look 
+like this:<br/>
+<code>
+/service.xml<br/>
+/meta-inf/Manifest.mf<br/>
+SimpleService.class<br/>
+icons/SimpleIcon.gif<br/>
+...<br/>
+</code>
+</p>
+</subsection>
+
+<subsection name="Step 6">
+<p>Add the simple service to the XNGR XML Browser desktop.</p>
+</subsection>
+
+<p>An example service like this together with the sources can be found in the 
+service examples
+<a href="http://sourceforge.net/project/showfiles.php?group_id=46235">downloads</a>.</p>
+</section>
+
+<section name="Associated Service Example">
+<p>A Service can associate itself with a specific element-type, this can also 
+be done very easily, as the next steps will show. The <b>bold</b> parts are used to 
+highlight the differences from the <a href="#Simple">simple example</a>.</p>
+<subsection name="Step 1">
+<p>Create the file <code>AssociatedService.java</code> and copy the next code in there:</p>
+<p><source>
+import org.xngr.*;
+
+public class AssociatedService extends <a href="api/org/xngr/XService.html">XService</a> {
+  <b>// Creates an element-type as used by the examples.
+  private static final ElementType ADDRESS_TYPE = 
+      new <a href="api/org/xngr/XElementType.html">XElementType</a>( "address", "urn:xngr.org:example.address.v01");
+  private AddressDecorator addressDecorator = null;
+  
+  public AssociatedService() {
+    // Create the initial Decorator
+    addressDecorator = new AddressDecorator();
+  }</b>
+
+  public void open( String[] arguments) {
+    System.out.println( "Hello World: ["+arguments[0]+"]");
+  }
+
+  public boolean close() {
+    return true;
+  }
+
+  // Does not register an action with any element-type
+  public <a href="api/org/xngr/XAction.html">XAction</a>[] getActions( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { return null;}
+
+  <b>public void open( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    System.out.println("Hello World: "+element);
+  }
+  
+  public <a href="api/org/xngr/XDecorator.html">XDecorator</a> getDecorator( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { 
+    if ( type.equals( ADDRESS_TYPE)) {
+      return addressDecorator;
+    }
+    return null;
+  }</b>
+}
+</source></p>
+</subsection>
+
+<subsection name="Step 1.1">
+<p><b>Create the file <code>AddressDecorator.java</code> and copy the next code in there:</b></p>
+<p><source><b>
+import org.xngr.*;
+
+public class AddressDecorator implements <a href="api/org/xngr/XDecorator.html">XDecorator</a> {
+  private ImageIcon icon = null;
+
+  public AddressDecorator() {
+    // Load the icon for the decorator
+    icon = new ImageIcon( 
+            getClass().getResource( "/icons/AddressIcon.gif"));
+  }
+
+  public String getName( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    // Get the information for the name out of the element.
+    return element.getElement( "firstname").getValue()+" "+
+              element.getElement( "lastname").getValue();
+  }
+
+  public String getDescription( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    // Discard the element and just return the String.
+    return "Example Address";
+  }
+
+  public ImageIcon getIcon( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    // Discard the element and just return the icon.
+    return icon;
+  }
+}
+</b></source></p>
+</subsection>
+
+<subsection name="Step 2">
+<p>Compile the java files and make sure that <code>xngr.jar</code> file is included in 
+the classpath.</p>
+</subsection>
+
+<subsection name="Step 3">
+<p>Create a <code>service.xml</code> file that needs to contain the following elements:</p>
+<p><source>
+&lt;service-description xmlns="urn:xngr.org:service.v01"&gt;
+  &lt;title&gt;Simple Associated Service&lt;/title&gt;
+  &lt;description&gt;The Simple Associated Service Description&lt;/description&gt;
+  &lt;argument&gt;Arguments&lt;/argument&gt;
+  &lt;icon&gt;/icons/SimpleAssociatedIcon.gif&lt;/icon&gt;
+  &lt;author&gt;Author&lt;/author&gt;
+  &lt;reference&gt;Website&lt;/reference&gt;
+  &lt;version&gt;01&lt;/version&gt;
+  &lt;copyright&gt;Copyright (C) 2002 - 2008 Author&lt;/copyright&gt;
+  &lt;service>AssociatedService&lt;/service&gt;
+  <b>&lt;element-type&gt;
+    &lt;localname&gt;address&lt;/localname&gt;
+    &lt;namespace&gt;urn:xngr.org:example.address.v01&lt;/namespace&gt;
+  &lt;/element-type&gt;</b>
+&lt;/service-description&gt;
+</source></p>
+
+<p>Note: for a complete description and to verify the <code>service.xml</code> file, 
+see the <code>service-description.dtd</code> file, this file can be found in the 
+installation directory.
+</p>
+</subsection>
+
+<subsection name="Step 4">
+<p>Create an icon for the service <b>and create an icon for the decorator</b>!</p>
+</subsection>
+
+<subsection name="Step 5">
+<p>Jar everything correctly together in a <code>.jar</code> file.<br/>
+Use the command-line: '<code>jar cvf associated.jar .</code>'</p>
+
+<p>The directory structure for the <code>associated.jar</code> file should look 
+like this:<br/>
+<code>
+/service.xml<br/>
+/meta-inf/Manifest.mf<br/>
+AssociatedService.class<br/>
+<b>AddressDecorator.class</b><br/>
+/icons/SimpleAssociatedIcon.gif<br/>
+<b>/icons/AddressIcon.gif</b><br/>
+...<br/>
+</code>
+</p>
+</subsection>
+
+<subsection name="Step 6">
+<p>Add the simple associated service to the XNGR XML Browser desktop and add the example 
+XML document as can be found in the examples to the XNGR XML Browser explorer.</p>
+</subsection>
+</section>
+<section name="Action Service Example">
+<p>A Service can add an action to an element-type, as the next steps will show. 
+The <b>bold</b> parts are used to highlight the differences from the <a href="#Simple">simple example</a>.</p>
+<subsection name="Step 1">
+<p>Create the file <code>ActionService.java</code> and copy the next code in there:</p>
+<p><source>
+import org.xngr.*;
+
+public class ActionService extends <a href="api/org/xngr/XService.html">XService</a> {
+  <b>// Creates an element-type as used by the examples.
+  private static final ElementType ADDRESS_TYPE = 
+      new <a href="api/org/xngr/XElementType.html">XElementType</a>( "address", "urn:xngr.org:example.address.v01");
+  private XAction[] actions = null;
+  
+  public ActionService() {
+    // Create the initial Action
+    actions = new XAction[] { new AddressAction() };
+  }</b>
+
+  public void open( String[] arguments) {
+    System.out.println( "Hello World: ["+arguments[0]+"]");
+  }
+
+  public boolean close() {
+    return true;
+  }
+
+  <b>public <a href="api/org/xngr/XAction.html">XAction</a>[] getActions( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { 
+    if ( type.equals( ADDRESS_TYPE)) {
+      return actions;
+    }
+
+    return null;
+  }</b>
+  
+  // Is not associated with an element-type
+  public void open( <a href="api/org/xngr/XElement.html">XElement</a> element) {}
+  public <a href="api/org/xngr/XDecorator.html">XDecorator</a> getDecorator( <a href="api/org/xngr/XElementType.html">XElementType</a> type) { return null;}
+}
+</source></p>
+</subsection>
+
+<subsection name="Step 1.1">
+<p><b>Create the file <code>AddressAction.java</code> and copy the next code in there:</b></p>
+<p><source><b>
+import org.xngr.*;
+
+public class AddressAction implements <a href="api/org/xngr/XAction.html">XAction</a> {
+  private ImageIcon icon = null;
+
+  public AddressAction() {
+    // Load the icon for the decorator
+    icon = new ImageIcon( 
+            getClass().getResource( "/icons/AddressIcon.gif"));
+  }
+
+  public void execute( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    System.out.println("Hello World ["+element+"]");
+  }
+
+  public boolean isEnabled( <a href="api/org/xngr/XElement.html">XElement</a> element) {
+    // Always enabled.
+    return true;
+  }
+
+  public String getName() {
+    return "Address Action";
+  }
+
+  public String getDescription() {
+    return "An example action for the example address element.";
+  }
+
+  public ImageIcon getIcon() {
+    return icon;
+  }
+}
+</b></source></p>
+</subsection>
+
+<subsection name="Step 2">
+<p>Compile the java files and make sure that <code>xngr.jar</code> file is included in 
+the classpath.</p>
+</subsection>
+
+<subsection name="Step 3">
+<p>Create a <code>service.xml</code> file that needs to contain the following elements:</p>
+<p><source>
+&lt;service-description xmlns="urn:xngr.org:service.v01"&gt;
+  &lt;title&gt;Simple Action Service&lt;/title&gt;
+  &lt;description&gt;The Simple Action Service Description&lt;/description&gt;
+  &lt;argument&gt;Arguments&lt;/argument&gt;
+  &lt;icon&gt;/icons/SimpleActionIcon.gif&lt;/icon&gt;
+  &lt;author&gt;Author&lt;/author&gt;
+  &lt;reference&gt;website&lt;/reference&gt;
+  &lt;version&gt;01&lt;/version&gt;
+  &lt;copyright&gt;Copyright (C) 2002 - 2008 Author&lt;/copyright&gt;
+  &lt;service&gt;ActionService&lt;/service&gt;
+  &lt;service&gt;ActionService&lt;/service&gt;
+  
+&lt;/service-description&gt;
+</source></p>
+
+<p>Note: for a complete description and to verify the <code>service.xml</code> file, 
+see the <code>service-description.dtd</code> file, this file can be found in the 
+installation directory.
+</p>
+</subsection>
+
+<subsection name="Step 4">
+<p>Create an icon for the service <b>and create an icon for the action</b>!</p>
+</subsection>
+
+<subsection name="Step 5">
+<p>Jar everything correctly together in a <code>.jar</code> file.<br/>
+Use the command-line: '<code>jar cvf associated.jar .</code>'</p>
+
+<p>The directory structure for the <code>associated.jar</code> file should look 
+like this:<br/>
+<code>
+/service.xml<br/>
+/meta-inf/Manifest.mf<br/>
+ActionService.class<br/>
+<b>AddressAction.class</b><br/>
+/icons/SimpleActionIcon.gif<br/>
+<b>/icons/AddressIcon.gif</b><br/>
+...<br/>
+</code>
+</p>
+</subsection>
+
+<subsection name="Step 6">
+<p>Add the simple action service to the XNGR XML Browser desktop and add the example 
+XML document as can be found in the examples to the XNGR XML Browser explorer.</p>
+</subsection>
+</section>
+<section name="Service Extension Example">
+<p>A Service can be extended with external packages. This allows the 'service-developer' 
+to specify a 'classpath' for the service.</p>
+<p>The jar files specified as extensions can access:<br/>
+- the classes for the service,<br/>
+- other jar files specified as an extension for the same service,<br/>
+- the xngr classes,<br/>
+- the classes defined on the classpath.<br/></p>
+<p>
+An extension can be defined by specifying the relative paths to the extension .jar 
+files in the <code>service.xml</code> file:</p>
+
+<p><source>
+&lt;service-description xmlns="urn:xngr.org:service.v01"&gt;
+  &lt;title&gt;Extension Service&lt;/title&gt;
+  &lt;description&gt;The Extension Service Description&lt;/description&gt;
+  &lt;argument&gt;Arguments&lt;/argument&gt;
+  &lt;icon&gt;/icons/SimpleExtensionIcon.gif&lt;/icon&gt;
+  &lt;author&gt;Author&lt;/author&gt;
+  &lt;reference&gt;website&lt;/reference&gt;
+  &lt;version&gt;01&lt;/version&gt;
+  &lt;copyright&gt;Copyright (C) 2002 - 2008 Author&lt;/copyright&gt;
+  &lt;service&gt;ExtensionService&lt;/service&gt;
+  <b>&lt;extension&gt;lib/extension.jar&lt;/extension&gt;
+  &lt;extension&gt;../extension2.jar&lt;/extension&gt;</b>
+&lt;/service-description&gt;
+</source></p>
+
+<p>Note: for a complete description and to verify the <code>service.xml</code> file, 
+see the <code>service-description.dtd</code> file, this file can be found in the 
+installation directory.
+</p>
+</section>
+
+<section name="Security">
+<p>The services need to be able to run in a secure environment, therefor a 
+Securtiy Manager has been installed this Security Manager does not allow a 
+service to:<br/>
+- call <code>System.exit()</code>,<br/>
+- install a SecurityManager,<br/>
+- override system classes.<br/>
+</p>
+<p>To change the overall security for your machine please edit the <code>policy</code> 
+file. You can find this file in the installation directory.</p>
+</section>
+</body>
+</document>
