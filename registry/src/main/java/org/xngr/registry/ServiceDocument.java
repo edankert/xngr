@@ -21,7 +21,6 @@
 package org.xngr.registry;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.w3c.dom.Document;
@@ -48,29 +47,23 @@ public class ServiceDocument {
 	 *
 	 * @param document the dom4j document.
 	 */
-	public ServiceDocument( Document document) {
+	public ServiceDocument(Document document) {
 		this.document = document;
 
-		List list = getElements(document, "element-type");
+		List<Element> list = getElements(document, "element-type");
 		
-		if ( list.size() > 0) {
-			Iterator elements = list.iterator();
-			elementTypes = new ElementType[ list.size()];
-			
-			for ( int i = 0; i < list.size(); i++) {
-				elementTypes[i] = new ElementType( (Element)elements.next());
-			}
+		elementTypes = new ElementType[list.size()];
+		
+		for (int i = 0; i < list.size(); i++) {
+			elementTypes[i] = new ElementType(list.get(i));
 		}
 
-		List exts = getElements(document, "extension");
+		List<Element> exts = getElements(document, "extension");
 
-		if ( exts.size() > 0) {
-			Iterator elements = exts.iterator();
-			extensions = new String[exts.size()];
-			
-			for ( int i = 0; i < exts.size(); i++) {
-				extensions[i] = ((Element)elements.next()).getNodeValue();
-			}
+		extensions = new String[exts.size()];
+		
+		for (int i = 0; i < exts.size(); i++) {
+			extensions[i] = exts.get(i).getNodeValue();
 		}
 	}
 	

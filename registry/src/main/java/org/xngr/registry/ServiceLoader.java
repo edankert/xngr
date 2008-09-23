@@ -79,8 +79,8 @@ public class ServiceLoader extends JarClassLoader {
      * @exception ClassNotFoundException the jar file did not contain
      *            the class.
      */
-    public Class findClass( String name) throws ClassNotFoundException {
-		Class result = null;
+    public Class<?> findClass( String name) throws ClassNotFoundException {
+		Class<?> result = null;
 
 		try {
 			// Finds the class in the service .jar file.

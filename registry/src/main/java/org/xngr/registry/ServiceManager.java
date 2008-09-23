@@ -20,6 +20,7 @@
  */
 package org.xngr.registry;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -39,7 +40,6 @@ import org.xngr.registry.properties.ElementTypeProperties;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ServiceManager {
-	private static final boolean DEBUG = false;
 	private EventListenerList listeners = null;
 	private List<ExchangerService> services = null;
 	private HashMap<QName, ElementTypeHandler> handlers = null;
@@ -48,20 +48,28 @@ public class ServiceManager {
 	 * Initialises the service manager.
 	 */
 	public ServiceManager() {
-		if (DEBUG) System.out.println( "ServiceManager.ServiceManager()");
 		services = new ArrayList<ExchangerService>();
 		handlers = new HashMap<QName, ElementTypeHandler>();
 		listeners = new EventListenerList();
 	}
 	
 	/** 
+	 * Initialises the service manager with a list of service URIs.
+	 * 
+	 * @param serviceURIs a list of uris which point to either service jars or directories.
+	 */
+	public ServiceManager(List<URI> serviceURIs) {
+		services = new ArrayList<ExchangerService>();
+		handlers = new HashMap<QName, ElementTypeHandler>();
+		listeners = new EventListenerList();
+	}
+
+	/** 
 	 * Returns a vector of all the available services.
 	 *
 	 * @return the services.
 	 */
 	public List<ExchangerService> getServices() {
-		if (DEBUG) System.out.println( "ServiceManager.getServices()");
-
 		return services;
 	}
 	
@@ -82,8 +90,6 @@ public class ServiceManager {
 	 * @param service the to be added service.
 	 */
 	public void add( ExchangerService service) {
-		if (DEBUG) System.out.println( "ServiceManager.add( "+service+")");
-
 		// Check the service, if duplicate location don't add...
 		services.add(service);
 
@@ -125,15 +131,13 @@ public class ServiceManager {
 			}
 		}
 		
-		fireServiceAdded( service);
+		fireServiceAdded(service);
 	}
 
 	/** 
 	 * Sends a close event to all the services.
 	 */
 	public void close() {
-		if (DEBUG) System.out.println( "ServiceManager.close()");
-
 		for (int i = 0; i < services.size(); i++) {
 			services.get(i).close();
 		}
@@ -145,9 +149,7 @@ public class ServiceManager {
 	 *
 	 * @param service the to be removed service.
 	 */
-	public void remove( ExchangerService service) {
-		if (DEBUG) System.out.println( "ServiceManager.remove( "+service+")");
-		
+	public void remove(ExchangerService service) {
 		// Inform the service that it should close ...
 		service.close();
 		
@@ -155,13 +157,12 @@ public class ServiceManager {
 		services.remove(service);
 		
 		// Remove the actions for this service from all element-type handlers.
-		removeActions( service);
+		removeActions(service);
 		
 		// Remove the service from the associated list of services...
 		List<ElementTypeProperties> elementTypes = service.getElementTypeProperties();
 
-		for ( int i = 0; i < elementTypes.size(); i++) {
-			ElementTypeProperties props = elementTypes.get(i);
+		for (ElementTypeProperties props : elementTypes) {
 			QName qname = new QName(props.getLocalname(), props.getNamespace());
 
 			ElementTypeHandler handler = handlers.get(qname);
@@ -242,7 +243,6 @@ public class ServiceManager {
 	 * @param service the removed service.
 	 */
 	protected void fireServiceRemoved(ExchangerService service) {
-		if (DEBUG) System.out.println( "ServiceManager.fireServiceRemoved( "+service+")");
 		// Guaranteed to return a non-null array
 		Object[] list = listeners.getListenerList();
 		
@@ -261,7 +261,6 @@ public class ServiceManager {
 	 * @param service the added service.
 	 */
 	protected void fireServiceAdded( ExchangerService service) {
-		if (DEBUG) System.out.println( "ServiceManager.fireServiceAdded( "+service+")");
 		// Guaranteed to return a non-null array
 		Object[] list = listeners.getListenerList();
 		
@@ -368,11 +367,11 @@ public class ServiceManager {
         QName[] result = null;
 		
 		if ( list != null && list.size() > 0) {
-			Iterator types = list.iterator();
+			Iterator<QName> types = list.iterator();
 			result = new QName[list.size()];
 			
 			for ( int i = 0; i < list.size(); i++) {
-				result[i] = (QName)types.next();
+				result[i] = types.next();
 			}
 		}
 		
@@ -451,7 +450,8 @@ public class ServiceManager {
          *
          * @return true when equal.
          */ 
-        public boolean equals( Object object) {
+        @Override
+		public boolean equals( Object object) {
             boolean result = false;
             
             if ( object != null && object instanceof QName) {
@@ -479,7 +479,8 @@ public class ServiceManager {
          *
          * @return the code.
          */
-        public int hashCode() {
+        @Override
+		public int hashCode() {
             return universalname.hashCode();
         }
         
@@ -488,7 +489,8 @@ public class ServiceManager {
          *
          * @return the universal name.
          */
-        public String toString() {
+        @Override
+		public String toString() {
             return universalname;
         }
         

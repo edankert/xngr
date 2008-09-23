@@ -24,7 +24,7 @@
     </moduleSet>
     <moduleSet>
       <includes>
-        <include>bounce:bounce</include>
+        <include>felix:felix-main</include>
         <include>org.xngr:registry</include>
         <include>org.xngr:xngr</include>
         <include>org.xngr:utils</include>
@@ -101,7 +101,20 @@
 -->
   <dependencySets>
     <dependencySet>
+      <outputDirectory>bundles</outputDirectory>
+      <includes>
+        <include>felix:felix-bundlerepository</include>
+        <include>felix:felix-shell</include>
+        <include>felix:felix-shell-tui</include>
+      </includes>
+      <unpack>false</unpack>
+      <scope>runtime</scope>
+    </dependencySet>
+    <dependencySet>
       <outputDirectory>lib</outputDirectory>
+      <includes>
+        <include>bounce:bounce</include>
+      </includes>
       <unpack>false</unpack>
       <scope>runtime</scope>
     </dependencySet>

@@ -89,7 +89,15 @@
         </configuration>
       </plugin>
 -->
-      <plugin>
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-project-info-reports-plugin</artifactId>
+    <version>2.0</version>
+    <configuration>
+        <dependencyLocationEnabled>false</dependencyLocationEnabled>
+    </configuration>
+ </plugin>
+       <plugin>
         <artifactId>maven-assembly-plugin</artifactId>
         <version>2.2-beta-1</version>
         <configuration>
@@ -100,4 +108,33 @@
       </plugin>
     </plugins>
   </build>
+  <dependencies>
+    <dependency>
+      <groupId>felix</groupId>
+      <artifactId>felix-main</artifactId>
+      <version>1.2.1</version>
+    </dependency>    
+    <dependency>
+      <groupId>felix</groupId>
+      <artifactId>felix-bundlerepository</artifactId>
+      <version>1.2.0</version>
+    </dependency>    
+    <dependency>
+      <groupId>felix</groupId>
+      <artifactId>felix-shell</artifactId>
+      <version>1.0.2</version>
+    </dependency>    
+    <dependency>
+      <groupId>felix</groupId>
+      <artifactId>felix-shell-tui</artifactId>
+      <version>1.0.2</version>
+    </dependency>    
+  </dependencies>
+  <repositories>
+    <repository>
+      <id>local</id>
+      <name>local repository</name>
+      <url>file:repository</url>
+    </repository>
+  </repositories>
 </project>

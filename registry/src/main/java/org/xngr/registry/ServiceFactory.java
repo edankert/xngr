@@ -32,7 +32,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.bounce.JarClassLoader;
 import org.w3c.dom.Document;
 import org.xngr.XService;
-import org.xngr.registry.properties.ConfigurationProperties;
 import org.xngr.registry.properties.ServiceProperties;
 
 /**
@@ -79,7 +78,7 @@ public class ServiceFactory {
 	 *
 	 * @return the Service object.
 	 */
-	public ExchangerService createService(ConfigurationProperties properties, URL url) throws InvalidServiceException {
+	public ExchangerService createService(Document properties, URL url) throws InvalidServiceException {
 		if (DEBUG) System.out.println( "ServiceFactory.createService( "+url+")");
 
 		return load(url, properties, null);
@@ -120,7 +119,7 @@ public class ServiceFactory {
 	}
 
 	// loads the service for the url and properties supplied.
-	private ExchangerService load( URL url, ConfigurationProperties config, ServiceProperties properties) throws InvalidServiceException { 
+	private ExchangerService load(URL url, Document config, ServiceProperties properties) throws InvalidServiceException { 
 		if (DEBUG) System.out.println("ServiceLoader( "+url+", "+properties+")");
 
 		XService service			= null;
@@ -146,8 +145,8 @@ public class ServiceFactory {
 					}
 				}
 					
-				Class c = loader.loadClass( document.getService()); // ClassNotFoundException
-				service = (XService) c.newInstance(); // InstantiationException, IllegalAccessException
+				Class<?> c = loader.loadClass(document.getService()); // ClassNotFoundException
+				service = (XService)c.newInstance(); // InstantiationException, IllegalAccessException
 			} catch ( IOException ioe) {
 				throw new InvalidServiceException( "Could not open URL: "+url, ioe);
 	//		} catch ( JDOMException jde) {
@@ -167,7 +166,7 @@ public class ServiceFactory {
 		
 		// Create the properties...
 		if (properties == null && config != null) {
-			properties = new ServiceProperties(config.getDocument(), document.getTitle(), document.getDescription(), document.getIcon(), url.toExternalForm(), document.getArgument());
+			properties = new ServiceProperties(config, document.getTitle(), document.getDescription(), document.getIcon(), url.toExternalForm(), document.getArgument());
 			ServiceDocument.ElementType[] types = document.getElementTypes();
 			
 			if ( types != null) {

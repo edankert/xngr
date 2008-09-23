@@ -25,10 +25,10 @@ import java.util.HashMap;
 
 import javax.swing.JToolBar;
 
+import org.w3c.dom.Document;
 import org.xngr.registry.ExchangerService;
 import org.xngr.registry.ServiceListener;
 import org.xngr.registry.ServiceManager;
-import org.xngr.registry.properties.ConfigurationProperties;
 import org.xngr.manager.service.AddServiceAction;
 import org.xngr.manager.service.DeleteServiceAction;
 import org.xngr.manager.service.ServicePropertiesAction;
@@ -48,7 +48,6 @@ public class DesktopController implements ServiceListener {
 
 	private HashMap<ExchangerService, Shortcut> shortcuts = null;
 	
-	private ConfigurationProperties properties = null;
 	private ServiceManager manager = null;
 	private Desktop desktop = null;
 	private DesktopMenuBar menubar = null;
@@ -60,15 +59,14 @@ public class DesktopController implements ServiceListener {
 	/**
 	 * Constructor for the desktop.
 	 */
-	public DesktopController( ConfigurationProperties properties, Desktop desktop, ServiceManager manager) {
-		if (DEBUG) System.out.println( "DesktopController( "+properties+", "+manager+", "+desktop+")");
+	public DesktopController(Document document, Desktop desktop, ServiceManager manager) {
+		if (DEBUG) System.out.println( "DesktopController( "+document+", "+manager+", "+desktop+")");
 
 		this.manager = manager;
 		this.desktop = desktop;
-		this.properties = properties;
 		this.shortcuts = new HashMap<ExchangerService, Shortcut>();
 		
-		addServiceAction = new AddServiceAction( desktop, properties, manager);
+		addServiceAction = new AddServiceAction( desktop, document, manager);
 		deleteServiceAction = new DeleteServiceAction( desktop, manager);
 		servicePropertiesAction = new ServicePropertiesAction( desktop);
 		
@@ -124,6 +122,8 @@ public class DesktopController implements ServiceListener {
 	public void serviceRemoved( ExchangerService service) {
 		if (DEBUG) System.out.println( "DesktopController.serviceRemoved( "+service+")");
 		desktop.removeShortcut(shortcuts.get( service));
-		properties.removeService(service.getServiceProperties());
+		
+		// remove the service ...
+		manager.remove(service);
 	}
 } 

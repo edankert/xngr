@@ -33,10 +33,10 @@ import javax.swing.JOptionPane;
 import javax.swing.KeyStroke;
 
 import org.bounce.DefaultFileFilter;
+import org.w3c.dom.Document;
 import org.xngr.registry.ExchangerService;
 import org.xngr.registry.ServiceFactory;
 import org.xngr.registry.ServiceManager;
-import org.xngr.registry.properties.ConfigurationProperties;
 
 /**
  * An action that can be used to add a new service to the
@@ -50,7 +50,7 @@ import org.xngr.registry.properties.ConfigurationProperties;
 
     private static final boolean DEBUG = false;
 	
- 	private ConfigurationProperties properties = null;
+ 	private Document document = null;
  	private ServiceManager manager = null;
 	private JFileChooser chooser = null;
 	private JFrame frame = null;
@@ -63,17 +63,17 @@ import org.xngr.registry.properties.ConfigurationProperties;
 	 * @param properties the main configuration properties.
 	 * @param manager the service manager.
 	 */
- 	public AddServiceAction( JFrame frame, ConfigurationProperties properties, ServiceManager manager) {
+ 	public AddServiceAction( JFrame frame, Document document, ServiceManager manager) {
  		super( "Add Service");
 
- 		if (DEBUG) System.out.println( "AddServiceAction( "+frame+", "+properties+", "+manager+")");
+ 		if (DEBUG) System.out.println( "AddServiceAction( "+frame+", "+document+", "+manager+")");
 
  		putValue( MNEMONIC_KEY, new Integer( 'A'));
  		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/AddServiceIcon.gif")));
  		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_N, InputEvent.CTRL_MASK, false));
  		putValue( SHORT_DESCRIPTION, "Add Service");
 
-		this.properties = properties;
+		this.document = document;
 		this.manager = manager;
 		this.frame = frame;
  	}
@@ -103,10 +103,9 @@ import org.xngr.registry.properties.ConfigurationProperties;
     	if ( value == JFileChooser.APPROVE_OPTION) {
 			try {
 	            URL url = getFileChooser().getSelectedFile().toURL();
-                ExchangerService service = ServiceFactory.FACTORY.createService(properties, url);
+                ExchangerService service = ServiceFactory.FACTORY.createService(document, url);
 
 				if ( service != null) {
-		    		properties.addService( service.getServiceProperties());
 					manager.add( service);
 				}
 			} catch ( Exception exception) {
