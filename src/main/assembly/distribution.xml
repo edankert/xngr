@@ -101,7 +101,7 @@
 -->
   <dependencySets>
     <dependencySet>
-      <outputDirectory>bundles</outputDirectory>
+      <outputDirectory>bundle</outputDirectory>
       <includes>
         <include>felix:felix-bundlerepository</include>
         <include>felix:felix-shell</include>
