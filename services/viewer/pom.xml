@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.xngr.service</groupId>
   <artifactId>viewer</artifactId>
-  <packaging>jar</packaging>
+  <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
   <name>Viewer Service</name>
   <url>http://www.xngr.org</url>
@@ -21,6 +21,14 @@
         <configuration>
           <source>1.5</source>
           <target>1.5</target>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.felix</groupId>
+        <artifactId>maven-bundle-plugin</artifactId>
+        <extensions>true</extensions>
+        <configuration>
+          <instructions/>
         </configuration>
       </plugin>
     </plugins>
@@ -91,7 +99,7 @@
     <dependency>
       <groupId>bounce</groupId>
       <artifactId>bounce</artifactId>
-      <version>0.11</version>
+      <version>0.12</version>
       <scope>compile</scope>
     </dependency>
     <!--

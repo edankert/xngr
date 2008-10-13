@@ -27,6 +27,9 @@ import java.awt.event.WindowEvent;
 
 import javax.swing.ImageIcon;
 
+import org.osgi.framework.BundleActivator;
+import org.osgi.framework.BundleContext;
+
 import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.properties.ConfigurationProperties;
 import org.xngr.registry.ExchangerManager;
@@ -39,17 +42,13 @@ import org.xngr.registry.ServiceManager;
  * @version	$Revision: 1.8 $, $Date: 2007/06/28 13:14:22 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class Main {
+public class Main implements BundleActivator {
 	private Explorer explorer = null;
 	private ConfigurationProperties properties = null;
 	private DocumentCategory documentCategory = null;
 	private ServiceManager serviceManager = null;
 
-	/**
-	 * Constructor for the main Xngr class, constructs the main frame / desktop 
-	 * and shows the Splash screen until the application has been completely loaded.
-	 */
-	public Main() {
+	public void init() {
 		properties			= new ConfigurationProperties();
 		documentCategory 	= new DocumentCategory( null, properties.getRootCategory());
 		serviceManager		= new ServiceManager();
@@ -85,7 +84,7 @@ public class Main {
 		splash.showStatus( "Finished.", 100);
 		splash.stop( 3000);
 	}
-	
+
 	private void finish() {
 		explorer.close();
 
@@ -95,8 +94,15 @@ public class Main {
 	}
 	
 	public static void main( String[] args) throws Exception {
-		System.setProperty("org.dom4j.factory", "org.xngr.browser.ExchangerDocumentFactory");
-
 		new Main();
+	}
+
+	public void start(BundleContext context) throws Exception {
+		System.out.println("bundle started");
+		
+	}
+
+	public void stop(BundleContext context) throws Exception {
+		System.out.println("bundle stopped");
 	}
 } 

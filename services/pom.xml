@@ -11,7 +11,7 @@
   <inceptionYear>2002</inceptionYear>
   <parent>
     <groupId>org.xngr</groupId>
-    <artifactId>overall</artifactId>
+    <artifactId>xngr</artifactId>
     <version>2.0-beta-1</version>
   </parent>  
   <modules>

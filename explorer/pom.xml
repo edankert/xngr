@@ -3,14 +3,14 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.xngr</groupId>
   <artifactId>explorer</artifactId>
-  <packaging>jar</packaging>
+  <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
   <name>Explorer</name>
   <url>http://www.xngr.org</url>
   <description>Explorer</description>
   <parent>
     <groupId>org.xngr</groupId>
-    <artifactId>overall</artifactId>
+    <artifactId>xngr</artifactId>
     <version>2.0-beta-1</version>
   </parent>  
   <issueManagement>
@@ -88,6 +88,28 @@
         </configuration>
       </plugin>
 <!--
+       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifestFile>src/main/resources/META-INF/MANIFEST.MF</manifestFile>
+          </archive>
+        </configuration>
+      </plugin>
+-->
+      <plugin>
+        <groupId>org.apache.felix</groupId>
+        <artifactId>maven-bundle-plugin</artifactId>
+        <extensions>true</extensions>
+        <configuration>
+          <instructions>
+            <Export-Package>org.xngr.explorer.*</Export-Package>
+            <Bundle-Activator>org.xngr.explorer.Main</Bundle-Activator>
+          </instructions>
+        </configuration>
+      </plugin>
+<!--
       <plugin>
         <artifactId>maven-assembly-plugin</artifactId>
         <version>2.2-beta-1</version>
@@ -123,7 +145,7 @@
   <dependencies>
     <dependency>
       <groupId>org.xngr</groupId>
-      <artifactId>xngr</artifactId>
+      <artifactId>service</artifactId>
       <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
@@ -135,6 +157,12 @@
       <groupId>org.xngr</groupId>
       <artifactId>utils</artifactId>
       <version>2.0-beta-1</version>
+    </dependency>    
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.core</artifactId>
+      <version>1.2.0</version>
+      <scope>compile</scope>
     </dependency>    
   <!--
     <dependency>
