@@ -86,7 +86,7 @@ public class ExchangerService {
 	}
 
 	public ImageIcon getIcon() {
-		return ImageLoader.get().getImage( service.getClass().getResource( properties.getIconLocation()));
+		return ImageLoader.get().getImage(service.getClass().getResource( properties.getIconLocation()));
 	}
 
 	public String getName() {

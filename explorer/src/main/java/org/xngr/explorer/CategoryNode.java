@@ -24,7 +24,6 @@ import java.util.Enumeration;
 
 import javax.swing.ImageIcon;
 
-import org.bounce.image.ImageLoader;
 import org.xngr.explorer.document.DocumentCategory;
 
 /**
@@ -36,9 +35,9 @@ import org.xngr.explorer.document.DocumentCategory;
 public class CategoryNode extends ExplorerNode {
 	private static final long serialVersionUID = 9155904803291513762L;
 
-    private static final ImageIcon ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/CategoryIcon.gif");
-	private static final ImageIcon SELECTED_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/SelectedCategoryIcon.gif");
-	private static final ImageIcon ROOT_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/RootCategoryIcon.gif");
+    private static final ImageIcon ICON = new ImageIcon(ExplorerNode.class.getResource("/org/xngr/explorer/icons/CategoryIcon.gif"));
+	private static final ImageIcon SELECTED_ICON = new ImageIcon(ExplorerNode.class.getResource("/org/xngr/explorer/icons/SelectedCategoryIcon.gif"));
+	private static final ImageIcon ROOT_ICON = new ImageIcon(ExplorerNode.class.getResource("/org/xngr/explorer/icons/RootCategoryIcon.gif"));
 	private DocumentCategory category = null;
 
 	/**

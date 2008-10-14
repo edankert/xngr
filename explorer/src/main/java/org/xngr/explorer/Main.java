@@ -56,7 +56,7 @@ public class Main implements BundleActivator {
 		explorer = new Explorer( serviceManager, documentCategory, properties.getExplorer());
 
 		// Start the splash screen...
-		Splash splash = new Splash( explorer, ExchangerIdentity.getIdentity(), new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/Icon32x32.gif")));
+		Splash splash = new Splash( explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
 		splash.setForeground( new Color( 51, 102, 153));
 		splash.setBackground( new Color( 255, 255, 255));
 		splash.setSize( 350, 200);

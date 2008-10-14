@@ -28,6 +28,7 @@ import java.awt.Font;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
@@ -38,7 +39,6 @@ import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 
-import org.bounce.image.ImageLoader;
 import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.properties.ExplorerProperties;
 import org.xngr.registry.ServiceManager;
@@ -81,7 +81,7 @@ public class Explorer extends View {
 		super();
 		
 		setTitle( "Explorer");
-		setIconImage( ImageLoader.get().getImage( "/org/xngr/explorer/icons/ExplorerIcon.gif").getImage());
+		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
 		this.properties = properties;
 
