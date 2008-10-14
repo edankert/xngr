@@ -54,7 +54,7 @@ public class ShowDesktopAction extends AbstractAction implements ComponentListen
 
 		putValue( MNEMONIC_KEY, new Integer( 'D'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_D, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/DesktopIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/DesktopIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Show Desktop");
 
 		desktop.addComponentListener( this);

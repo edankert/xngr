@@ -60,8 +60,8 @@ public class DocumentPropertiesDialog extends JDialog {
 
     private static final Dimension SIZE = new Dimension( 400, 225);
 
-	private static final ImageIcon SELECTED_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/CheckedIcon.gif");;
-	private static final ImageIcon UNSELECTED_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/UncheckedIcon.gif");;
+	private static final ImageIcon SELECTED_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/CheckedIcon.gif");;
+	private static final ImageIcon UNSELECTED_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/UncheckedIcon.gif");;
 
 	private ExchangerDocument document = null;
 

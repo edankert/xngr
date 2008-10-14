@@ -31,6 +31,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -73,7 +74,7 @@ public class AboutDialog extends JDialog {
 
 		formpanel.setGradientBackground( true);
 		
-//		ImageIcon icon = new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/XngrIcon.gif"));
+//		ImageIcon icon = new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/XngrIcon.gif"));
 //		ExchangerIdentity identity = ExchangerIdentity.getIdentity();
 		
 		JPanel contentPane = new JPanel( new BorderLayout());
@@ -85,18 +86,13 @@ public class AboutDialog extends JDialog {
 //		JLabel descriptionField = new JLabel( identity.getDescription());
 //		JLabel versionField = new JLabel( "Version: "+identity.getVersion());
 //
-//		referenceField = new LinkButton( identity.getReference());
-//		referenceField.setHorizontalAlignment( SwingConstants.CENTER);
-//		referenceField.setForeground( Color.blue);
-//		referenceField.addActionListener( new ActionListener() {
-//			public void actionPerformed( ActionEvent e) {
-//				try {
-//					BrowserLauncher.openURL( referenceField.getText());
-//				} catch( Exception ex) {
-//					ex.printStackTrace();
-//				}
-//			}
-//		});
+		referenceField = new LinkButton( "http://www.edankert.com/");
+		referenceField.setHorizontalAlignment(SwingConstants.CENTER);
+		referenceField.setForeground( Color.blue);
+		referenceField.addActionListener( new ActionListener() {
+			public void actionPerformed( ActionEvent e) {
+			}
+		});
 //
 //		JLabel copyrightField = new JLabel( identity.getCopyright());
 //		copyrightField.setHorizontalAlignment( SwingConstants.CENTER);

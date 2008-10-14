@@ -59,7 +59,7 @@ import org.xngr.utils.DocumentUtilities;
  		super( "Check for Update");
 
 	 	putValue( MNEMONIC_KEY, new Integer( 'U'));
-	 	putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Information16.gif")));
+	 	putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/Information16.gif")));
 	 	putValue( SHORT_DESCRIPTION, "Update");
 		
 		this.frame = frame;

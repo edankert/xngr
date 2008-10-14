@@ -52,7 +52,7 @@ import org.xngr.registry.ExchangerService;
  		super( "Open");
 
 	 	putValue( MNEMONIC_KEY, new Integer( 'O'));
-	 	putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Open16.gif")));
+	 	putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/Open16.gif")));
  		putValue( SHORT_DESCRIPTION, "Open");
 		
 		setEnabled( false);

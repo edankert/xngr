@@ -74,7 +74,7 @@ public class AboutDialog extends JDialog {
 
 		formpanel.setGradientBackground( true);
 		
-		ImageIcon icon = new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/XngrIcon.gif"));
+		ImageIcon icon = new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/XngrIcon.gif"));
 //		ExchangerIdentity identity = ExchangerIdentity.getIdentity();
 		
 		JPanel contentPane = new JPanel( new BorderLayout());

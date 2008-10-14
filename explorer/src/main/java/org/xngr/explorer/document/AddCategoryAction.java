@@ -51,7 +51,7 @@ import org.xngr.explorer.Explorer;
 		 super( "New Category");
 
 		 putValue( MNEMONIC_KEY, new Integer( 'N'));
-		 putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/AddCategoryIcon.gif")));
+		 putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/AddCategoryIcon.gif")));
 		 putValue( SHORT_DESCRIPTION, "New Category");
 
 		 this.explorer = explorer;

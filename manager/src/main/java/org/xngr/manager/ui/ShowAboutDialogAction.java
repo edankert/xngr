@@ -47,7 +47,7 @@ import javax.swing.JFrame;
  		super( "About");
 		
 		putValue( MNEMONIC_KEY, new Integer( 'A'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/About16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/About16.gif")));
 		putValue( SHORT_DESCRIPTION, "About");
 
 		dialog = new AboutDialog( frame);

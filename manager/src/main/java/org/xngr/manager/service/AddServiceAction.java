@@ -69,7 +69,7 @@ import org.xngr.registry.ServiceManager;
  		if (DEBUG) System.out.println( "AddServiceAction( "+frame+", "+document+", "+manager+")");
 
  		putValue( MNEMONIC_KEY, new Integer( 'A'));
- 		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/AddServiceIcon.gif")));
+ 		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/AddServiceIcon.gif")));
  		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_N, InputEvent.CTRL_MASK, false));
  		putValue( SHORT_DESCRIPTION, "Add Service");
 

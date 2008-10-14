@@ -41,17 +41,17 @@ import org.xngr.utils.DocumentUtilities;
 public class DocumentNode extends ExplorerNode {
 	private static final long serialVersionUID = 8675799494872099543L;
     
-    private static final ImageIcon ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/DocumentIcon.gif");
+    private static final ImageIcon ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/DocumentIcon.gif");
 	private static final ImageIcon SELECTED_ICON = ImageUtilities.createDarkerImage( ICON);
-	private static final ImageIcon ERROR_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/ErrorDocumentIcon.gif");
+	private static final ImageIcon ERROR_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/ErrorDocumentIcon.gif");
 	private static final ImageIcon ERROR_SELECTED_ICON = ImageUtilities.createDarkerImage( ERROR_ICON);
-	private static final ImageIcon READ_ONLY_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/ReadOnlyDocumentIcon.gif");
+	private static final ImageIcon READ_ONLY_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/ReadOnlyDocumentIcon.gif");
 	private static final ImageIcon READ_ONLY_SELECTED_ICON = ImageUtilities.createDarkerImage( READ_ONLY_ICON);
-	private static final ImageIcon REMOTE_DOCUMENT_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/RemoteDocumentIcon.gif");
+	private static final ImageIcon REMOTE_DOCUMENT_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/RemoteDocumentIcon.gif");
 	private static final ImageIcon REMOTE_DOCUMENT_SELECTED_ICON = ImageUtilities.createDarkerImage( REMOTE_DOCUMENT_ICON);
-	private static final ImageIcon REMOTE_DOCUMENT_ERROR_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/RemoteDocumentErrorIcon.gif");
+	private static final ImageIcon REMOTE_DOCUMENT_ERROR_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/RemoteDocumentErrorIcon.gif");
 	private static final ImageIcon REMOTE_DOCUMENT_ERROR_SELECTED_ICON = ImageUtilities.createDarkerImage( REMOTE_DOCUMENT_ERROR_ICON);
-	private static final ImageIcon LOADED_REMOTE_DOCUMENT_ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/LoadedRemoteDocumentIcon.gif");
+	private static final ImageIcon LOADED_REMOTE_DOCUMENT_ICON = ImageLoader.get().getImage( "/org/xngr/explorer/icons/LoadedRemoteDocumentIcon.gif");
 	private static final ImageIcon LOADED_REMOTE_DOCUMENT_SELECTED_ICON = ImageUtilities.createDarkerImage( LOADED_REMOTE_DOCUMENT_ICON);
 
 	private ExchangerDocument document = null;

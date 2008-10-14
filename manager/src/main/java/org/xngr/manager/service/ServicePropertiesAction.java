@@ -52,7 +52,7 @@ import org.xngr.registry.ExchangerService;
  		super( "Properties");
 		
 		putValue( MNEMONIC_KEY, new Integer( 'P'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/ServicePropertiesIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/ServicePropertiesIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Service Properties");
 
 	 	this.desktop = desktop;

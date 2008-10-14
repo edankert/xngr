@@ -65,7 +65,7 @@ public class Desktop extends View {
 		if (DEBUG) System.out.println( "Desktop()");
 		
 		setTitle("Desktop");
-		setIconImage( new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/DesktopIcon.gif")).getImage());
+		setIconImage( new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/DesktopIcon.gif")).getImage());
 
 		group = new ButtonGroup();		
 		JPanel mainPanel = new JPanel( new BorderLayout());

@@ -81,7 +81,7 @@ public class Explorer extends View {
 		super();
 		
 		setTitle( "Explorer");
-		setIconImage( ImageLoader.get().getImage( "/org/xngr/browser/icons/ExplorerIcon.gif").getImage());
+		setIconImage( ImageLoader.get().getImage( "/org/xngr/explorer/icons/ExplorerIcon.gif").getImage());
 
 		this.properties = properties;
 

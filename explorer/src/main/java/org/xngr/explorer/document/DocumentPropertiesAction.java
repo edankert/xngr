@@ -54,7 +54,7 @@ import org.xngr.explorer.ExchangerDocument;
  		super( "Properties");
 		
 		putValue( MNEMONIC_KEY, new Integer( 'P'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/DocumentPropertiesIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/DocumentPropertiesIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Document Properties");
 
 		dialog = new DocumentPropertiesDialog( frame);

@@ -52,7 +52,7 @@ import org.xngr.explorer.Explorer;
 		super( "Delete Category");
 
 		putValue( MNEMONIC_KEY, new Integer( 'D'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/RemoveCategoryIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/RemoveCategoryIcon.gif")));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_DELETE, 0, false));
 		putValue( SHORT_DESCRIPTION, "Delete Category");
 

@@ -61,7 +61,7 @@ import org.xngr.explorer.properties.DocumentProperties;
  		super( "New Document");
 
 		putValue( MNEMONIC_KEY, new Integer( 'w'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/CreateDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/CreateDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "New Document");
 
 		this.frame = frame;

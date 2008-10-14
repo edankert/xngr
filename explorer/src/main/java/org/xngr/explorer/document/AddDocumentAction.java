@@ -78,7 +78,7 @@ import org.xngr.utils.DocumentUtilities;
 
 		putValue( MNEMONIC_KEY, new Integer( 'A'));
 //		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_N, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/AddDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/AddDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Add Document");
 
 		this.explorer = explorer;

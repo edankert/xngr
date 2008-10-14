@@ -49,7 +49,7 @@ import org.xngr.explorer.Explorer;
  		super( "Rename Category");
 
  		putValue( MNEMONIC_KEY, new Integer( 'm'));
- 		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/ChangeCategoryIcon.gif")));
+ 		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/ChangeCategoryIcon.gif")));
  		putValue( SHORT_DESCRIPTION, "Rename Category");
 
 		this.explorer = explorer;

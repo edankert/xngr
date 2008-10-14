@@ -73,7 +73,7 @@ import org.xngr.explorer.ExchangerDocument;
 
 		putValue( MNEMONIC_KEY, new Integer( 'L'));
 //		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_S, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/RefreshDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/RefreshDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Load Document");
 
 		this.explorer = explorer;

@@ -56,7 +56,7 @@ import org.xngr.explorer.ExchangerDocument;
  		super( "Add Remote Document");
 
 		putValue( MNEMONIC_KEY, new Integer( 't'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/AddRemoteDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/AddRemoteDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Add Remote Document");
 
 		this.frame = frame;

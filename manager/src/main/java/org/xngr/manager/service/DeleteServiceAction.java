@@ -62,7 +62,7 @@ import org.xngr.registry.ServiceManager;
 		if (DEBUG) System.out.println( "DeleteServiceAction( "+desktop+", "+manager+")");
 		
 		putValue( MNEMONIC_KEY, new Integer( 'R'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/RemoveServiceIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/manager/icons/RemoveServiceIcon.gif")));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_DELETE, 0, false));
 		putValue( SHORT_DESCRIPTION, "Remove Service");
 

@@ -57,7 +57,7 @@ import org.xngr.explorer.ExchangerDocument;
 
 		putValue( MNEMONIC_KEY, new Integer( 'R'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_DELETE, 0, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/RemoveDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/RemoveDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Remove Document");
 
 		this.parent = parent;

@@ -56,7 +56,7 @@ import org.xngr.explorer.ExchangerDocument;
  		if (DEBUG) System.out.println( "AddDocumentAction( "+frame+", "+category+")");
 
 		putValue( MNEMONIC_KEY, new Integer( 'v'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/MoveDocumentIcon.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/MoveDocumentIcon.gif")));
 		putValue( SHORT_DESCRIPTION, "Move Document");
 
 		this.frame = explorer;
