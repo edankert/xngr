@@ -26,9 +26,7 @@ import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
 
 import org.w3c.dom.Element;
-
-import org.xngr.registry.ElementTypeHandler;
-import org.xngr.registry.ExchangerService;
+import org.xngr.XService;
 
 /**
  * An action that can be used to 'open' an element.
@@ -40,7 +38,7 @@ import org.xngr.registry.ExchangerService;
  	private static final long serialVersionUID = 6459708654255711796L;
 
  	private Element element = null;
-	private ElementTypeHandler handler = null;
+	private XService service = null;
 		
  	/**
  	 * The constructor for the action which allows opening of 
@@ -63,11 +61,11 @@ import org.xngr.registry.ExchangerService;
 	 *
 	 * @param the element.
 	 */
-	public void setProperties( ElementTypeHandler handler, Element element) {
+	public void setProperties(XService service, Element element) {
 		this.element = element;
-		this.handler = handler;
+		this.service = service;
 		
-		setEnabled( element != null);
+		setEnabled(element != null);
 	}
  	
  	/**
@@ -77,10 +75,8 @@ import org.xngr.registry.ExchangerService;
  	 * @param the action event.
  	 */
  	public void actionPerformed( ActionEvent e) {
-		ExchangerService defaultService = handler.getDefaultService();
-
-		if ( defaultService != null) {
- 			defaultService.open( element);
+		if (service != null) {
+			service.open( element);
 		}
  	}
  }

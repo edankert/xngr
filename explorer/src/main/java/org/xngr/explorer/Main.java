@@ -29,11 +29,10 @@ import javax.swing.ImageIcon;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
-
+import org.osgi.util.tracker.ServiceTracker;
+import org.xngr.XService;
 import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.properties.ConfigurationProperties;
-import org.xngr.registry.ExchangerManager;
-import org.xngr.registry.ServiceFactory;
 import org.xngr.registry.ServiceManager;
 
 /**
@@ -43,15 +42,17 @@ import org.xngr.registry.ServiceManager;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class Main implements BundleActivator {
+	
 	private Explorer explorer = null;
 	private ConfigurationProperties properties = null;
 	private DocumentCategory documentCategory = null;
 	private ServiceManager serviceManager = null;
+	private BundleContext context = null;
 
 	public void init() {
 		properties			= new ConfigurationProperties();
 		documentCategory 	= new DocumentCategory( null, properties.getRootCategory());
-		serviceManager		= new ServiceManager();
+		serviceManager		= new ServiceManager(context);
 	
 		explorer = new Explorer( serviceManager, documentCategory, properties.getExplorer());
 
@@ -63,11 +64,6 @@ public class Main implements BundleActivator {
 
 		splash.start();
 
-		// Load properties.
-		splash.showStatus( "Loading properties ...", 0);
-		
-		ServiceFactory.FACTORY.setManager(new ExchangerManager(serviceManager));
-		
 		splash.showStatus( "Loading documents...", 90);
 
 		// Create main applications, desktop, explorer and process manager...
@@ -99,7 +95,12 @@ public class Main implements BundleActivator {
 
 	public void start(BundleContext context) throws Exception {
 		System.out.println("bundle started");
+		this.context = context;
+
 		init();
+		
+		ServiceTracker tracker = new ServiceTracker(context, XService.class.getName(), serviceManager);
+		tracker.open();	
 	}
 
 	public void stop(BundleContext context) throws Exception {

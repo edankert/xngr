@@ -20,17 +20,14 @@
  */
 package org.xngr.registry;
 
-import java.net.URI;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 
-import javax.swing.event.EventListenerList;
-
-import org.xngr.XAction;
-import org.xngr.registry.properties.ElementTypeProperties;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceReference;
+import org.osgi.util.tracker.ServiceTrackerCustomizer;
+import org.w3c.dom.Node;
+import org.xngr.XService;
 
 /**
  * Manages the services in the system, allows for adding, removing 
@@ -39,49 +36,56 @@ import org.xngr.registry.properties.ElementTypeProperties;
  * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:14 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ServiceManager {
-	private EventListenerList listeners = null;
-	private List<ExchangerService> services = null;
-	private HashMap<QName, ElementTypeHandler> handlers = null;
+public class ServiceManager implements ServiceTrackerCustomizer {
+	private BundleContext context = null;
+	private List<XService> services = null;
 	
 	/** 
 	 * Initialises the service manager.
 	 */
-	public ServiceManager() {
-		services = new ArrayList<ExchangerService>();
-		handlers = new HashMap<QName, ElementTypeHandler>();
-		listeners = new EventListenerList();
+	public ServiceManager(BundleContext context) {
+		services = new ArrayList<XService>();
 	}
 	
-	/** 
-	 * Initialises the service manager with a list of service URIs.
-	 * 
-	 * @param serviceURIs a list of uris which point to either service jars or directories.
-	 */
-	public ServiceManager(List<URI> serviceURIs) {
-		services = new ArrayList<ExchangerService>();
-		handlers = new HashMap<QName, ElementTypeHandler>();
-		listeners = new EventListenerList();
-	}
-
 	/** 
 	 * Returns a vector of all the available services.
 	 *
 	 * @return the services.
 	 */
-	public List<ExchangerService> getServices() {
+	public List<XService> getServices() {
 		return services;
 	}
 	
 	/** 
-	 * Returns the handler for this element-type.
+	 * Returns the services for this node.
 	 *
-	 * @param type the type of the element.
+	 * @param node the node to get service for.
 	 *
-	 * @return handler for the element-type.
+	 * @return List of services found for the node.
 	 */
-	public ElementTypeHandler getHandler(String name, String namespaceURI) {
-		return handlers.get(new QName(name, namespaceURI));
+	public List<XService> getServices(Node node) {
+		return services;
+	}
+
+	/** 
+	 * Returns the default service for this node.
+	 *
+	 * @param node the node to get service for.
+	 *
+	 * @return the default service found for the node.
+	 */
+	public XService getDefaultService(Node node) {
+		return services.get(0);
+	}
+
+	/** 
+	 * Returns the default service for this node.
+	 *
+	 * @param node the node to get service for.
+	 *
+	 * @return the default service found for the node.
+	 */
+	public void setDefaultService(Node node, XService service) {
 	}
 
 	/** 
@@ -89,50 +93,84 @@ public class ServiceManager {
 	 *
 	 * @param service the to be added service.
 	 */
-	public void add( ExchangerService service) {
+	public void add(XService service) {
 		// Check the service, if duplicate location don't add...
 		services.add(service);
 
 		// Add all actions from this service to all already 
 		// existing element-types handlers.
-		addActions(service);
+//		addActions(service);
 		
-		List<ElementTypeProperties> elementTypes = service.getElementTypeProperties();
-		
-		if ( elementTypes != null) {
-			for ( int i = 0; i < elementTypes.size(); i++) {
-				ElementTypeProperties props = elementTypes.get(i);
-                QName qname = new QName(props.getLocalname(), props.getNamespace());
-
-				ElementTypeHandler handler = handlers.get(qname);
-
-				// Element-type is not yet supported.
-				if ( handler == null) {
-					// Create a new element-type handler.
-					handler = new ElementTypeHandler(props.getLocalname(), props.getNamespace());
-
-					// Add the new element-type handler to the list.
-					handlers.put(qname, handler);
-					
-					// Add the service to the element-type handler!
-					// Before the event is fired.
-					handler.addService(service);
-					
-					// Get all actions from all services for this element-type.
-					setActions(handler);
-					
-					// Inform listeners that the element-type has been added 
-					// and is supported from now on!
-					fireElementTypeAdded(props.getLocalname(), props.getNamespace()); // Allows for an update of the documents etc...
-				} else {
-					// Add the service to the element-type handler.
-					handler.addService(service);
-				}
-			}
-		}
-		
-		fireServiceAdded(service);
+//		List<ElementTypeProperties> elementTypes = service.getElementTypeProperties();
+//		
+//		if ( elementTypes != null) {
+//			for ( int i = 0; i < elementTypes.size(); i++) {
+//				ElementTypeProperties props = elementTypes.get(i);
+//                QName qname = new QName(props.getLocalname(), props.getNamespace());
+//
+//				ElementTypeHandler handler = handlers.get(qname);
+//
+//				// Element-type is not yet supported.
+//				if ( handler == null) {
+//					// Create a new element-type handler.
+//					handler = new ElementTypeHandler(props.getLocalname(), props.getNamespace());
+//
+//					// Add the new element-type handler to the list.
+//					handlers.put(qname, handler);
+//					
+//					// Add the service to the element-type handler!
+//					// Before the event is fired.
+//					handler.addService(service);
+//					
+//					// Get all actions from all services for this element-type.
+//					setActions(handler);
+//					
+//					// Inform listeners that the element-type has been added 
+//					// and is supported from now on!
+//					fireElementTypeAdded(props.getLocalname(), props.getNamespace()); // Allows for an update of the documents etc...
+//				} else {
+//					// Add the service to the element-type handler.
+//					handler.addService(service);
+//				}
+//			}
+//		}
 	}
+	
+//	/** 
+//	 * Notifies the listeners about a removal of an element-type.
+//	 *
+//	 * @param type the removed element-type.
+//	 */
+//	protected void fireElementTypeRemoved(String name, String namespaceURI) {
+//		// Guaranteed to return a non-null array
+//		Object[] list = listeners.getListenerList();
+//		
+//		// Process the listeners last to first, notifying
+//		// those that are interested in this event
+//		for ( int i = list.length-2; i >= 0; i -= 2) {
+//		    if ( list[i] == ElementTypeListener.class) {
+//				((ElementTypeListener)list[i+1]).elementTypeRemoved(name, namespaceURI);
+//		    }
+//		}
+//	}
+
+	/** 
+	 * Notifies the listeners about an addition of an element-type.
+	 *
+	 * @param type the added element-type.
+	 */
+//	protected void fireElementTypeAdded(String name, String namespaceURI) {
+//		// Guaranteed to return a non-null array
+//		Object[] list = listeners.getListenerList();
+//		
+//		// Process the listeners last to first, notifying
+//		// those that are interested in this event
+//		for ( int i = list.length-2; i >= 0; i -= 2) {
+//		    if ( list[i] == ElementTypeListener.class) {
+//				((ElementTypeListener)list[i+1]).elementTypeAdded(name, namespaceURI);
+//		    }
+//		}
+//	}
 
 	/** 
 	 * Sends a close event to all the services.
@@ -149,7 +187,7 @@ public class ServiceManager {
 	 *
 	 * @param service the to be removed service.
 	 */
-	public void remove(ExchangerService service) {
+	public void remove(XService service) {
 		// Inform the service that it should close ...
 		service.close();
 		
@@ -157,25 +195,23 @@ public class ServiceManager {
 		services.remove(service);
 		
 		// Remove the actions for this service from all element-type handlers.
-		removeActions(service);
+//		removeActions(service);
 		
-		// Remove the service from the associated list of services...
-		List<ElementTypeProperties> elementTypes = service.getElementTypeProperties();
-
-		for (ElementTypeProperties props : elementTypes) {
-			QName qname = new QName(props.getLocalname(), props.getNamespace());
-
-			ElementTypeHandler handler = handlers.get(qname);
-			handler.removeService( service);
-
-			if ( handler.getServices().size() == 0) {
-				handlers.remove(qname); 
-				// Element type has been removed, is no longer supported!
-				fireElementTypeRemoved(props.getLocalname(), props.getNamespace()); // Allow for updating the documents, etc...
-			}
-		}
-		
-		fireServiceRemoved( service);
+//		// Remove the service from the associated list of services...
+//		List<ElementTypeProperties> elementTypes = service.getElementTypeProperties();
+//
+//		for (ElementTypeProperties props : elementTypes) {
+//			QName qname = new QName(props.getLocalname(), props.getNamespace());
+//
+//			ElementTypeHandler handler = handlers.get(qname);
+//			handler.removeService( service);
+//
+//			if ( handler.getServices().size() == 0) {
+//				handlers.remove(qname); 
+//				// Element type has been removed, is no longer supported!
+//				fireElementTypeRemoved(props.getLocalname(), props.getNamespace()); // Allow for updating the documents, etc...
+//			}
+//		}
 	}
 	
 	/** 
@@ -187,312 +223,39 @@ public class ServiceManager {
 	 * @return true, when a service has been found that supports 
 	 *         the element type.
 	 */
-	public boolean isSupported(String name, String namespaceURI) {
-		return handlers.containsKey(new QName(name, namespaceURI));
-	}
-
-	/** 
-	 * Returns an array of element-handlers that are supported by the 
-	 * services.
-	 *
-	 * @return the supported element-types.
-	 */
-	public QName[] getSupportedElementTypes() {
-		return convert(handlers.keySet());
-	}
-
-	/** 
-	 * Adds a Service listener to the list of listeners.
-	 *
-	 * @param listener the service listener.
-	 */
-	public void addServiceListener( ServiceListener listener) {
-		listeners.add(ServiceListener.class, listener);
-	}
-
-	/** 
-	 * Removes a Service listener from the list of listeners.
-	 *
-	 * @param listener the service listener.
-	 */
-	public void removeServiceListener( ServiceListener listener) {
-		listeners.remove(ServiceListener.class, listener);
-	}
-
-	/** 
-	 * Adds an Element-type listener to the list of listeners.
-	 *
-	 * @param listener the element-type listener.
-	 */
-	public void addElementTypeListener( ElementTypeListener listener) {
-		listeners.add(ElementTypeListener.class, listener);
-	}
-
-	/** 
-	 * Removes an element-type listener from the list of listeners.
-	 *
-	 * @param listener the element-type listener.
-	 */
-	public void removeElementTypeListener( ElementTypeListener listener) {
-		listeners.remove(ElementTypeListener.class, listener);
-	}
-
-	/** 
-	 * Notifies the listeners about a removal of a service.
-	 *
-	 * @param service the removed service.
-	 */
-	protected void fireServiceRemoved(ExchangerService service) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == ServiceListener.class) {
-				((ServiceListener)list[i+1]).serviceRemoved( service);
-		    }
-		}
-	}
-
-	/** 
-	 * Notifies the listeners about an addition of a service.
-	 *
-	 * @param service the added service.
-	 */
-	protected void fireServiceAdded( ExchangerService service) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == ServiceListener.class) {
-				((ServiceListener)list[i+1]).serviceAdded( service);
-		    }
-		}
-	}
-
-	/** 
-	 * Notifies the listeners about a removal of an element-type.
-	 *
-	 * @param type the removed element-type.
-	 */
-	protected void fireElementTypeRemoved(String name, String namespaceURI) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == ElementTypeListener.class) {
-				((ElementTypeListener)list[i+1]).elementTypeRemoved(name, namespaceURI);
-		    }
-		}
-	}
-
-	/** 
-	 * Notifies the listeners about an addition of an element-type.
-	 *
-	 * @param type the added element-type.
-	 */
-	protected void fireElementTypeAdded(String name, String namespaceURI) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == ElementTypeListener.class) {
-				((ElementTypeListener)list[i+1]).elementTypeAdded(name, namespaceURI);
-		    }
-		}
-	}
-
-	// Add all actions from this service to allready existing handlers...
-	private void addActions( ExchangerService service) {
-		QName[] types = getSupportedElementTypes();
-
-		if ( types != null) {
-			for ( int i = 0; i < types.length; i++) {
-				XAction[] actions = service.getActions(types[i].getName(), types[i].getNamespace());
-		
-				if ( actions != null) {
-					ElementTypeHandler handler = handlers.get(types[i]);
-				
-					for ( int j = 0; j < actions.length; j++) {
-						handler.addAction( actions[j]);
-					}
-				}
-			}
-		}
-	}
-
-	// Removes all actions for this service from allready existing handlers...
-	private void removeActions( ExchangerService service) {
-		QName[] types = getSupportedElementTypes();
-
-		if (types != null) {
-			for (int i = 0; i < types.length; i++) {
-				XAction[] actions = service.getActions(types[i].getName(), types[i].getNamespace());
-		
-				if (actions != null) {
-					ElementTypeHandler handler = handlers.get(types[i]);
-				
-					for (int j = 0; j < actions.length; j++) {
-						handler.removeAction(actions[j]);
-					}
-				}
-			}
-		}
+	public boolean isSupported(Node node) {
+		return true;
 	}
 
 	// Get all the actions fromm all available services for this 
 	// element-type and set them in the handler.
-	private void setActions( ElementTypeHandler handler) {
-		for ( int i = 0; i < services.size(); i++) {
-			ExchangerService service = services.get(i);
-			XAction[] actions = service.getActions(handler.getName(), handler.getNamespaceURI());
-			
-			if ( actions != null) {
-				for ( int j = 0; j < actions.length; j++) {
-					handler.addAction( actions[j]);
-				}
-			}
-		}
+//	private void setActions(ElementTypeHandler handler) {
+//		for ( int i = 0; i < services.size(); i++) {
+//			XService service = services.get(i);
+//			List<XAction> actions = service.getActions();
+//			
+//			if (actions != null) {
+//				for (XAction action : actions) {
+//					handler.addAction(action);
+//				}
+//			}
+//		}
+//	}
+
+	public Object addingService(ServiceReference reference) {
+		XService service = (XService)context.getService(reference);
+		add(service);
+		return service;
 	}
 
-	// Converts a list element-types to an array of element-types.
-	private QName[] convert(Set<QName> list) {
-        QName[] result = null;
-		
-		if ( list != null && list.size() > 0) {
-			Iterator<QName> types = list.iterator();
-			result = new QName[list.size()];
-			
-			for ( int i = 0; i < list.size(); i++) {
-				result[i] = types.next();
-			}
-		}
-		
-		return result;
+	public void modifiedService(ServiceReference reference, Object arg1) {
+		XService service = (XService)context.getService(reference);
+		remove(service);
+		add(service);
 	}
-    
-    /**
-     * Represents an element-type in the system. An element-type is
-     * defined by an element's (local)name and a namespace.
-     *
-     * @version $Revision: 1.4 $, $Date: 2007/06/28 13:14:14 $
-     * @author Edwin Dankert <edankert@gmail.com>
-     */
-    public class QName {
-        private String name = null;
-        private String namespace = null;
-        private String universalname = null;
 
-        /**
-         * Constructs an element-type for the given name and 
-         * namespace.
-         *
-         * @param localname the (local)name of the element-type.
-         * @param namespace the namespace (URI) of the element-type.
-         */ 
-        public QName(String localname, String namespace) {
-            this.name = localname;
-            this.namespace = namespace;
-
-            StringBuffer buffer = new StringBuffer();
-            if ( namespace != null && namespace.length() > 0) {
-                buffer.append( "{");
-                buffer.append( namespace);
-                buffer.append( "}");
-            }
-            
-            buffer.append( name);
-
-            universalname = buffer.toString();  
-        }
-
-        /**
-         * Returns the namespace (URI) for this element-type.
-         *
-         * @return the namespace.
-         */ 
-        public String getNamespace() {
-            return namespace;
-        }
-        
-        /**
-         * Returns the (local) name for this element-type.
-         *
-         * @return the (local) name.
-         */ 
-        public String getName() {
-            return name;
-        }
-
-        /**
-         * Returns the (universal) name for this element-type.
-         * The name is in the form:
-         * {namespace}localname
-         *
-         * @return the (universal) name.
-         */ 
-        public String getUniversalname() {
-            return universalname;
-        }
-
-        /**
-         * Checks wether this element-type is equal to 
-         * the object supplied.
-         *
-         * @param object the ElementType to check.
-         *
-         * @return true when equal.
-         */ 
-        @Override
-		public boolean equals( Object object) {
-            boolean result = false;
-            
-            if ( object != null && object instanceof QName) {
-                QName type = (QName)object;
-
-                if ( type == this) {
-                    result = true;
-                } else {
-                    if ( universalname == type.getUniversalname()) {
-                        result = true;
-                    } else if ( universalname != null && type.getUniversalname() != null) {
-                        if ( universalname.equals( type.getUniversalname())) {
-                            result = true;
-                        }
-                    }
-                }
-            }
-
-            return result;
-        }
-
-        /**
-         * Overrides Object.hashCode(), because it should be 
-         * possible to use the XElementType as a key in a hashtable.
-         *
-         * @return the code.
-         */
-        @Override
-		public int hashCode() {
-            return universalname.hashCode();
-        }
-        
-        /**
-         * Overrides Object.toString(), it returns the universal name.
-         *
-         * @return the universal name.
-         */
-        @Override
-		public String toString() {
-            return universalname;
-        }
-        
-    } 
+	public void removedService(ServiceReference reference, Object arg1) {
+		XService service = (XService)context.getService(reference);
+		remove(service);
+	} 
 } 

@@ -20,15 +20,17 @@
  */
 package org.xngr.explorer;
 
+import java.util.List;
+
 import javax.swing.ImageIcon;
 
 import org.bounce.image.ImageUtilities;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xngr.utils.DocumentUtilities;
-import org.xngr.registry.ElementTypeHandler;
+import org.xngr.XService;
 import org.xngr.registry.ServiceManager;
+import org.xngr.utils.DocumentUtilities;
 
 /**
  * The default node for an element in a document.
@@ -40,7 +42,8 @@ public class ElementNode extends ExplorerNode {
 	private static final long serialVersionUID = -3783139821436856654L;
 
     private Element element = null;
-	private ElementTypeHandler handler = null;
+	private List<XService> services = null;
+	private XService defaultService = null;
 	private ServiceManager manager = null;
 
 	/**
@@ -53,7 +56,9 @@ public class ElementNode extends ExplorerNode {
 		super(DocumentUtilities.getName(element));
 		this.element = element;
 		this.manager = manager;
-		handler = manager.getHandler(DocumentUtilities.getName(element), element.getNamespaceURI());
+		
+		services = manager.getServices(element);
+		defaultService = manager.getDefaultService(element);
 		
 		read(element);
 	}
@@ -72,8 +77,17 @@ public class ElementNode extends ExplorerNode {
 	 *
 	 * @return the element handler.
 	 */
-	public ElementTypeHandler getHandler() {
-		return handler;
+	public List<XService> getServices() {
+		return services;
+	}
+
+	/**
+	 * The handler for the element type of this node.
+	 *
+	 * @return the element handler.
+	 */
+	public XService getDefaultService() {
+		return defaultService;
 	}
 
 	/**
@@ -82,7 +96,7 @@ public class ElementNode extends ExplorerNode {
 	 * @return the name for the element.
 	 */
 	public String getName() {
-		return handler.getDecorator().getName( element);
+		return getDefaultService().getName( element);
 	}
 
 	/**
@@ -91,7 +105,7 @@ public class ElementNode extends ExplorerNode {
 	 * @return the description for the element.
 	 */
 	public String getDescription() {
-		return handler.getDecorator().getDescription( element);
+		return getDefaultService().getDescription( element);
 	}
 
 	/**
@@ -115,7 +129,7 @@ public class ElementNode extends ExplorerNode {
 	 * @return the icon for the element.
 	 */
 	public ImageIcon getIcon() {
-		return handler.getDecorator().getIcon( element);
+		return getDefaultService().getIcon( element);
 	}
 	
 	/**
@@ -138,7 +152,7 @@ public class ElementNode extends ExplorerNode {
             if (node instanceof Element) {
                 Element element = (Element)node;
 
-                if (manager.getHandler(DocumentUtilities.getName(element), element.getNamespaceURI()) != null) {
+                if (manager.getServices(element).size() > 0) {
                     this.add(new ElementNode(element, manager));
                 } else {
                     read(element);

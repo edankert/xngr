@@ -22,7 +22,7 @@ package org.xngr;
 
 import javax.swing.ImageIcon;
 
-import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 /**
  * The action specifies different ways of using an element. The normal way of
@@ -35,27 +35,32 @@ import org.w3c.dom.Element;
  * @version $Revision: 1.3 $, $Date: 2007/06/28 13:14:19 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface XAction {
+public interface XAction extends Filter {
+	/**
+	 * 
+	 * @return a unique identifier for the action.
+	 */
+	public String getIdentifier();
 
 	/**
 	 * Executes the action.
 	 * 
-	 * @param element
-	 *            the element to execute this action for.
+	 * @param node
+	 *            the node to execute this action for.
 	 */
-	public void execute(Element element);
+	public void execute(Node node);
 
 	/**
 	 * Returns wether the action is enabled and can be executed for this
 	 * element.
 	 * 
-	 * @param element
-	 *            the specific element to check.
+	 * @param node
+	 *            the specific node to check.
 	 * 
 	 * @return <code>true</code>, when the action can be executed for the
-	 *         element.
+	 *         node.
 	 */
-	public boolean isEnabled(Element element);
+	public boolean isEnabled(Node node);
 
 	/**
 	 * Returns the name for the action as displayed to the user. This can for

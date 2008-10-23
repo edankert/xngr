@@ -36,6 +36,7 @@ import javax.swing.KeyStroke;
 
 import org.w3c.dom.Element;
 import org.xngr.XAction;
+import org.xngr.XService;
 import org.xngr.explorer.document.AddCategoryAction;
 import org.xngr.explorer.document.AddDocumentAction;
 import org.xngr.explorer.document.AddRemoteDocumentAction;
@@ -53,9 +54,7 @@ import org.xngr.explorer.document.RenameCategoryAction;
 import org.xngr.explorer.properties.ConfigurationProperties;
 import org.xngr.explorer.ui.CheckForUpdateAction;
 import org.xngr.explorer.ui.ShowAboutDialogAction;
-import org.xngr.registry.ElementTypeHandler;
 import org.xngr.registry.ExchangerAction;
-import org.xngr.registry.ExchangerService;
 
 /**
  * Creates and handles the element menu items and actions.
@@ -161,15 +160,15 @@ public class MenuFactory {
 	 * @param node the element node.
 	 */
 	public static void setSelectedElement(ElementNode node) {
-		ElementTypeHandler handler = null;
+		XService service = null;
 		Element element = null;
 
 		if (node != null) {
-			handler = node.getHandler();
+			service = node.getDefaultService();
 			element = node.getElement();
 		}
 
-		openAction.setProperties( handler, element);
+		openAction.setProperties(service, element);
 	}
 
 	/**
@@ -179,14 +178,13 @@ public class MenuFactory {
 	 * @param node the element node.
 	 */
 	public static void fillElementPopup( JPopupMenu menu, ElementNode node) {
-		ElementTypeHandler handler = node.getHandler();
 		Element element = node.getElement();
 		
-		menu.add(createOpenMenu( handler, element));
-		menu.add(createOpenWithMenu( handler.getServices(), element));
-		menu.add(createActionMenu( handler.getActions(), element));
+		menu.add(createOpenMenu(node.getDefaultService(), element));
+		menu.add(createOpenWithMenu(node.getServices(), element));
+//		menu.add(createActionMenu( handler.getActions(), element));
 		menu.addSeparator();
-		menu.add(createElementPropertiesMenu( handler, element));
+		menu.add(createElementPropertiesMenu(node.getDefaultService(), element));
 	}
 
 	/**
@@ -198,25 +196,25 @@ public class MenuFactory {
 	 */
 	public static void fillElementMenu( JMenu menu, DocumentCategory category, ElementNode node) {
 		Element element = null;
-		ElementTypeHandler handler = null;
+		XService service = null;
 		
 		if (node != null) {
-			handler = node.getHandler();
+			service = node.getDefaultService();
 			element = node.getElement();
 		}
 		
-		menu.add(createOpenMenu(handler, element));
+		menu.add(createOpenMenu(service, element));
 		
-		if (handler != null) {
-			menu.add(createOpenWithMenu(handler.getServices(), element));
-			menu.add(createActionMenu(handler.getActions(), element));
+		if (service != null) {
+			menu.add(createOpenWithMenu(node.getServices(), element));
+//			menu.add(createActionMenu(handler.getActions(), element));
 		} else {
 			menu.add(createOpenWithMenu(null, element));
 			menu.add(createActionMenu(null, element));
 		}
 		
 		menu.addSeparator();
-		menu.add(createElementPropertiesMenu(handler, element));
+		menu.add(createElementPropertiesMenu(service, element));
 
 		menu.addSeparator();
 
@@ -349,8 +347,8 @@ public class MenuFactory {
 	 * @param node the element node.
 	 */
 	public static void performDefaultElementAction( ElementNode node) {
-		openAction.setProperties( node.getHandler(), node.getElement());
-		openAction.actionPerformed( new ActionEvent( node, 0, "Double Clicked"));
+		openAction.setProperties(node.getDefaultService(), node.getElement());
+		openAction.actionPerformed(new ActionEvent( node, 0, "Double Clicked"));
 	}
 
 	/**
@@ -368,19 +366,19 @@ public class MenuFactory {
 	 */
 	public static void performDefaultCategoryAction( DocumentCategory category) {}
 
-	private static JMenuItem createOpenMenu( ElementTypeHandler handler, Element element) {
-		openAction.setProperties( handler, element);
+	private static JMenuItem createOpenMenu(XService service, Element element) {
+		openAction.setProperties(service, element);
 		
 		return createDefaultMenu( openAction);
 	}
 
-	private static JMenuItem createElementPropertiesMenu(ElementTypeHandler handler, Element element) {
-		elementPropertiesAction.setProperties( handler, element);
+	private static JMenuItem createElementPropertiesMenu(XService service, Element element) {
+		elementPropertiesAction.setProperties(service, element);
 		
 		return new JMenuItem( elementPropertiesAction);
 	}
 
-	private static JMenuItem createOpenWithMenu(List<ExchangerService> services, Element element) {
+	private static JMenuItem createOpenWithMenu(List<XService> services, Element element) {
 		JMenu menu = new JMenu( "Open with");
 
 		if ( services != null && services.size() > 0) {

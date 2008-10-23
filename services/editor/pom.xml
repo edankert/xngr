@@ -28,7 +28,9 @@
         <artifactId>maven-bundle-plugin</artifactId>
         <extensions>true</extensions>
         <configuration>
-          <instructions/>
+          <instructions>
+            <Bundle-Activator>org.xngr.service.editor.Editor</Bundle-Activator>
+          </instructions>
         </configuration>
       </plugin>
     </plugins>
@@ -49,6 +51,12 @@
       <groupId>org.xngr</groupId>
       <artifactId>utils</artifactId>
       <version>2.0-beta-1</version>
+    </dependency>    
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.core</artifactId>
+      <version>1.2.0</version>
+      <scope>compile</scope>
     </dependency>    
   <!--
     <dependency>

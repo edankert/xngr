@@ -46,6 +46,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.URI;
+import java.util.Hashtable;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -78,16 +79,22 @@ import javax.swing.text.DefaultCaret;
 import javax.swing.text.Element;
 import javax.swing.text.Keymap;
 import javax.swing.undo.UndoManager;
+import javax.xml.namespace.QName;
+import javax.xml.xpath.XPathExpression;
 
 import org.bounce.event.PopupListener;
-import org.bounce.image.ImageLoader;
 import org.bounce.text.ScrollableEditorPanel;
 import org.bounce.text.xml.XMLDocument;
 import org.bounce.text.xml.XMLEditorKit;
 import org.bounce.util.URIUtils;
+import org.osgi.framework.BundleActivator;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
 import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXParseException;
+import org.xngr.XService;
 import org.xngr.service.editor.properties.EditorProperties;
 import org.xngr.utils.CommonEntities;
 import org.xngr.utils.DocumentUtilities;
@@ -98,9 +105,9 @@ import org.xngr.utils.DocumentUtilities;
  * @version	$Revision: 1.17 $, $Date: 2007/06/28 13:14:10 $
  * @author Edwin Dankert <edankert@cladonia.com>
  */
-public class Editor extends JFrame implements CaretListener, UndoableEditListener {
+public class Editor extends JFrame implements BundleActivator, CaretListener, UndoableEditListener {
 	private static final long serialVersionUID = 8554059554604880384L;
-    private static final ImageIcon ICON = ImageLoader.get().getImage( "/org/xngr/browser/icons/EditorIcon.gif");
+	private static final ImageIcon ICON = null; // ImageLoader.get().getImage( "/org/xngr/browser/icons/EditorIcon.gif");
 	private static final Border BEVEL_BORDER = new CompoundBorder( 
 														new BevelBorder( BevelBorder.LOWERED, Color.white, new Color( 204, 204, 204), new Color( 204, 204, 204), new Color( 102, 102, 102)), 
 														new EmptyBorder( 0, 2, 0, 0));
@@ -477,6 +484,9 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	    }
     }
 	
+    public Editor() {
+    }
+    
 	public void setPreferredFont( Font font) {
 		editor.setFont( font);
 		errorLabel.setFont( font);
@@ -1206,6 +1216,61 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 			addKeyListener(new KeyAdapter() { });
 			addMouseListener(new MouseAdapter() { });
 			super.setCursor( Cursor.getPredefinedCursor( Cursor.WAIT_CURSOR));
+		}
+	}
+
+	public void start(BundleContext context) throws Exception {
+		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
+		XService service = new XServiceImpl();
+		ServiceRegistration registration = context.registerService(XService.class.getName(), service, new Hashtable());
+	    System.out.println("Service registered: Editor Service");
+	}
+
+	public void stop(BundleContext arg0) throws Exception {
+		// TODO Auto-generated method stub
+		
+	}
+	
+	private class XServiceImpl implements XService {
+
+		public boolean close() {
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		public String getDescription(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getIdentifier() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getName(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public void open(Node node) {
+			// TODO Auto-generated method stub
+			
+		}
+
+		public QName getRootElementName() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public XPathExpression getXPathExpression() {
+			// TODO Auto-generated method stub
+			return null;
 		}
 	}
 }

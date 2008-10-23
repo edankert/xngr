@@ -27,7 +27,6 @@ import javax.swing.JPopupMenu;
 
 import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.properties.ConfigurationProperties;
-import org.xngr.registry.ElementTypeListener;
 import org.xngr.registry.ServiceManager;
 
 /**
@@ -37,7 +36,7 @@ import org.xngr.registry.ServiceManager;
  * @version	$Revision: 1.11 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ExplorerController implements ElementTypeListener {
+public class ExplorerController { // implements ElementTypeListener {
 	private JPopupMenu popup = null;
 	private DocumentCategory selectedCategory = null;
 
@@ -109,7 +108,7 @@ public class ExplorerController implements ElementTypeListener {
 			}
 		});
 
-		serviceManager.addElementTypeListener( this);
+//		serviceManager.addElementTypeListener( this);
 		
 		popup = new JPopupMenu();
 		

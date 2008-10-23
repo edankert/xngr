@@ -26,7 +26,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.List;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -41,10 +40,8 @@ import javax.swing.border.EmptyBorder;
 
 import org.bounce.FormLayout;
 import org.w3c.dom.Element;
-import org.xngr.XDecorator;
+import org.xngr.XService;
 import org.xngr.utils.DocumentUtilities;
-import org.xngr.registry.ElementTypeHandler;
-import org.xngr.registry.ExchangerService;
 
 /**
  * The properties dialog for an element.
@@ -57,7 +54,7 @@ public class ElementPropertiesDialog extends JDialog {
 
     private static final Dimension SIZE = new Dimension( 300, 330);
 
-	private ElementTypeHandler handler = null;
+	private XService service = null;
 
 	private JPanel panel			= null;
 	private JPanel formPanel		= null;
@@ -203,7 +200,7 @@ public class ElementPropertiesDialog extends JDialog {
 	private void okButtonPressed() {
 //		properties.setName( titleField.getText());
 //		properties.setArgument( argumentsField.getText());
-		handler.setDefaultService( (ExchangerService)defaultServiceField.getSelectedItem());
+//		handler.setDefaultService( (ExchangerService)defaultServiceField.getSelectedItem());
 		setVisible( false);
 	}
 
@@ -217,17 +214,15 @@ public class ElementPropertiesDialog extends JDialog {
 	 * @param handler the handler for this type of element.
 	 * @param element the element to show the properties for.
 	 */
-	public void setProperties( ElementTypeHandler handler, Element element) {
-		XDecorator decorator = handler.getDecorator();
+	public void setProperties(XService service, Element element) {
+		this.service = service;
 
-		this.handler = handler;
+		setTitle(service.getName( element)+" Properties");
 
-		setTitle( decorator.getName( element)+" Properties");
-
-		titleField.setText( decorator.getName( element));
+		titleField.setText(service.getName( element));
 		titleField.setCaretPosition(0);
-		iconField.setIcon( decorator.getIcon( element));
-		descriptionField.setText( decorator.getDescription( element));
+		iconField.setIcon(service.getIcon( element));
+		descriptionField.setText(service.getDescription( element));
 		descriptionField.setCaretPosition(0);
 		
 		nameField.setText(DocumentUtilities.getName(element));
@@ -236,14 +231,14 @@ public class ElementPropertiesDialog extends JDialog {
 		namespaceField.setCaretPosition(0);
 
 		defaultServiceField.removeAllItems();
-		List<ExchangerService> services = handler.getServices();
-		if ( services != null) {
-			for ( int i = 0; i < services.size(); i++) {
-				defaultServiceField.addItem(services.get(i));
-			}
-	
-			defaultServiceField.setSelectedItem( handler.getDefaultService());
-		}  
+//		List<ExchangerService> services = handler.getServices();
+//		if ( services != null) {
+//			for ( int i = 0; i < services.size(); i++) {
+//				defaultServiceField.addItem(services.get(i));
+//			}
+//	
+//			defaultServiceField.setSelectedItem( handler.getDefaultService());
+//		}  
 		
 		sourceField.setText( element.toString());
 		sourceField.setCaretPosition(0);

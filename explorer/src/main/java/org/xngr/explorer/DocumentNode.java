@@ -29,7 +29,6 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xngr.registry.ServiceManager;
-import org.xngr.utils.DocumentUtilities;
 
 /**
  * The default node for a root node for documents.
@@ -189,7 +188,7 @@ public class DocumentNode extends ExplorerNode {
 	// Parses the document and adds all the elements to the document node.
 	private void readElement(Element parent) {
 
-		if (manager.getHandler(DocumentUtilities.getName(parent), parent.getNamespaceURI()) != null) {
+		if (manager.getServices(parent).size() > 0) {
 			this.add(new ElementNode(parent, manager));
 
 		} else {

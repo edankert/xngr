@@ -26,7 +26,7 @@ import javax.swing.AbstractAction;
 import javax.swing.JFrame;
 
 import org.w3c.dom.Element;
-import org.xngr.registry.ElementTypeHandler;
+import org.xngr.XService;
 
 /**
  * An action that can be used to show the properties dialog 
@@ -41,7 +41,7 @@ import org.xngr.registry.ElementTypeHandler;
     private JFrame frame = null;
 	
  	private Element element = null;
- 	private ElementTypeHandler handler = null;
+ 	private XService service = null;
 	private ElementPropertiesDialog dialog = null;
 	
  	/**
@@ -66,11 +66,11 @@ import org.xngr.registry.ElementTypeHandler;
 	 * @param handler the handler for this type of element.
 	 * @param element the element to show the properties for.
 	 */
-	public void setProperties( ElementTypeHandler handler, Element element) {
-		this.handler = handler;
+	public void setProperties(XService service, Element element) {
+		this.service = service;
 		this.element = element;
 		
-		setEnabled( handler != null && element != null);
+		setEnabled(service != null && element != null);
 	}
 
  	/**
@@ -80,7 +80,7 @@ import org.xngr.registry.ElementTypeHandler;
  	 * @param the action event.
  	 */
  	public void actionPerformed( ActionEvent e) {
-		dialog.setProperties( handler, element);
+		dialog.setProperties(service, element);
 		dialog.setLocationRelativeTo( frame);
 		dialog.setVisible( true);
  	}

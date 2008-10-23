@@ -20,9 +20,9 @@
  */
 package org.xngr;
 
-import java.util.Properties;
+import javax.swing.ImageIcon;
 
-import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 /**
  * The representation of a service in the system. Services implementations
@@ -31,100 +31,39 @@ import org.w3c.dom.Element;
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public abstract class XService {
-	private XManager manager = null;
-	private Properties properties = null;
+public interface XService extends Filter {
+	
+	public String getIdentifier();
+	
+	/**
+	 * Returns the icon for the specific node.
+	 * 
+	 * @param node
+	 *            the node to return the icon for.
+	 * 
+	 * @return the icon for the node.
+	 */
+	public ImageIcon getIcon(Node node);
 
 	/**
-	 * Sets the manager that allows the service to interact with other services
-	 * and allows the service to get a programmatic handle to documents and
-	 * elements that are already 'internal' to the browser application.
-	 * <p>
-	 * The manager is automatically set by a browser application when a new
-	 * service is instantiated.
+	 * Returns the name for the specific element...
 	 * 
-	 * @param manager
-	 *            the global manager.
+	 * @param element
+	 *            the element to get the name for.
+	 * 
+	 * @return the name for the element.
 	 */
-	public final void setManager(XManager manager) {
-		if (this.manager == null) {
-			this.manager = manager;
-		}
-	}
+	public String getName(Node node);
 
 	/**
-	 * Returns the manager that allows the service to interact with other
-	 * services and allows the service to get a programmatic handle to documents
-	 * and elements that are already 'internal' to the browser application.
+	 * Returns the description for the specific element...
 	 * 
-	 * @return the manager.
+	 * @param element
+	 *            the element to get the description for.
+	 * 
+	 * @return the description for the element.
 	 */
-	public XManager getManager() {
-		return manager;
-	}
-
-	/**
-	 * Sets the properties for this service. The properties are automatically
-	 * set by a browser application when a new service is instantiated.
-	 * <p>
-	 * The properties are persisted by the browser application and could
-	 * therefor be used by the service to store service specific properties,
-	 * like storing the last opened document, the last screen size and position
-	 * and more...
-	 * 
-	 * @param properties
-	 *            the service specific properties.
-	 */
-	public final void setProperties(Properties properties) {
-		if (this.properties == null) {
-			this.properties = properties;
-		}
-	}
-
-	/**
-	 * Returns the properties for this service.
-	 * <p>
-	 * The properties are persisted by the browser application and could
-	 * therefor be used by the the service to store service specific properties,
-	 * like storing the last opened document, the last screen size and position
-	 * and more...
-	 * 
-	 * @return the properties.
-	 */
-	public Properties getProperties() {
-		if (properties == null) {
-			properties = new Properties();
-		}
-
-		return properties;
-	}
-
-	/**
-	 * Returns a decorator for the element-type. The decorator will be used to
-	 * display the element in a human readable form on the screen. This method
-	 * will only be called when the service is set as a default service for the
-	 * element-type supplied.
-	 * 
-	 * @param name
-	 *            the local-name of the element.
-	 * @param namespaceURI
-	 *            the namespace-uri of the element.
-	 * 
-	 * @return the decorator for the element-type.
-	 */
-	public abstract XDecorator getDecorator(String name, String namespaceURI);
-
-	/**
-	 * Returns a list of actions for the element-type supplied.
-	 * 
-	 * @param name
-	 *            the local-name of the element.
-	 * @param namespaceURI
-	 *            the namespace-uri of the element.
-	 * 
-	 * @return the actions for the element-type.
-	 */
-	public abstract XAction[] getActions(String name, String namespaceURI);
+	public String getDescription(Node node);
 
 	/**
 	 * Opens a process with an element from a document as argument. Only
@@ -134,7 +73,7 @@ public abstract class XService {
 	 * @param element
 	 *            the element to open the process with.
 	 */
-	public abstract void open(Element element);
+	public void open(Node node);
 
 	/**
 	 * Closes the service, this method is called by the 'browser application'
@@ -146,5 +85,5 @@ public abstract class XService {
 	 *         browser, in some cases, might not be able to stop the exit
 	 *         process!
 	 */
-	public abstract boolean close();
+	public boolean close();
 }

@@ -16,7 +16,6 @@
   <modules>
     <module>service</module>
     <module>registry</module>
-    <module>manager</module>
     <module>explorer</module>
     <module>services</module>
     <module>utils</module>

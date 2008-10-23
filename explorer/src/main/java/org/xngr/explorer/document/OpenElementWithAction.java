@@ -25,7 +25,7 @@ import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 
 import org.w3c.dom.Element;
-import org.xngr.registry.ExchangerService;
+import org.xngr.XService;
 
 /**
  * An action that can be used to 'open' an element.
@@ -36,7 +36,7 @@ import org.xngr.registry.ExchangerService;
  public class OpenElementWithAction extends AbstractAction {
  	private static final long serialVersionUID = 5508869493466113413L;
 
-    private ExchangerService service = null;
+    private XService service = null;
  	private Element element = null;
 	
  	/**
@@ -54,7 +54,7 @@ import org.xngr.registry.ExchangerService;
  	 * @param the service used to open the element.
  	 * @param the to be opened element.
  	 */
- 	public OpenElementWithAction( ExchangerService service, Element element) {
+ 	public OpenElementWithAction(XService service, Element element) {
  		super();
 		
 		setService( service);
@@ -75,11 +75,11 @@ import org.xngr.registry.ExchangerService;
  	 *
  	 * @param the service.
  	 */
- 	public void setService( ExchangerService service) {
+ 	public void setService(XService service) {
 	 	this.service = service;
 
-		putValue( NAME, service.getName());
-		putValue( SHORT_DESCRIPTION, service.getDescription());
+		putValue( NAME, service.getName(element));
+		putValue( SHORT_DESCRIPTION, service.getDescription(element));
  	}
 
  	/**
