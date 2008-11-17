@@ -35,6 +35,8 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.EventListenerList;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
@@ -57,16 +59,13 @@ public class TreePanel extends JPanel {
 
 	private QTree tree = null;
 	private JScrollPane scrollPane = null;
-	private DefaultTreeModel treeModel = null;
-
-	private ExplorerNode root = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
 	 *
 	 * @param root the root node.
 	 */
-	public TreePanel(ExplorerNode root) {
+	public TreePanel(DefaultTreeModel model, DefaultTreeCellRenderer renderer) {
 		super(new BorderLayout());
 		
 		listeners = new EventListenerList();
@@ -75,13 +74,9 @@ public class TreePanel extends JPanel {
 		treePanel.setBackground(Color.white);
 		treePanel.setBorder(new EmptyBorder(2, 2, 2, 2));
 
-		this.root = root;
-		
-		// Create the tree:
-		treeModel = new DefaultTreeModel(root);
-
-		tree = new QTree(treeModel);
+		tree = new QTree(model);
 		tree.putClientProperty("JTree.lineStyle", "None");
+		tree.setCellRenderer(renderer);
 		
 		ToolTipManager.sharedInstance().registerComponent(tree);
 
@@ -91,7 +86,7 @@ public class TreePanel extends JPanel {
 //		tree.setOpaque(false);
 //		ExplorerCellRenderer renderer = new ExplorerCellRenderer();
 //		tree.setCellRenderer(renderer);
-		tree.setRootVisible(false);
+		tree.setRootVisible(true);
 //		tree.setCellEditor(new ExplorerCellEditor(tree, renderer));
 		tree.setExpandsSelectedPaths(true);
 
@@ -118,7 +113,7 @@ public class TreePanel extends JPanel {
 				TreePath path = tree.getPathForLocation( e.getX(), e.getY());
 
 				if ( path != null && path.equals( tree.getSelectionPath())) {
-					ExplorerNode node = (ExplorerNode) path.getLastPathComponent();
+					DefaultMutableTreeNode node = (DefaultMutableTreeNode)path.getLastPathComponent();
 					
 					fireDoubleClicked( e, node);
 				}
@@ -146,26 +141,26 @@ public class TreePanel extends JPanel {
 			}
 		});
 		
-		scrollPane.setBorder( null);
+		scrollPane.setBorder(null);
 		
-		add( scrollPane, BorderLayout.CENTER);
+		add(scrollPane, BorderLayout.CENTER);
 	
 //		treeModel.nodeStructureChanged( root);
 	}
 	
-	/**
-	 * Adds a node to the parent and fires an event for the 
-	 * tree model.
-	 *
-	 * @param parent the parent node.
-	 * @param node the node that needs to be added.
-	 */
-	public void addNode( ExplorerNode parent, ExplorerNode node) {
-		int[] index = new int[1];
-
-		index[0] = parent.add( node);
-		treeModel.nodesWereInserted( parent, index);
-	}
+//	/**
+//	 * Adds a node to the parent and fires an event for the 
+//	 * tree model.
+//	 *
+//	 * @param parent the parent node.
+//	 * @param node the node that needs to be added.
+//	 */
+//	public void addNode( ExplorerNode parent, ExplorerNode node) {
+//		int[] index = new int[1];
+//
+//		index[0] = parent.add( node);
+//		((DefaultTreeModel)tree.getModel()).nodesWereInserted( parent, index);
+//	}
 
 	/**
 	 * Removes a category from the explorer panel.
@@ -173,7 +168,7 @@ public class TreePanel extends JPanel {
 	 * @param the node for the document.
 	 */
 	public void removeNode( ExplorerNode node) {
-		treeModel.removeNodeFromParent( node);
+		((DefaultTreeModel)tree.getModel()).removeNodeFromParent( node);
 	}
 
 	/**
@@ -181,9 +176,8 @@ public class TreePanel extends JPanel {
 	 *
 	 * @param the node for the document.
 	 */
-	public void nodeChanged( ExplorerNode node) {
-	
-		treeModel.nodeStructureChanged( node);
+	public void nodeChanged(DefaultMutableTreeNode node) {
+		((DefaultTreeModel)tree.getModel()).nodeStructureChanged( node);
 	}
 
 	/**
@@ -191,8 +185,8 @@ public class TreePanel extends JPanel {
 	 *
 	 * @return the trees root node.
 	 */
-	public ExplorerNode getRoot() {
-		return root;
+	public DefaultMutableTreeNode getRoot() {
+		return (DefaultMutableTreeNode)tree.getModel().getRoot();
 	}
 
 	/**
@@ -210,12 +204,12 @@ public class TreePanel extends JPanel {
 	 *
 	 * @return an explorer node.
 	 */
-	public ExplorerNode getSelectedNode() {
-		ExplorerNode node = null;
+	public DefaultMutableTreeNode getSelectedNode() {
+		DefaultMutableTreeNode node = null;
 		TreePath path = tree.getSelectionPath();
 		
 		if ( path != null) {
-			node = (ExplorerNode) path.getLastPathComponent();
+			node = (DefaultMutableTreeNode)path.getLastPathComponent();
 		}	
 	
 		return node;
@@ -268,7 +262,7 @@ public class TreePanel extends JPanel {
 	 * @param the mouse event.
 	 * @param the node.
 	 */
-	protected void fireSelectionChanged( ExplorerNode node) {
+	protected void fireSelectionChanged(DefaultMutableTreeNode node) {
 		// Guaranteed to return a non-null array
 		Object[] list = listeners.getListenerList();
 		
@@ -306,7 +300,7 @@ public class TreePanel extends JPanel {
 	 * @param the mouse event.
 	 * @param the node.
 	 */
-	protected void fireDoubleClicked( MouseEvent event, ExplorerNode node) {
+	protected void fireDoubleClicked(MouseEvent event, DefaultMutableTreeNode node) {
 		// Guaranteed to return a non-null array
 		Object[] list = listeners.getListenerList();
 		

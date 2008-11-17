@@ -1,0 +1,84 @@
+/*
+ * $Id: CategoriesPanel.java,v 1.3 2007/06/28 13:14:23 edankert Exp $
+ *
+ * The contents of this file are subject to the Mozilla Public License 
+ * Version 1.1 (the "License"); you may not use this file except in 
+ * compliance with the License. You may obtain a copy of the License at 
+ * http://www.mozilla.org/MPL/ 
+ *
+ * Software distributed under the License is distributed on an "AS IS" basis, 
+ * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License 
+ * for the specific language governing rights and limitations under the License.
+ *
+ * The Original Code is eXchaNGeR Skeleton code. (org.xngr.skeleton.*)
+ *
+ * The Initial Developer of the Original Code is Edwin Dankert. Portions created 
+ * by the Initial Developer are Copyright (C) 2002 - 2008 the Initial Developer. 
+ * All Rights Reserved. 
+ *
+ * Contributor(s): Edwin Dankert <edankert@gmail.com>
+ */
+package org.xngr.explorer;
+
+import java.io.File;
+import java.util.Arrays;
+
+import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeWillExpandListener;
+import javax.swing.filechooser.FileSystemView;
+import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.ExpandVetoException;
+
+public class FolderPanel extends TreePanel {
+	private static final long serialVersionUID = 4980416851023659035L;
+	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
+
+	public FolderPanel() {
+		super(new DefaultTreeModel(new FolderNode(getRootFile())), new ExplorerNodeRenderer());
+		
+		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
+		addChildren((FolderNode)model.getRoot());
+
+		getTree().addTreeWillExpandListener(new TreeWillExpandListener() {
+
+			public void treeWillCollapse(TreeExpansionEvent event) throws ExpandVetoException {
+			}
+
+			public void treeWillExpand(TreeExpansionEvent event) throws ExpandVetoException {
+				FolderNode folder = (FolderNode)event.getPath().getLastPathComponent();
+				
+				if (folder.getChildCount() == 0) {
+					addChildren(folder);
+				}
+			}
+			
+		});
+	}
+
+	private static File getRootFile() {
+		File root = null;
+
+		File[] roots = FileSystemView.getFileSystemView().getRoots();
+		if (roots != null && roots.length > 0) {
+			root = roots[0];
+		}
+		
+		if (root == null) {
+			root = new File(".");
+		}
+
+		return root;
+	}
+	
+	private void addChildren(FolderNode parent) {
+		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
+		File[] files = FILE_SYSTEM_VIEW.getFiles(parent.getFile(), true);
+		Arrays.sort(files, new FileComparator());
+		
+		for (File f : files) {
+			if (!f.isFile()) {
+				model.insertNodeInto(new FolderNode(f), parent, parent.getChildCount());
+			}
+		}
+	}
+}

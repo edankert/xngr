@@ -40,133 +40,120 @@ import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 
 import org.xngr.explorer.document.DocumentCategory;
-import org.xngr.explorer.properties.ExplorerProperties;
 import org.xngr.registry.ServiceManager;
 import org.xngr.utils.ui.View;
 
 /**
  * The explorer of documents in the system.
- *
- * @version	$Revision: 1.9 $, $Date: 2007/06/28 13:14:23 $
+ * 
+ * @version $Revision: 1.9 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class Explorer extends View {
 	private static final long serialVersionUID = 4922442949901711133L;
 
-    private static final boolean DEBUG = false;
+	private static final boolean DEBUG = false;
 
-	private static final Border BEVEL_BORDER = new CompoundBorder( 
-														new EmptyBorder( 1, 0, 0, 0),
-														new BevelBorder( BevelBorder.LOWERED, new Color( 204, 204, 204), Color.white, new Color( 102, 102, 102), new Color( 204, 204, 204)));
-	private CategoriesPanel categories = null;
+	private static final Border BEVEL_BORDER = new CompoundBorder(
+			new EmptyBorder(1, 0, 0, 0), new BevelBorder(BevelBorder.LOWERED,
+					new Color(204, 204, 204), Color.white, new Color(102, 102,
+							102), new Color(204, 204, 204)));
+
+	private FolderPanel categories = null;
 	private DocumentsPanel documents = null;
-	
 	private JPanel main = null;
 	private JLabel status = null;
 	private JProgressBar progress = null;
 	private JSplitPane splitPane = null;
-	private ExplorerProperties properties = null;
 	private JToolBar toolbar = null;
 	private DocumentCategory rootCategory = null;
 	private WaitGlassPane waitPane = null;
+	private ServiceManager manager = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
-	 *
-	 * @param manager the service manager.
-	 * @param categoryProperties the category properties.
-	 * @param properties the explorer properties.
+	 * 
+	 * @param manager
+	 *            the service manager.
+	 * @param categoryProperties
+	 *            the category properties.
+	 * @param properties
+	 *            the explorer properties.
 	 */
-	public Explorer( ServiceManager manager, DocumentCategory rootCategory, ExplorerProperties properties) {
+	public Explorer(ServiceManager manager, DocumentCategory rootCategory) {
 		super();
-		
-		setTitle( "Explorer");
+
+		setTitle("Explorer");
 		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
-		this.properties = properties;
-
 		this.rootCategory = rootCategory;
-		categories = new CategoriesPanel( rootCategory);
-		documents = new DocumentsPanel( this, manager);
-			
-		main = new JPanel( new BorderLayout());
+		categories = new FolderPanel();
+		documents = new DocumentsPanel(this);
 
-		splitPane = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT, categories, documents);
-		splitPane.setDividerLocation( properties.getDividerLocation());
+		main = new JPanel(new BorderLayout());
 
-		JPanel statusBar = new JPanel( new BorderLayout( 2, 0));
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, categories,
+				documents);
+		// splitPane.setDividerLocation( properties.getDividerLocation());
+
+		JPanel statusBar = new JPanel(new BorderLayout(2, 0));
 		status = new JLabel();
-		status.setFont( status.getFont().deriveFont( Font.PLAIN));
-		status.setForeground( Color.black);
-		status.setPreferredSize( new Dimension( 100, 16));
+		status.setFont(status.getFont().deriveFont(Font.PLAIN));
+		status.setForeground(Color.black);
+		status.setPreferredSize(new Dimension(100, 16));
 
-		progress = new JProgressBar( 0, 100);
-		progress.setPreferredSize( new Dimension( 100, 10));
-		progress.setBorderPainted( false);
-//		progress.setBorder( null);
+		progress = new JProgressBar(0, 100);
+		progress.setPreferredSize(new Dimension(100, 10));
+		progress.setBorderPainted(false);
+		// progress.setBorder( null);
 
-		JPanel progressPanel = new JPanel( new BorderLayout());
-		progressPanel.setBorder( new CompoundBorder( 
-									BEVEL_BORDER,
-									new EmptyBorder( 1, 1, 1, 1)));
-		progressPanel.setBorder( BEVEL_BORDER);
-		progressPanel.add( progress, BorderLayout.CENTER);
-		
-		statusBar.add( status, BorderLayout.CENTER);
-		statusBar.add( progressPanel, BorderLayout.EAST);
-		statusBar.setBorder( new EmptyBorder( 0, 2, 0, 0));
+		JPanel progressPanel = new JPanel(new BorderLayout());
+		progressPanel.setBorder(new CompoundBorder(BEVEL_BORDER, new EmptyBorder(1, 1, 1, 1)));
+		progressPanel.setBorder(BEVEL_BORDER);
+		progressPanel.add(progress, BorderLayout.CENTER);
+
+		statusBar.add(status, BorderLayout.CENTER);
+		statusBar.add(progressPanel, BorderLayout.EAST);
+		statusBar.setBorder(new EmptyBorder(0, 2, 0, 0));
 
 		toolbar = new JToolBar();
-		toolbar.setFloatable( false);
-		
-		setPreferredFont( properties.getFont());
+		toolbar.setFloatable(false);
 
-		main.add( toolbar, BorderLayout.NORTH);
-		main.add( splitPane, BorderLayout.CENTER);
-		main.add( statusBar, BorderLayout.SOUTH);
-		
-		setContentPane( main);
+		// setPreferredFont( properties.getFont());
+
+		main.add(toolbar, BorderLayout.NORTH);
+		main.add(splitPane, BorderLayout.CENTER);
+		main.add(statusBar, BorderLayout.SOUTH);
+
+		setContentPane(main);
 		// Init a Glass Pane for the wait cursor
 		waitPane = new WaitGlassPane();
-		setGlassPane( waitPane);
-		
-		setDefaultCloseOperation( DO_NOTHING_ON_CLOSE);
+		setGlassPane(waitPane);
+
+		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 	}
-	
+
 	/**
 	 * Returns the panel that handles document nodes.
-	 *
+	 * 
 	 * @return the documents panel
 	 */
 	public DocumentsPanel getDocumentsPanel() {
 		return documents;
 	}
-	
-	public Font getPreferredFont() {
-		return properties.getFont();
-	}
-
-	public void setPreferredFont( Font font) {
-//		System.out.println( "Explorer.setFont( "+font+")");
-
-		categories.setPreferredFont( font);
-		documents.setPreferredFont( font);
-
-		properties.setFont( font);
-	}
 
 	/**
 	 * Returns the panel that handles category nodes.
-	 *
+	 * 
 	 * @return the categories panel
 	 */
-	public CategoriesPanel getCategoriesPanel() {
+	public TreePanel getFolderPanel() {
 		return categories;
 	}
 
 	/**
 	 * Returns the root category.
-	 *
+	 * 
 	 * @return the root category
 	 */
 	public DocumentCategory getRootCategory() {
@@ -175,7 +162,7 @@ public class Explorer extends View {
 
 	/**
 	 * Returns the tool bar.
-	 *
+	 * 
 	 * @return the tool bar
 	 */
 	public JToolBar getToolBar() {
@@ -184,30 +171,32 @@ public class Explorer extends View {
 
 	/**
 	 * Closes the Explorer frame and the editors.
-	 *
+	 * 
 	 * @return true when the close was successfull
 	 */
 	public void close() {
-		if (DEBUG) System.out.println( "Explorer.close()");
+		if (DEBUG)
+			System.out.println("Explorer.close()");
 
 		setVisible(false);
-		properties.setDividerLocation( splitPane.getDividerLocation());
+		// properties.setDividerLocation( splitPane.getDividerLocation());
 
 		dispose();
 	}
 
 	/**
 	 * Sets the current status.
-	 *
-	 * @param text the status text.
+	 * 
+	 * @param text
+	 *            the status text.
 	 */
-	public void setStatus( String text) {
-		status.setText( text);
+	public void setStatus(String text) {
+		status.setText(text);
 	}
 
 	/**
 	 * Returns the current status
-	 *
+	 * 
 	 * @return the status text.
 	 */
 	public String getStatus() {
@@ -215,46 +204,60 @@ public class Explorer extends View {
 	}
 
 	/**
+	 * Returns the current status
+	 * 
+	 * @return the status text.
+	 */
+	public ServiceManager getServiceManager() {
+		return manager;
+	}
+
+	/**
 	 * Resets the current progress status.
 	 */
 	public void clearProgress() {
-		progress.setValue( 0);
+		progress.setValue(0);
 	}
 
 	/**
 	 * Sets the current progress status.
-	 *
-	 * @param max the maximum amount (100)
-	 * @param current the current value.
+	 * 
+	 * @param max
+	 *            the maximum amount (100)
+	 * @param current
+	 *            the current value.
 	 */
-	public void setProgress( int max, int current) {
-		if ( (current < max) && (max > 0)) {
+	public void setProgress(int max, int current) {
+		if ((current < max) && (max > 0)) {
 			int val = 100 / max;
-			
-			progress.setValue( val*current);
+
+			progress.setValue(val * current);
 		} else {
-			progress.setValue( 100);
+			progress.setValue(100);
 		}
 	}
 
 	/**
 	 * Sets the wait cursor on the explorer frame.
-	 *
-	 * @param enabled true when wait is enabled.
+	 * 
+	 * @param enabled
+	 *            true when wait is enabled.
 	 */
-	public void setWait( boolean enabled) {
-		waitPane.setVisible( enabled);
+	public void setWait(boolean enabled) {
+		waitPane.setVisible(enabled);
 	}
-	
+
 	private class WaitGlassPane extends JPanel {
-		
+
 		private static final long serialVersionUID = -6196162488464880752L;
 
-        public WaitGlassPane() {
-			setOpaque( false);
-			addKeyListener(new KeyAdapter() { });
-			addMouseListener(new MouseAdapter() { });
-			super.setCursor( Cursor.getPredefinedCursor( Cursor.WAIT_CURSOR));
+		public WaitGlassPane() {
+			setOpaque(false);
+			addKeyListener(new KeyAdapter() {
+			});
+			addMouseListener(new MouseAdapter() {
+			});
+			super.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		}
-	}                        
-} 
+	}
+}

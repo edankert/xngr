@@ -59,11 +59,11 @@ public class SelectFontAction extends AbstractAction {
 			dialog = new SelectFontDialog( explorer);
 		}
 		
-		dialog.setSelectedFont( explorer.getPreferredFont());
-		dialog.setVisible(true);
-		
-		if ( !dialog.isCancelled()) {
-			explorer.setPreferredFont( dialog.getSelectedFont());
-		}
+//		dialog.setSelectedFont( explorer.getPreferredFont());
+//		dialog.setVisible(true);
+//		
+//		if ( !dialog.isCancelled()) {
+//			explorer.setPreferredFont( dialog.getSelectedFont());
+//		}
 	}
 } 

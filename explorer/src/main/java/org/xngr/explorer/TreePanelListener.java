@@ -24,6 +24,8 @@ import java.awt.event.MouseEvent;
 
 import java.util.EventListener;
 
+import javax.swing.tree.DefaultMutableTreeNode;
+
 /**
  * Allows for listening to Tree Panel mouse and selection events.
  *
@@ -37,7 +39,7 @@ public interface TreePanelListener extends EventListener {
 	 * @param event the mouse event for the right clicked node.
 	 * @param node the selected node.
 	 */
-	public void popupTriggered( MouseEvent event, ExplorerNode node);
+	public void popupTriggered( MouseEvent event, DefaultMutableTreeNode node);
 	
 	/** 
 	 * Called when a node has been double clicked.
@@ -45,12 +47,12 @@ public interface TreePanelListener extends EventListener {
 	 * @param event the mouse event for the right clicked node.
 	 * @param node the selected node.
 	 */
-	public void doubleClicked( MouseEvent event, ExplorerNode node);
+	public void doubleClicked( MouseEvent event, DefaultMutableTreeNode node);
 
 	/** 
 	 * Called when a node has been selected.
 	 *
 	 * @param node the selected node.
 	 */
-	public void selectionChanged( ExplorerNode node);
+	public void selectionChanged( DefaultMutableTreeNode node);
 } 

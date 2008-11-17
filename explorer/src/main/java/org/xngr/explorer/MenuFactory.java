@@ -23,6 +23,7 @@ package org.xngr.explorer;
 
 import java.awt.Font;
 import java.awt.event.ActionEvent;
+import java.io.File;
 import java.util.List;
 
 import javax.swing.Action;
@@ -37,20 +38,16 @@ import javax.swing.KeyStroke;
 import org.w3c.dom.Element;
 import org.xngr.XAction;
 import org.xngr.XService;
-import org.xngr.explorer.document.AddCategoryAction;
 import org.xngr.explorer.document.AddDocumentAction;
 import org.xngr.explorer.document.AddRemoteDocumentAction;
 import org.xngr.explorer.document.CreateDocumentAction;
-import org.xngr.explorer.document.DeleteCategoryAction;
 import org.xngr.explorer.document.DeleteDocumentAction;
 import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.document.DocumentPropertiesAction;
 import org.xngr.explorer.document.ElementPropertiesAction;
-import org.xngr.explorer.document.MoveDocumentAction;
 import org.xngr.explorer.document.OpenElementAction;
 import org.xngr.explorer.document.OpenElementWithAction;
 import org.xngr.explorer.document.RefreshDocumentAction;
-import org.xngr.explorer.document.RenameCategoryAction;
 import org.xngr.explorer.properties.ConfigurationProperties;
 import org.xngr.explorer.ui.CheckForUpdateAction;
 import org.xngr.explorer.ui.ShowAboutDialogAction;
@@ -70,11 +67,7 @@ public class MenuFactory {
 	private static DeleteDocumentAction deleteDocumentAction = null;
 	private static DocumentPropertiesAction documentPropertiesAction = null;
 
-	private static RenameCategoryAction renameCategoryAction = null;
-	private static AddCategoryAction addCategoryAction = null;
-	private static DeleteCategoryAction deleteCategoryAction = null;
 	private static AddDocumentAction addDocumentAction = null;
-	private static MoveDocumentAction moveDocumentAction = null;
 	private static AddRemoteDocumentAction addRemoteDocumentAction = null;
 	private static CreateDocumentAction createDocumentAction = null;
 
@@ -98,11 +91,7 @@ public class MenuFactory {
 		deleteDocumentAction 		= new DeleteDocumentAction( explorer);
 		documentPropertiesAction 	= new DocumentPropertiesAction( explorer);
 		
-		renameCategoryAction 		= new RenameCategoryAction( explorer);
-		addCategoryAction 			= new AddCategoryAction( explorer);
-		deleteCategoryAction 		= new DeleteCategoryAction( explorer);
 		addDocumentAction 			= new AddDocumentAction( explorer);
-		moveDocumentAction 			= new MoveDocumentAction( explorer);
 		createDocumentAction 		= new CreateDocumentAction( explorer);
 
 		addRemoteDocumentAction 	= new AddRemoteDocumentAction( explorer);
@@ -117,10 +106,6 @@ public class MenuFactory {
 		explorer.getDocumentsPanel().getActionMap().put( "deleteDocumentAction", deleteDocumentAction);
 		InputMap input = explorer.getDocumentsPanel().getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
 		input.put( (KeyStroke)deleteDocumentAction.getValue( DeleteDocumentAction.ACCELERATOR_KEY), "deleteDocumentAction");
-
-		explorer.getCategoriesPanel().getActionMap().put( "deleteCategoryAction", deleteCategoryAction);
-		input = explorer.getCategoriesPanel().getInputMap( JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-		input.put( (KeyStroke)deleteCategoryAction.getValue( DeleteCategoryAction.ACCELERATOR_KEY), "deleteCategoryAction");
 	}
 	
 	/**
@@ -129,15 +114,11 @@ public class MenuFactory {
 	 * @param menu the popup menu.
 	 * @param node the element node.
 	 */
-	public static void setSelectedCategory( DocumentCategory category) {
-		deleteDocumentAction.setCategory( category);
-		renameCategoryAction.setCategory( category);
-		deleteCategoryAction.setCategory( category);
-		addCategoryAction.setCategory( category);
-		addDocumentAction.setCategory( category);
-		moveDocumentAction.setCategory( category);
-		addRemoteDocumentAction.setCategory( category);
-		createDocumentAction.setCategory( category);
+	public static void setSelectedFolder(File folder) {
+//		deleteDocumentAction.setCategory( category);
+//		addDocumentAction.setCategory( category);
+//		addRemoteDocumentAction.setCategory( category);
+//		createDocumentAction.setCategory( category);
 	}
 
 	/**
@@ -149,7 +130,6 @@ public class MenuFactory {
 	public static void setSelectedDocument( ExchangerDocument document) {
 		refreshDocumentAction.setDocument( document);
 		deleteDocumentAction.setDocument( document);
-		moveDocumentAction.setDocument( document);
 		documentPropertiesAction.setDocument( document);
 	}
 
@@ -228,13 +208,12 @@ public class MenuFactory {
 	 * @param category the category for the document.
 	 * @param document the selected document.
 	 */
-	public static void fillDocumentPopup( JPopupMenu menu, DocumentCategory category, ExchangerDocument document) {
+	public static void fillDocumentPopup( JPopupMenu menu, File folder, ExchangerDocument document) {
 		refreshDocumentAction.setDocument( document);
 		deleteDocumentAction.setDocument( document);
-		deleteDocumentAction.setCategory( category);
+//		deleteDocumentAction.setCategory( folder);
 
 		menu.add( refreshDocumentAction);
-		menu.add( moveDocumentAction);
 		menu.add( deleteDocumentAction);
 
 		menu.addSeparator();
@@ -256,7 +235,6 @@ public class MenuFactory {
 		deleteDocumentAction.setCategory( category);
 
 		menu.add( refreshDocumentAction);
-		menu.add( moveDocumentAction);
 		menu.add( deleteDocumentAction);
 
 		menu.addSeparator();
@@ -275,18 +253,11 @@ public class MenuFactory {
 	 * @param menu the popup menu.
 	 * @param category the selected category.
 	 */
-	public static void fillCategoryPopup( JPopupMenu menu, DocumentCategory category) {
-//		renameCategoryAction.setCategory( category);
-		deleteCategoryAction.setCategory( category);
-//		addCategoryAction.setCategory( category);
-		addDocumentAction.setCategory( category);
-		addRemoteDocumentAction.setCategory( category);
-		createDocumentAction.setCategory( category);
+	public static void fillCategoryPopup( JPopupMenu menu, File folder) {
+//		addDocumentAction.setCategory( category);
+//		addRemoteDocumentAction.setCategory( category);
+//		createDocumentAction.setCategory( category);
 
-		menu.add( createDefaultMenu( renameCategoryAction));
-		menu.add( addCategoryAction);
-		menu.add( deleteCategoryAction);
-		menu.addSeparator();
 		menu.add( createDocumentAction);
 		menu.add( addDocumentAction);
 		menu.add( addRemoteDocumentAction);
@@ -298,16 +269,11 @@ public class MenuFactory {
 	 * @param toolbar the tool bar.
 	 */
 	public static void fillToolBar( JToolBar toolbar) {
-		toolbar.add( addCategoryAction);
-		toolbar.add( deleteCategoryAction);
-		toolbar.add( renameCategoryAction);
-		toolbar.addSeparator();
 		toolbar.add( createDocumentAction);
 		toolbar.add( addDocumentAction);
 		toolbar.add( addRemoteDocumentAction);
 		toolbar.addSeparator();
 		toolbar.add( deleteDocumentAction);
-		toolbar.add( moveDocumentAction);
 		toolbar.add( refreshDocumentAction);
 		toolbar.add( documentPropertiesAction);
 		toolbar.addSeparator();
@@ -325,9 +291,6 @@ public class MenuFactory {
 	 * @param category the selected category.
 	 */
 	public static void fillCategoryMenu( JMenu menu, DocumentCategory category) {
-//		renameCategoryAction.setCategory( category);
-//		addCategoryAction.setCategory( category);
-		deleteCategoryAction.setCategory( category);
 		addRemoteDocumentAction.setCategory( category);
 		addDocumentAction.setCategory( category);
 		createDocumentAction.setCategory( category);
@@ -335,10 +298,6 @@ public class MenuFactory {
 		menu.add( createDocumentAction);
 		menu.add( addDocumentAction);
 		menu.add( addRemoteDocumentAction);
-		menu.addSeparator();
-		menu.add( renameCategoryAction);
-		menu.add( addCategoryAction);
-		menu.add( deleteCategoryAction);
 	}
 
 	/**

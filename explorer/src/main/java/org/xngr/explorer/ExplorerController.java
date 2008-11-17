@@ -22,10 +22,11 @@ package org.xngr.explorer;
 
 import java.awt.Component;
 import java.awt.event.MouseEvent;
+import java.io.File;
 
 import javax.swing.JPopupMenu;
+import javax.swing.tree.DefaultMutableTreeNode;
 
-import org.xngr.explorer.document.DocumentCategory;
 import org.xngr.explorer.properties.ConfigurationProperties;
 import org.xngr.registry.ServiceManager;
 
@@ -38,7 +39,7 @@ import org.xngr.registry.ServiceManager;
  */
 public class ExplorerController { // implements ElementTypeListener {
 	private JPopupMenu popup = null;
-	private DocumentCategory selectedCategory = null;
+	private File folder = null;
 
 	private ServiceManager serviceManager = null;
 	private Explorer explorer = null;
@@ -60,42 +61,42 @@ public class ExplorerController { // implements ElementTypeListener {
 		MenuFactory.init(explorer, properties);
 		MenuFactory.fillToolBar( explorer.getToolBar());
 		
-		explorer.getCategoriesPanel().addTreePanelListener( new TreePanelListener() {
-			public void popupTriggered( MouseEvent event, ExplorerNode node) {
+		explorer.getFolderPanel().addTreePanelListener( new TreePanelListener() {
+			public void popupTriggered( MouseEvent event, DefaultMutableTreeNode node) {
 				ExplorerController.this.popupTriggered( event, node);
 			}
 		
-			public void doubleClicked( MouseEvent event, ExplorerNode node) {}
+			public void doubleClicked( MouseEvent event, DefaultMutableTreeNode node) {}
 	
-			public void selectionChanged( ExplorerNode node) {
+			public void selectionChanged( DefaultMutableTreeNode node) {
 				if ( node != null) {
-					selectedCategory = ((CategoryNode)node).getCategory();
+					folder = ((FolderNode)node).getFile();
 //					explorer.setStatus( node.getDescription());
 				} else {
-					selectedCategory = null;
+					folder = null;
 				}
 
-				explorer.getDocumentsPanel().setCategory( selectedCategory);
-				MenuFactory.setSelectedCategory( selectedCategory);
+				explorer.getDocumentsPanel().setFolder(folder);
+				MenuFactory.setSelectedFolder(folder);
 			}
 		});
 		
 		explorer.getDocumentsPanel().addTreePanelListener( new TreePanelListener() {
-			public void popupTriggered( MouseEvent event, ExplorerNode node) {
+			public void popupTriggered( MouseEvent event, DefaultMutableTreeNode node) {
 				ExplorerController.this.popupTriggered( event, node);
 			}
 		
-			public void doubleClicked( MouseEvent event, ExplorerNode node) {
+			public void doubleClicked( MouseEvent event, DefaultMutableTreeNode node) {
 				ExplorerController.this.doubleClicked( node);
 			}
 	
-			public void selectionChanged( ExplorerNode node) {
+			public void selectionChanged( DefaultMutableTreeNode node) {
 				ExchangerDocument doc = null;
 				ElementNode elementNode = null;
 				
 				if ( node != null ) {
 					if ( node instanceof DocumentNode) {
-						doc = ((DocumentNode)node).getDocument();
+//						doc = ((DocumentNode)node).getDocument();
 					}
 					
 					if ( node instanceof ElementNode) {
@@ -128,15 +129,15 @@ public class ExplorerController { // implements ElementTypeListener {
 
 // ElementTypeListener implementation!
 	public void elementTypeAdded(String name, String namespaceURI) {
-		explorer.getDocumentsPanel().setCategory( selectedCategory);
+		explorer.getDocumentsPanel().setFolder(folder);
 	}
 
 	public void elementTypeRemoved(String name, String namespaceURI) {
-		explorer.getDocumentsPanel().setCategory( selectedCategory);
+		explorer.getDocumentsPanel().setFolder(folder);
 	}
 
 // ExplorerListener Implementation
-	public void popupTriggered( MouseEvent event, ExplorerNode node) {
+	public void popupTriggered( MouseEvent event, DefaultMutableTreeNode node) {
 		if ( node != null) {
 			popup.removeAll();
 
@@ -144,10 +145,10 @@ public class ExplorerController { // implements ElementTypeListener {
 				MenuFactory.fillElementPopup( popup, (ElementNode)node);
 	
 			} else if ( node instanceof DocumentNode) {
-				MenuFactory.fillDocumentPopup( popup, selectedCategory, ((DocumentNode)node).getDocument());
+//				MenuFactory.fillDocumentPopup(popup, folder, ((DocumentNode)node).getDocument());
 
-			} else if ( node instanceof CategoryNode) {
-				MenuFactory.fillCategoryPopup( popup, selectedCategory);
+//			} else if ( node instanceof CategoryNode) {
+//				MenuFactory.fillCategoryPopup(popup, folder);
 			}
 
 			// Show the popup for the specific node.
@@ -155,12 +156,12 @@ public class ExplorerController { // implements ElementTypeListener {
 		} 
 	}
 
-	public void doubleClicked( ExplorerNode node) {
+	public void doubleClicked( DefaultMutableTreeNode node) {
 		if ( node.getChildCount() == 0) {
 			if ( node instanceof ElementNode) {
 				MenuFactory.performDefaultElementAction( (ElementNode)node);
 			} else if ( node instanceof DocumentNode) {
-				MenuFactory.performDefaultDocumentAction( ((DocumentNode)node).getDocument());
+//				MenuFactory.performDefaultDocumentAction( ((DocumentNode)node).getDocument());
 			}
 		}
 	}

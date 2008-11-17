@@ -123,28 +123,28 @@ public class ExplorerMenuBar extends JMenuBar {
 		fileMenu.removeAll();
 
 		// Get the focussed nodes...
-		ExplorerNode node = explorer.getDocumentsPanel().getSelectedNode();
-		CategoryNode category = (CategoryNode)explorer.getCategoriesPanel().getSelectedNode();
+		ExplorerNode node = (ExplorerNode)explorer.getDocumentsPanel().getSelectedNode();
+		FolderNode category = (FolderNode)explorer.getFolderPanel().getSelectedNode();
 		
-		if (node instanceof ElementNode) {
-			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), (ElementNode)node);
-			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), null);
-			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
-
-			fileMenu.addSeparator();
-		} else if (node instanceof DocumentNode) {
-			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), null);
-			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), ((DocumentNode)node).getDocument());
-			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
-
-			fileMenu.addSeparator();
-		} else {
-			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), null);
-			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), null);
-			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
-
-			fileMenu.addSeparator();
-		}
+//		if (node instanceof ElementNode) {
+//			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), (ElementNode)node);
+//			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), null);
+//			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
+//
+//			fileMenu.addSeparator();
+//		} else if (node instanceof DocumentNode) {
+//			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), null);
+//			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), ((DocumentNode)node).getDocument());
+//			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
+//
+//			fileMenu.addSeparator();
+//		} else {
+//			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), null);
+//			MenuFactory.fillDocumentMenu(fileMenu, category.getCategory(), null);
+//			MenuFactory.fillCategoryMenu(fileMenu, category.getCategory());
+//
+//			fileMenu.addSeparator();
+//		}
 
 		fileMenu.add(exitMenuItem);
 	}

@@ -20,15 +20,14 @@
  */
 package org.xngr.explorer;
 
-import java.net.UnknownHostException;
+import java.io.File;
+import java.util.List;
 
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
-import org.bounce.image.ImageUtilities;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xngr.registry.ServiceManager;
+import org.w3c.dom.Document;
+import org.xngr.XService;
 
 /**
  * The default node for a root node for documents.
@@ -36,37 +35,24 @@ import org.xngr.registry.ServiceManager;
  * @version	$Revision: 1.6 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentNode extends ExplorerNode {
+public class DocumentNode extends FileNode {
 	private static final long serialVersionUID = 8675799494872099543L;
-    
+	
     private static final ImageIcon ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/DocumentIcon.gif"));
-	private static final ImageIcon SELECTED_ICON = ImageUtilities.createDarkerImage( ICON);
-	private static final ImageIcon ERROR_ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/ErrorDocumentIcon.gif"));
-	private static final ImageIcon ERROR_SELECTED_ICON = ImageUtilities.createDarkerImage( ERROR_ICON);
-	private static final ImageIcon READ_ONLY_ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/ReadOnlyDocumentIcon.gif"));
-	private static final ImageIcon READ_ONLY_SELECTED_ICON = ImageUtilities.createDarkerImage( READ_ONLY_ICON);
-	private static final ImageIcon REMOTE_DOCUMENT_ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/RemoteDocumentIcon.gif"));
-	private static final ImageIcon REMOTE_DOCUMENT_SELECTED_ICON = ImageUtilities.createDarkerImage( REMOTE_DOCUMENT_ICON);
-	private static final ImageIcon REMOTE_DOCUMENT_ERROR_ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/RemoteDocumentErrorIcon.gif"));
-	private static final ImageIcon REMOTE_DOCUMENT_ERROR_SELECTED_ICON = ImageUtilities.createDarkerImage( REMOTE_DOCUMENT_ERROR_ICON);
-	private static final ImageIcon LOADED_REMOTE_DOCUMENT_ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/LoadedRemoteDocumentIcon.gif"));
-	private static final ImageIcon LOADED_REMOTE_DOCUMENT_SELECTED_ICON = ImageUtilities.createDarkerImage( LOADED_REMOTE_DOCUMENT_ICON);
 
-	private ExchangerDocument document = null;
-	private ServiceManager manager = null;
+    private List<XService> services = null;
+	private Document document = null;
 
 	/**
 	 * The constructor for a document node.
 	 *
 	 * @param doc the document for the node.
 	 */	
-	public DocumentNode( ServiceManager manager, ExchangerDocument doc) {
-		super(doc.getName());
-
-		this.document = doc;
-		this.manager = manager;
+	public DocumentNode(File file, Document document, List<XService> services) {
+		super(file);
 		
-		refresh();
+		this.document = document;
+		this.services = services;
 	}
 	
 	/**
@@ -74,14 +60,6 @@ public class DocumentNode extends ExplorerNode {
 	 */	
 	public void refresh() {
 		removeAllChildren();
-
-		if ( document.isLoaded()) {
-			try {
-				readElement(document.getDocument().getDocumentElement());
-			} catch (Exception e) {
-				// should not happen
-			}
-		}
 	}
 	
 	/**
@@ -89,118 +67,24 @@ public class DocumentNode extends ExplorerNode {
 	 *
 	 * @return the document.
 	 */	
-	public ExchangerDocument getDocument() {
+	public Document getDocument() {
 		return document;
 	}
 
 	/**
-	 * Gets the name for this node.
-	 *
-	 * @return the name.
-	 */	
-	public String getName() {
-		return document.getName();
-	}
-
-	/**
-	 * Gets the description for this node.
-	 * This description is used for the tooltip text.
-	 *
-	 * @return the description.
-	 */	
-	public String getDescription() {
-		String description = null;
-
-		if ( document.isError()) {
-			Exception e = document.getError();
-
-			if ( document.isRemote()) {
-				if ( e instanceof UnknownHostException) {
-					description = "[Remote Error] Unknown Host! "+document.getError().getMessage();
-				} else {
-					description = "[Remote Error] "+document.getError().getMessage();
-				}
-			} else {
-				description = "[Error] "+document.getError().getMessage();
-			}
-			
-		} else if ( document.isRemote()) {
-			if ( document.isLoaded()) {
-				description = "[Remote] "+document.getURL().toExternalForm();
-			} else {
-				description = "[Remote Unloaded] "+document.getURL().toExternalForm();
-			}
-		} else if ( document.isReadOnly()) {
-			description = "[RO] "+document.getURL().toExternalForm();
-		} else {
-			description = document.getURL().toExternalForm();
-		}
-		
-		return description;
-	}
-
-	/**
-	 * Returns the icon that is shown when the node is selected.
-	 *
-	 * @return the selected icon.
-	 */
-	public ImageIcon getSelectedIcon() {
-		if ( document.isRemote()) {
-			if ( document.isLoaded()) {
-				return LOADED_REMOTE_DOCUMENT_SELECTED_ICON;
-			} else if ( document.isError()) {
-				return REMOTE_DOCUMENT_ERROR_SELECTED_ICON;
-			}
-
-			return REMOTE_DOCUMENT_SELECTED_ICON;
-		} else if ( document.isError()) {
-			return ERROR_SELECTED_ICON;
-		} else if ( document.isReadOnly()) {
-			return READ_ONLY_SELECTED_ICON;
-		} else {
-			return SELECTED_ICON;
-		}
-	}
-
-	/**
-	 * Gets the default document icon for this node.
+	 * Gets the default icon for this node.
 	 *
 	 * @return the document icon.
 	 */	
-	public ImageIcon getIcon() {
-		if ( document.isRemote()) {
-			if ( document.isLoaded()) {
-				return LOADED_REMOTE_DOCUMENT_ICON;
-			} else if ( document.isError()) {
-				return REMOTE_DOCUMENT_ERROR_ICON;
-			}
-
-			return REMOTE_DOCUMENT_ICON;
-		} else if ( document.isError()) {
-			return ERROR_ICON;
-		} else if ( document.isReadOnly()) {
-			return READ_ONLY_ICON;
-		} else {
-			return ICON;
-		}
+	@Override
+	public Icon getIcon() {
+		return ICON;
 	}
-
-	// Parses the document and adds all the elements to the document node.
-	private void readElement(Element parent) {
-
-		if (manager.getServices(parent).size() > 0) {
-			this.add(new ElementNode(parent, manager));
-
-		} else {
-			NodeList nodes = parent.getChildNodes();
-		
-			for (int i = 0; i < nodes.getLength(); i++) {
-                Node node = nodes.item(i);
-                
-                if (node instanceof Element) {
-                    readElement((Element)node);
-                }
-			}
-		}
+	
+	/**
+	 * @return a life list of services, update the list to add and remove services.
+	 */
+	public List<XService> getServices() {
+		return services;
 	}
 } 

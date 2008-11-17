@@ -54,7 +54,7 @@ public class Main implements BundleActivator {
 		documentCategory 	= new DocumentCategory( null, properties.getRootCategory());
 		serviceManager		= new ServiceManager(context);
 	
-		explorer = new Explorer( serviceManager, documentCategory, properties.getExplorer());
+		explorer = new Explorer( serviceManager, documentCategory);
 
 		// Start the splash screen...
 		Splash splash = new Splash( explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
