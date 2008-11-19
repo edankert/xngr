@@ -59,7 +59,7 @@ public class Explorer extends View {
 					new Color(204, 204, 204), Color.white, new Color(102, 102,
 							102), new Color(204, 204, 204)));
 
-	private FolderPanel categories = null;
+	private FolderPanel folders = null;
 	private DocumentsPanel documents = null;
 	private JPanel main = null;
 	private JLabel status = null;
@@ -87,12 +87,15 @@ public class Explorer extends View {
 		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
 		this.rootCategory = rootCategory;
-		categories = new FolderPanel();
+		
+		this.manager = manager;
+
+		folders = new FolderPanel();
 		documents = new DocumentsPanel(this);
 
 		main = new JPanel(new BorderLayout());
 
-		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, categories,
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders,
 				documents);
 		// splitPane.setDividerLocation( properties.getDividerLocation());
 
@@ -147,8 +150,8 @@ public class Explorer extends View {
 	 * 
 	 * @return the categories panel
 	 */
-	public TreePanel getFolderPanel() {
-		return categories;
+	public FolderPanel getFolderPanel() {
+		return folders;
 	}
 
 	/**

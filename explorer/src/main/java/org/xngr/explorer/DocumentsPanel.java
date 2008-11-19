@@ -20,19 +20,17 @@
  */
 package org.xngr.explorer;
 
+import java.awt.event.MouseEvent;
 import java.io.File;
-import java.util.Enumeration;
 
 import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.MutableTreeNode;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 
-import org.w3c.dom.Document;
-import org.xml.sax.InputSource;
+import org.bounce.event.DoubleClickListener;
 import org.xngr.explorer.document.DocumentListener;
+import org.xngr.registry.DocumentContext;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -66,6 +64,14 @@ public class DocumentsPanel extends TreePanel implements
 		this.explorer = explorer;
 
 		getTree().setRootVisible(false);
+		
+		getTree().addMouseListener(new DoubleClickListener() {
+			@Override
+			public void doubleClicked(MouseEvent event) {
+				FileNode node = (FileNode)getTree().getSelectionPath().getLastPathComponent();
+				DocumentsPanel.this.explorer.getFolderPanel().select(node.getFile());
+			}
+		});
 	}
 
 	/**
@@ -76,20 +82,20 @@ public class DocumentsPanel extends TreePanel implements
 	 * 
 	 * @return the document node.
 	 */
-	@SuppressWarnings("unchecked")
-	public DocumentNode getNode(ExchangerDocument document) {
-		Enumeration<DocumentNode> e = getRoot().children();
-
-		while (e.hasMoreElements()) {
-			DocumentNode node = e.nextElement();
-
-			if (node.getDocument() == document) {
-				return node;
-			}
-		}
-
-		return null;
-	}
+//	@SuppressWarnings("unchecked")
+//	public DocumentNode getNode(ExchangerDocument document) {
+//		Enumeration<DocumentNode> e = getRoot().children();
+//
+//		while (e.hasMoreElements()) {
+//			DocumentNode node = e.nextElement();
+//
+//			if (node.getDocument() == document) {
+//				return node;
+//			}
+//		}
+//
+//		return null;
+//	}
 
 	/**
 	 * Sets the documents as found in the document category.
@@ -121,7 +127,7 @@ public class DocumentsPanel extends TreePanel implements
 		if (folder != null) {
 			FolderNode parent = new FolderNode(folder);
 			((DefaultTreeModel)getTree().getModel()).setRoot(parent);
-			loadDocuments(parent, folder.listFiles());
+			loadDocuments(parent, FILE_SYSTEM_VIEW.getFiles(folder, false));
 
 			// folder.addDocumentListener( this);
 			// documents = folder.getDocuments();
@@ -154,26 +160,16 @@ public class DocumentsPanel extends TreePanel implements
 
 				
 				for (File file : files) {
-			        Document document = null;
+					DocumentContext context  = null;
 
 					if (file.isFile()) {
-				        try {
-					        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-					        factory.setValidating(false);
-					        factory.setNamespaceAware(true);
-	
-				            DocumentBuilder builder = factory.newDocumentBuilder();
-				            document = builder.parse(new InputSource(file.toURI().toString()));
-						} catch (Exception x) {
-							// Do nothing, the document icon will change
-							// instead...
-						}
+			        	context = explorer.getServiceManager().getDocumentContext(file.toURI());
 					}
 					
 					FileNode node = null;
 					
-					if (document != null) {
-						node = new DocumentNode(file, document, null);
+					if (context != null) {
+						node = new DocumentNode(file, context);
 					} else {
 						node = new FileNode(file);
 					}
@@ -197,8 +193,7 @@ public class DocumentsPanel extends TreePanel implements
 				SwingUtilities.invokeLater(new Runnable() {
 					public void run() {
 						explorer.clearProgress();
-						explorer.setStatus(FileSystemView.getFileSystemView()
-								.getSystemDisplayName(folder));
+						explorer.setStatus(FileSystemView.getFileSystemView().getSystemDisplayName(folder));
 						explorer.setWait(false);
 					}
 				});
@@ -215,12 +210,12 @@ public class DocumentsPanel extends TreePanel implements
 	}
 
 	public void documentUpdated(ExchangerDocumentEvent event) {
-		ExchangerDocument document = event.getDocument();
-
-		DocumentNode node = getNode(document);
-		node.refresh();
-
-		nodeChanged(node);
+//		ExchangerDocument document = event.getDocument();
+//
+//		DocumentNode node = getNode(document);
+//		node.refresh();
+//
+//		nodeChanged(node);
 	}
 
 	// DocumentListener implementation!

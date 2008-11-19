@@ -21,13 +21,11 @@
 package org.xngr.explorer;
 
 import java.io.File;
-import java.util.List;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
-import org.w3c.dom.Document;
-import org.xngr.XService;
+import org.xngr.registry.DocumentContext;
 
 /**
  * The default node for a root node for documents.
@@ -40,19 +38,17 @@ public class DocumentNode extends FileNode {
 	
     private static final ImageIcon ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/DocumentIcon.gif"));
 
-    private List<XService> services = null;
-	private Document document = null;
+	private DocumentContext context = null;
 
 	/**
 	 * The constructor for a document node.
 	 *
 	 * @param doc the document for the node.
 	 */	
-	public DocumentNode(File file, Document document, List<XService> services) {
+	public DocumentNode(File file, DocumentContext context) {
 		super(file);
 		
-		this.document = document;
-		this.services = services;
+		this.context = context;
 	}
 	
 	/**
@@ -67,8 +63,8 @@ public class DocumentNode extends FileNode {
 	 *
 	 * @return the document.
 	 */	
-	public Document getDocument() {
-		return document;
+	public DocumentContext getDocumentContext() {
+		return context;
 	}
 
 	/**
@@ -79,12 +75,5 @@ public class DocumentNode extends FileNode {
 	@Override
 	public Icon getIcon() {
 		return ICON;
-	}
-	
-	/**
-	 * @return a life list of services, update the list to add and remove services.
-	 */
-	public List<XService> getServices() {
-		return services;
 	}
 } 
