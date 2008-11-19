@@ -20,13 +20,32 @@
  */
 package org.xngr.registry;
 
+import java.io.IOException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParser;
+import javax.xml.parsers.SAXParserFactory;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.xml.sax.Attributes;
+import org.xml.sax.ContentHandler;
+import org.xml.sax.ErrorHandler;
+import org.xml.sax.InputSource;
+import org.xml.sax.Locator;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
 import org.xngr.XService;
 
 /**
@@ -39,12 +58,17 @@ import org.xngr.XService;
 public class ServiceManager implements ServiceTrackerCustomizer {
 	private BundleContext context = null;
 	private List<XService> services = null;
+	private SAXParserFactory factory = null;
 	
 	/** 
 	 * Initialises the service manager.
 	 */
 	public ServiceManager(BundleContext context) {
-		services = new ArrayList<XService>();
+		factory = SAXParserFactory.newInstance();
+	    factory.setValidating(true);
+	    factory.setNamespaceAware(true);
+
+	    services = new ArrayList<XService>();
 	}
 	
 	/** 
@@ -257,5 +281,155 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	public void removedService(ServiceReference reference, Object arg1) {
 		XService service = (XService)context.getService(reference);
 		remove(service);
-	} 
+	}
+	
+	/**
+	 * @param document the document to find the services for.
+	 * @return a list with nor services mappings for the document.
+	 */
+	public DocumentContext getDocumentContext(URI uri) {
+		QName rootElementName = getRootElementName(uri);
+		
+		if (rootElementName != null) {
+			List<NodeContext> mappings = new ArrayList<NodeContext>();
+			DocumentContext context = new DocumentContext(rootElementName);
+			
+			for (XService service : services) {
+				if (isServiceDocument(service, rootElementName)) {
+					context.getServices().add(service);
+//					NodeContext mapping = new NodeContext(document);
+//					mapping.getServices().add(service);
+//					mappings.add(mapping);
+				}
+			}
+			
+			if (context.getServices().size() > 0) {
+				return context;
+			}
+		}
+
+		return null;
+	}
+	
+	private Document getDocument(URI uri) {
+		Document document = null;
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setValidating(false);
+        factory.setNamespaceAware(true);
+
+        try {
+        	DocumentBuilder builder = factory.newDocumentBuilder();
+			document =  builder.parse(new InputSource(uri.toString()));
+		} catch (SAXException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (ParserConfigurationException e) {
+			e.printStackTrace();
+		}
+
+		return document;
+	}
+	
+	private boolean isServiceDocument(XService service, QName name) {
+		if (service.getRootElementName() != null) {
+			if (name.getLocalPart().equals(service.getRootElementName().getLocalPart())
+					&& equals(name.getNamespaceURI(), service.getRootElementName().getNamespaceURI())) {
+				return true;
+			}
+			
+			return false;
+		}
+		
+		return true;
+	}
+
+	public static String getName(Element element) {
+		if (element.getLocalName() == null) {
+			return element.getTagName();
+		}
+
+		return element.getLocalName();
+	}
+
+	public static boolean equals(String value1, String value2) {
+		if (value1 == null && value2 == null) {
+			return true;
+		} else if (value1 == null || value2 == null ) {
+			return false;
+		}
+		
+		return value1.equals(value2);
+		
+	}
+	
+	private QName getRootElementName(URI uri) {
+	    try {
+	        SAXParser parser = factory.newSAXParser();
+	        XMLReader reader = parser.getXMLReader();
+	
+	        RootElementNameContentHandler handler = new RootElementNameContentHandler();
+	        
+	        reader.setContentHandler(handler);
+	        reader.setErrorHandler(new SimpleErrorHandler());
+	        reader.parse(new InputSource(uri.toString()));
+	        return handler.getRootElementName();
+	    } catch (ParserConfigurationException e) {
+//	        e.printStackTrace();
+	    } catch (SAXException e) {
+//	        e.printStackTrace();
+	    } catch (IOException e) {
+//	        e.printStackTrace();
+	    }
+	    
+	    return null;
+	}
+	
+	class RootElementNameContentHandler implements ContentHandler {
+		private QName rootElementName = null;
+
+		public void characters(char[] ch, int start, int length) throws SAXException {}
+
+		public void endDocument() throws SAXException {}
+
+		public void endElement(String uri, String localName, String qName) throws SAXException {}
+
+		public void endPrefixMapping(String prefix) throws SAXException {}
+
+		public void ignorableWhitespace(char[] ch, int start, int length) throws SAXException {}
+
+		public void processingInstruction(String target, String data) throws SAXException {}
+
+		public void setDocumentLocator(Locator locator) {}
+
+		public void skippedEntity(String name) throws SAXException {}
+
+		public void startDocument() throws SAXException {}
+
+		public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
+			rootElementName = new QName(uri, localName);
+			throw new SAXException("Root Element Found");
+		}
+
+		public void startPrefixMapping(String prefix, String uri) throws SAXException {}
+		
+		public QName getRootElementName() {
+			return rootElementName;
+		}
+	}
+	
+    public class SimpleErrorHandler implements ErrorHandler {
+        public void warning(SAXParseException e) throws SAXException {
+        	throw e;
+        }
+
+        public void error(SAXParseException e) throws SAXException {
+        	throw e;
+        }
+
+        public void fatalError(SAXParseException e) throws SAXException {
+        	throw e;
+        }
+    }
+
 } 
