@@ -22,29 +22,21 @@ package org.xngr.explorer;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.MouseEvent;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTree;
 import javax.swing.ToolTipManager;
 import javax.swing.border.EmptyBorder;
-import javax.swing.event.EventListenerList;
-import javax.swing.event.TreeSelectionEvent;
-import javax.swing.event.TreeSelectionListener;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
 import org.bounce.QPanel;
 import org.bounce.QTree;
-import org.bounce.event.DoubleClickListener;
-import org.bounce.event.PopupListener;
 
 /**
  * A panel that holds a tree that can display explorer nodes.
@@ -54,8 +46,6 @@ import org.bounce.event.PopupListener;
  */
 public class TreePanel extends JPanel {
 	private static final long serialVersionUID = -4573753265083567344L;
-
-	private EventListenerList listeners = null;
 
 	private QTree tree = null;
 	private JScrollPane scrollPane = null;
@@ -67,8 +57,6 @@ public class TreePanel extends JPanel {
 	 */
 	public TreePanel(DefaultTreeModel model, DefaultTreeCellRenderer renderer) {
 		super(new BorderLayout());
-		
-		listeners = new EventListenerList();
 		
 		QPanel treePanel = new QPanel(new BorderLayout());
 		treePanel.setBackground(Color.white);
@@ -83,42 +71,8 @@ public class TreePanel extends JPanel {
 		tree.setEditable(false);
 		tree.setShowsRootHandles(true);
 		tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-//		tree.setOpaque(false);
-//		ExplorerCellRenderer renderer = new ExplorerCellRenderer();
-//		tree.setCellRenderer(renderer);
 		tree.setRootVisible(true);
-//		tree.setCellEditor(new ExplorerCellEditor(tree, renderer));
 		tree.setExpandsSelectedPaths(true);
-
-		tree.addTreeSelectionListener(new TreeSelectionListener() {
-			public void valueChanged(TreeSelectionEvent event) {
-			    fireSelectionChanged(getSelectedNode());
-			}
-		});
-
-		tree.addMouseListener( new PopupListener() {
-			public void popupTriggered( MouseEvent e) {
-				TreePath path = tree.getPathForLocation( e.getX(), e.getY());
-
-				if ( path != null && path.equals( tree.getSelectionPath())) {
-					ExplorerNode node = (ExplorerNode) path.getLastPathComponent();
-					
-					firePopupTriggered( e, node);
-				}
-			}
-		});
-		
-		tree.addMouseListener( new DoubleClickListener() {
-			public void doubleClicked( MouseEvent e) {
-				TreePath path = tree.getPathForLocation( e.getX(), e.getY());
-
-				if ( path != null && path.equals( tree.getSelectionPath())) {
-					DefaultMutableTreeNode node = (DefaultMutableTreeNode)path.getLastPathComponent();
-					
-					fireDoubleClicked( e, node);
-				}
-			}
-		});
 
 		treePanel.add( tree, BorderLayout.CENTER);
 
@@ -144,30 +98,14 @@ public class TreePanel extends JPanel {
 		scrollPane.setBorder(null);
 		
 		add(scrollPane, BorderLayout.CENTER);
-	
-//		treeModel.nodeStructureChanged( root);
 	}
 	
-//	/**
-//	 * Adds a node to the parent and fires an event for the 
-//	 * tree model.
-//	 *
-//	 * @param parent the parent node.
-//	 * @param node the node that needs to be added.
-//	 */
-//	public void addNode( ExplorerNode parent, ExplorerNode node) {
-//		int[] index = new int[1];
-//
-//		index[0] = parent.add( node);
-//		((DefaultTreeModel)tree.getModel()).nodesWereInserted( parent, index);
-//	}
-
 	/**
 	 * Removes a category from the explorer panel.
 	 *
 	 * @param the node for the document.
 	 */
-	public void removeNode( ExplorerNode node) {
+	public void removeNode(ExplorerNode node) {
 		((DefaultTreeModel)tree.getModel()).removeNodeFromParent( node);
 	}
 
@@ -196,120 +134,5 @@ public class TreePanel extends JPanel {
 	 */
 	public JTree getTree() {
 		return tree;
-	}
-
-	/**
-	 * Returns the currently selected node, null if nothing 
-	 * has been selected.
-	 *
-	 * @return an explorer node.
-	 */
-	public DefaultMutableTreeNode getSelectedNode() {
-		DefaultMutableTreeNode node = null;
-		TreePath path = tree.getSelectionPath();
-		
-		if ( path != null) {
-			node = (DefaultMutableTreeNode)path.getLastPathComponent();
-		}	
-	
-		return node;
-	}
-
-	/**
-	 * Sets the selected node. 
-	 *
-	 * @param node the explorer node.
-	 */
-	public void setSelectedNode( ExplorerNode node) {
-		if ( node != null) {
-			tree.setSelectionPath( new TreePath( node.getPath()));
-		} else {
-			tree.clearSelection();
-		}
-	}
-
-	/**
-	 * Sets the selected node. 
-	 *
-	 * @param node the explorer node.
-	 */
-	public void setPreferredFont(Font font) {
-		tree.setFont(font);
-		tree.updateUI();
-	}
-
-	/** 
-	 * Adds an Explorer listener to the list of listeners.
-	 *
-	 * @param the explorer listener.
-	 */
-	public void addTreePanelListener( TreePanelListener listener) {
-		listeners.add( TreePanelListener.class, listener);
-	}
-
-	/** 
-	 * Removes an Explorer listener from the list of listeners.
-	 *
-	 * @param the explorer listener.
-	 */
-	public void removeTreePanelListener( TreePanelListener listener) {
-		listeners.remove( TreePanelListener.class, listener);
-	}
-
-	/** 
-	 * Notifies the listeners about a popup trigger on a node.
-	 *
-	 * @param the mouse event.
-	 * @param the node.
-	 */
-	protected void fireSelectionChanged(DefaultMutableTreeNode node) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == TreePanelListener.class) {
-				((TreePanelListener)list[i+1]).selectionChanged( node);
-		    }
-		}
-	}
-
-	/** 
-	 * Notifies the listeners about a popup trigger on a node.
-	 *
-	 * @param the mouse event.
-	 * @param the node.
-	 */
-	protected void firePopupTriggered( MouseEvent event, ExplorerNode node) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == TreePanelListener.class) {
-				((TreePanelListener)list[i+1]).popupTriggered( event, node);
-		    }
-		}
-	}
-
-	/** 
-	 * Notifies the listeners about a double click on a node.
-	 *
-	 * @param the mouse event.
-	 * @param the node.
-	 */
-	protected void fireDoubleClicked(MouseEvent event, DefaultMutableTreeNode node) {
-		// Guaranteed to return a non-null array
-		Object[] list = listeners.getListenerList();
-		
-		// Process the listeners last to first, notifying
-		// those that are interested in this event
-		for ( int i = list.length-2; i >= 0; i -= 2) {
-		    if ( list[i] == TreePanelListener.class) {
-				((TreePanelListener)list[i+1]).doubleClicked( event, node);
-		    }
-		}
 	}
 } 

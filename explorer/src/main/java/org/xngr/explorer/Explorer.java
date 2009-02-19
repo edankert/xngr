@@ -27,6 +27,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
+import java.net.URI;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -39,7 +40,13 @@ import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 
-import org.xngr.explorer.document.DocumentCategory;
+import org.xngr.explorer.action.CheckForUpdateAction;
+import org.xngr.explorer.action.DocumentPropertiesAction;
+import org.xngr.explorer.action.ElementPropertiesAction;
+import org.xngr.explorer.action.ExplorerHelpAction;
+import org.xngr.explorer.action.OpenElementAction;
+import org.xngr.explorer.action.SelectFontAction;
+import org.xngr.explorer.action.ShowAboutDialogAction;
 import org.xngr.registry.ServiceManager;
 import org.xngr.utils.ui.View;
 
@@ -59,6 +66,14 @@ public class Explorer extends View {
 					new Color(204, 204, 204), Color.white, new Color(102, 102,
 							102), new Color(204, 204, 204)));
 
+	private static OpenElementAction openAction = null;
+	private static ElementPropertiesAction elementPropertiesAction = null;
+	private static DocumentPropertiesAction documentPropertiesAction = null;
+	private static ExplorerHelpAction explorerHelpAction = null;
+	private static ShowAboutDialogAction showAboutDialogAction = null;
+	private static CheckForUpdateAction checkForUpdateAction = null;
+	private static SelectFontAction selectFontAction = null;
+
 	private FolderPanel folders = null;
 	private DocumentsPanel documents = null;
 	private JPanel main = null;
@@ -66,9 +81,9 @@ public class Explorer extends View {
 	private JProgressBar progress = null;
 	private JSplitPane splitPane = null;
 	private JToolBar toolbar = null;
-	private DocumentCategory rootCategory = null;
 	private WaitGlassPane waitPane = null;
 	private ServiceManager manager = null;
+	private ExplorerMenuBar menubar = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -80,23 +95,20 @@ public class Explorer extends View {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Explorer(ServiceManager manager, DocumentCategory rootCategory) {
+	public Explorer(ServiceManager manager) {
 		super();
 
 		setTitle("Explorer");
 		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
-		this.rootCategory = rootCategory;
-		
 		this.manager = manager;
 
-		folders = new FolderPanel();
+		folders = new FolderPanel(this);
 		documents = new DocumentsPanel(this);
 
 		main = new JPanel(new BorderLayout());
 
-		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders,
-				documents);
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders, documents);
 		// splitPane.setDividerLocation( properties.getDividerLocation());
 
 		JPanel statusBar = new JPanel(new BorderLayout(2, 0));
@@ -119,10 +131,21 @@ public class Explorer extends View {
 		statusBar.add(progressPanel, BorderLayout.EAST);
 		statusBar.setBorder(new EmptyBorder(0, 2, 0, 0));
 
-		toolbar = new JToolBar();
-		toolbar.setFloatable(false);
+		elementPropertiesAction = new ElementPropertiesAction(this);
+		openAction = new OpenElementAction();
 
-		// setPreferredFont( properties.getFont());
+		documentPropertiesAction = new DocumentPropertiesAction(this);
+		
+		explorerHelpAction = new ExplorerHelpAction();
+		showAboutDialogAction = new ShowAboutDialogAction(this);
+		checkForUpdateAction = new CheckForUpdateAction(this);
+
+		selectFontAction = new SelectFontAction(this);
+
+		toolbar = getToolBar();
+		
+		menubar = new ExplorerMenuBar(this, manager);
+		setJMenuBar(menubar);
 
 		main.add(toolbar, BorderLayout.NORTH);
 		main.add(splitPane, BorderLayout.CENTER);
@@ -154,13 +177,17 @@ public class Explorer extends View {
 		return folders;
 	}
 
+	public ElementPropertiesAction getElementPropertiesAction() {
+		return elementPropertiesAction;
+	}
+	
 	/**
-	 * Returns the root category.
+	 * Returns the panel that handles category nodes.
 	 * 
-	 * @return the root category
+	 * @return the categories panel
 	 */
-	public DocumentCategory getRootCategory() {
-		return rootCategory;
+	public OpenElementAction getOpenAction() {
+		return openAction;
 	}
 
 	/**
@@ -168,8 +195,23 @@ public class Explorer extends View {
 	 * 
 	 * @return the tool bar
 	 */
-	public JToolBar getToolBar() {
+	private JToolBar getToolBar() {
+		toolbar = new JToolBar();
+		toolbar.setFloatable(false);
+
+		toolbar.add( documentPropertiesAction);
+		toolbar.addSeparator();
+		toolbar.add( openAction);
+		toolbar.addSeparator();
+		toolbar.add( explorerHelpAction);
+		toolbar.add( checkForUpdateAction);
+		toolbar.add( showAboutDialogAction);
+
 		return toolbar;
+	}
+
+	public void setSelectedURI(URI uri) {
+		documentPropertiesAction.setURI(uri);
 	}
 
 	/**
@@ -238,6 +280,10 @@ public class Explorer extends View {
 		} else {
 			progress.setValue(100);
 		}
+	}
+
+	public SelectFontAction getSelectFontAction() {
+		return selectFontAction;
 	}
 
 	/**

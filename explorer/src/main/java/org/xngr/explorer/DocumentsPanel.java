@@ -20,17 +20,32 @@
  */
 package org.xngr.explorer;
 
+import java.awt.Component;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.util.List;
 
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
+import javax.swing.event.TreeSelectionEvent;
+import javax.swing.event.TreeSelectionListener;
 import javax.swing.filechooser.FileSystemView;
+import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.MutableTreeNode;
+import javax.swing.tree.TreePath;
 
 import org.bounce.event.DoubleClickListener;
-import org.xngr.explorer.document.DocumentListener;
+import org.bounce.event.PopupListener;
+import org.w3c.dom.Element;
+import org.xngr.Service;
+import org.xngr.explorer.action.ElementPropertiesAction;
+import org.xngr.explorer.action.OpenElementAction;
+import org.xngr.explorer.action.OpenElementWithAction;
 import org.xngr.registry.DocumentContext;
+import org.xngr.registry.ServiceAction;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -39,16 +54,15 @@ import org.xngr.registry.DocumentContext;
  * @version $Revision: 1.5 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentsPanel extends TreePanel implements
-		ExchangerDocumentListener, DocumentListener {
+public class DocumentsPanel extends TreePanel {
 	private static final long serialVersionUID = -2657264019063965525L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 	protected static final FileComparator FILE_COMPARATOR = new FileComparator();
 
 	// private ServiceManager manager = null;
 	private File folder = null;
-
 	private Explorer explorer = null;
+	private JPopupMenu popup = null;
 
 	/**
 	 * Constructs a panel that shows the documents in a tree.
@@ -62,6 +76,7 @@ public class DocumentsPanel extends TreePanel implements
 		super(new DefaultTreeModel(null), new ExplorerNodeRenderer());
 
 		this.explorer = explorer;
+		popup = new JPopupMenu();
 
 		getTree().setRootVisible(false);
 		
@@ -70,6 +85,45 @@ public class DocumentsPanel extends TreePanel implements
 			public void doubleClicked(MouseEvent event) {
 				FileNode node = (FileNode)getTree().getSelectionPath().getLastPathComponent();
 				DocumentsPanel.this.explorer.getFolderPanel().select(node.getFile());
+			}
+		});
+		
+		getTree().addMouseListener(new PopupListener() {
+			public void popupTriggered(MouseEvent event) {
+				TreePath path = getTree().getPathForLocation(event.getX(), event.getY());
+
+				if ( path != null && path.equals(getTree().getSelectionPath())) {
+					ExplorerNode node = (ExplorerNode)path.getLastPathComponent();
+
+					if (node != null) {
+						popup.removeAll();
+	
+						if ( node instanceof ElementNode) {
+							fillElementPopup(popup, (ElementNode)node);
+				
+						} else if ( node instanceof DocumentNode) {
+							fillDocumentPopup(popup, folder, (DocumentNode)node);
+						}
+	
+						// Show the popup for the specific node.
+						popup.show( (Component)event.getSource(), event.getX(), event.getY());
+					}
+				}
+			}
+		});
+		
+		getTree().addTreeSelectionListener(new TreeSelectionListener() {
+			public void valueChanged(TreeSelectionEvent event) {
+				DefaultMutableTreeNode node = null;
+				TreePath path = event.getPath();
+				
+				if (path != null) {
+					node = (DefaultMutableTreeNode)path.getLastPathComponent();
+				}	
+
+				if (node instanceof FileNode) {
+					DocumentsPanel.this.explorer.setSelectedURI(((FileNode)node).getFile().toURI());
+				}
 			}
 		});
 	}
@@ -205,27 +259,62 @@ public class DocumentsPanel extends TreePanel implements
 		thread.start();
 	}
 
-	// XDocumentListener implementation!
-	public void documentDeleted(ExchangerDocumentEvent event) {
+	/**
+	 * Fills a popupmenu with all element specific actions.
+	 *
+	 * @param menu the popup menu.
+	 * @param node the element node.
+	 */
+	private void fillElementPopup(JPopupMenu menu, ElementNode node) {
+		Element element = node.getElement();
+		
+		menu.add(createOpenMenu(node.getDefaultService(), element));
+		menu.add(createOpenWithMenu(node.getServices(), element));
+//		menu.add(createActionMenu( handler.getActions(), element));
+		menu.addSeparator();
+		menu.add(createElementPropertiesMenu(node.getDefaultService(), element));
 	}
 
-	public void documentUpdated(ExchangerDocumentEvent event) {
-//		ExchangerDocument document = event.getDocument();
-//
-//		DocumentNode node = getNode(document);
-//		node.refresh();
-//
-//		nodeChanged(node);
+
+	private static void fillDocumentPopup(JPopupMenu menu, File folder, DocumentNode document) {
+		List<Service> services = document.getDocumentContext().getServices();
+		for (Service service : services) {
+			menu.add(new ServiceAction(service, document.getDocumentContext().getDocument()));
+		}
 	}
 
-	// DocumentListener implementation!
-	public void documentRemoved(ExchangerDocument document) {
-		setFolder(folder);
+	private JMenuItem createOpenMenu(Service service, Element element) {
+		OpenElementAction action = explorer.getOpenAction();
+		
+		action.setProperties(service, element);
+		
+		return new JMenuItem(action);
 	}
 
-	public void documentAdded(ExchangerDocument document) {
-		setFolder(folder);
+	private JMenuItem createElementPropertiesMenu(Service service, Element element) {
+		ElementPropertiesAction action = explorer.getElementPropertiesAction();
+		action.setProperties(service, element);
+		
+		return new JMenuItem(action);
 	}
+
+	private JMenuItem createOpenWithMenu(List<Service> services, Element element) {
+		JMenu menu = new JMenu("Open with");
+
+		if (services != null && services.size() > 0) {
+
+			for ( int i = 0; i < services.size(); i++) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new OpenElementWithAction(services.get(i), element ));
+				menu.add( item);
+			}
+		} else {
+			menu.setEnabled( false);
+		}
+
+		return menu;
+	}
+
 
 	private void addNode(final FileNode node) {
 		SwingUtilities.invokeLater(new Runnable() {

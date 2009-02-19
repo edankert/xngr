@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.document;
+package org.xngr.explorer.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -40,7 +40,7 @@ import javax.swing.border.EmptyBorder;
 
 import org.bounce.FormLayout;
 import org.w3c.dom.Element;
-import org.xngr.XService;
+import org.xngr.Service;
 import org.xngr.utils.DocumentUtilities;
 
 /**
@@ -53,8 +53,6 @@ public class ElementPropertiesDialog extends JDialog {
 	private static final long serialVersionUID = 3799624567146660489L;
 
     private static final Dimension SIZE = new Dimension( 300, 330);
-
-	private XService service = null;
 
 	private JPanel panel			= null;
 	private JPanel formPanel		= null;
@@ -214,9 +212,7 @@ public class ElementPropertiesDialog extends JDialog {
 	 * @param handler the handler for this type of element.
 	 * @param element the element to show the properties for.
 	 */
-	public void setProperties(XService service, Element element) {
-		this.service = service;
-
+	public void setProperties(Service service, Element element) {
 		setTitle(service.getName( element)+" Properties");
 
 		titleField.setText(service.getName( element));

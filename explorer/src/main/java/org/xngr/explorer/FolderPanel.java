@@ -24,8 +24,11 @@ import java.io.File;
 import java.util.Arrays;
 
 import javax.swing.event.TreeExpansionEvent;
+import javax.swing.event.TreeSelectionEvent;
+import javax.swing.event.TreeSelectionListener;
 import javax.swing.event.TreeWillExpandListener;
 import javax.swing.filechooser.FileSystemView;
+import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.TreePath;
@@ -33,9 +36,12 @@ import javax.swing.tree.TreePath;
 public class FolderPanel extends TreePanel {
 	private static final long serialVersionUID = 4980416851023659035L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
+	private Explorer explorer = null;
 
-	public FolderPanel() {
+	public FolderPanel(Explorer explorer) {
 		super(new DefaultTreeModel(new FolderNode(getRootFile())), new ExplorerNodeRenderer());
+		
+		this.explorer = explorer;
 		
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
 		addChildren((FolderNode)model.getRoot());
@@ -53,6 +59,24 @@ public class FolderPanel extends TreePanel {
 				}
 			}
 			
+		});
+		
+		getTree().addTreeSelectionListener(new TreeSelectionListener() {
+			public void valueChanged(TreeSelectionEvent event) {
+				File folder = null;
+				DefaultMutableTreeNode node = null;
+				TreePath path = event.getPath();
+				
+				if (path != null) {
+					node = (DefaultMutableTreeNode)path.getLastPathComponent();
+				}	
+
+				if (node != null) {
+					folder = ((FolderNode)node).getFile();
+				}
+
+				FolderPanel.this.explorer.getDocumentsPanel().setFolder(folder);
+			}
 		});
 	}
 

@@ -18,11 +18,13 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer;
+package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
+
+import org.xngr.explorer.Explorer;
 
 /**
  * An action that can be used to exit the exchanger application.

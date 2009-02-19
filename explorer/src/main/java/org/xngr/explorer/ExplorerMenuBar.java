@@ -28,9 +28,11 @@ import javax.swing.KeyStroke;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 
-import org.xngr.explorer.ui.CheckForUpdateAction;
-import org.xngr.explorer.ui.HelpAction;
-import org.xngr.explorer.ui.ShowAboutDialogAction;
+import org.xngr.explorer.action.CheckForUpdateAction;
+import org.xngr.explorer.action.ExitAction;
+import org.xngr.explorer.action.ExplorerHelpAction;
+import org.xngr.explorer.action.HelpAction;
+import org.xngr.explorer.action.ShowAboutDialogAction;
 import org.xngr.registry.ServiceManager;
 
 /**
@@ -73,7 +75,7 @@ public class ExplorerMenuBar extends JMenuBar {
 	private JMenu createOptionsMenu() {
 		JMenu menu = new JMenu( "Options");
 		menu.setMnemonic( 'O');
-		menu.add( MenuFactory.getSelectFontAction());
+		menu.add(explorer.getSelectFontAction());
 		
 		return menu;
 	}
@@ -123,8 +125,8 @@ public class ExplorerMenuBar extends JMenuBar {
 		fileMenu.removeAll();
 
 		// Get the focussed nodes...
-		ExplorerNode node = (ExplorerNode)explorer.getDocumentsPanel().getSelectedNode();
-		FolderNode category = (FolderNode)explorer.getFolderPanel().getSelectedNode();
+//		ExplorerNode node = (ExplorerNode)explorer.getDocumentsPanel().getSelectedNode();
+//		FolderNode category = (FolderNode)explorer.getFolderPanel().getSelectedNode();
 		
 //		if (node instanceof ElementNode) {
 //			MenuFactory.fillElementMenu(fileMenu, category.getCategory(), (ElementNode)node);

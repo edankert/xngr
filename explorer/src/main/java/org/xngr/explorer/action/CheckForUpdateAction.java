@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.ui;
+package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
 import java.net.URL;
@@ -31,6 +31,7 @@ import javax.swing.JOptionPane;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xngr.explorer.ExchangerIdentity;
+import org.xngr.explorer.dialog.UpdateDialog;
 import org.xngr.utils.DocumentUtilities;
 
 /**

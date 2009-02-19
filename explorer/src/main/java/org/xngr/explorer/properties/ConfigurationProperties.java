@@ -50,7 +50,6 @@ public class ConfigurationProperties {
 
 	private Document document = null;
 	private ExplorerProperties explorerProperties = null;
-	private CategoryProperties rootCategoryProperties = null;
 	private Element root = null;
 	private URL url = null;
 	
@@ -70,7 +69,7 @@ public class ConfigurationProperties {
 		File file = new File( dir, PROPERTIES_FILE);
 
 		try {
-			url = file.toURL(); // MalformedURLException
+			url = file.toURI().toURL(); // MalformedURLException
 		} catch( Exception e) {
 			// Should never happen, am not sure what to do in this case...
 			e.printStackTrace();
@@ -86,8 +85,6 @@ public class ConfigurationProperties {
 		root = document.getDocumentElement();
 
 		explorerProperties = new ExplorerProperties(DocumentUtilities.getElement(root, "explorer"));
-
-		rootCategoryProperties = new CategoryProperties(DocumentUtilities.getElement(root, "category"));
 	}
 	
 	/**
@@ -115,15 +112,6 @@ public class ConfigurationProperties {
 	 */
 	public ExplorerProperties getExplorer() {
 		return explorerProperties;
-	}
-
-	/**
-	 * Returns the root document category.
-	 *
-	 * @return the root category.
-	 */
-	public CategoryProperties getRootCategory() {
-		return rootCategoryProperties;
 	}
 
 	/**

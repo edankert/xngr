@@ -1,5 +1,5 @@
 /*
- * $Id: HelpAction.java,v 1.4 2007/06/28 13:14:22 edankert Exp $
+ * $Id: ShowAboutDialogAction.java,v 1.4 2007/06/28 13:14:22 edankert Exp $
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -18,51 +18,51 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.ui;
+package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
-import java.io.File;
 
 import javax.swing.AbstractAction;
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
 
-import org.bounce.util.BrowserLauncher;
+import org.xngr.explorer.dialog.AboutDialog;
 
 /**
- * An action that can be used to show the help information.
+ * An action that can be used to show the about dialog.
  *
  * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:22 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
- public class HelpAction extends AbstractAction {
- 	private static final long serialVersionUID = -3027685354104742846L;
+ public class ShowAboutDialogAction extends AbstractAction {
+ 	private static final long serialVersionUID = 6646176308317718150L;
+
+ 	private AboutDialog dialog = null;
 	
  	/**
  	 * The constructor for the action which shows
- 	 * the help dialog.
+ 	 * the about dialog.
  	 *
  	 * @param frame the parent frame.
  	 */
- 	public HelpAction() {
- 		super( "Contents");
+ 	public ShowAboutDialogAction( JFrame frame) {
+ 		super( "About");
+		
+		putValue( MNEMONIC_KEY, new Integer( 'A'));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/About16.gif")));
+		putValue( SHORT_DESCRIPTION, "About");
 
-	 	putValue( MNEMONIC_KEY, new Integer( 'C'));
-// 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_V, InputEvent.CTRL_MASK, false));
+		dialog = new AboutDialog( frame);
  	}
  	
  	/**
- 	 * The implementation of the action that shows the help dialog,
+ 	 * The implementation of the action that shows the about dialog,
  	 * called after a user action.
  	 *
  	 * @param e the action event.
  	 */
  	public void actionPerformed( ActionEvent e) {
-		try {
-	 		File file = new File( System.getProperty( "user.dir")+File.separator+"help/contents.htm");
-	 		String url = file.toURI().toString();
-
-	 		BrowserLauncher.openURL( url);
-		} catch ( Exception x) {
-			x.printStackTrace();
-		}
+ 		dialog.setLocationRelativeTo( dialog.getOwner());
+ 		dialog.setVisible( true);
  	}
  }

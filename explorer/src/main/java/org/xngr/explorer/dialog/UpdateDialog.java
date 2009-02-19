@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.ui;
+package org.xngr.explorer.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Color;

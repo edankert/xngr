@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer;
+package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;

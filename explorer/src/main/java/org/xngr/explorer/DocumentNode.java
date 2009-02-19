@@ -48,6 +48,7 @@ public class DocumentNode extends FileNode {
 	public DocumentNode(File file, DocumentContext context) {
 		super(file);
 		
+		System.out.println("DocumentNode("+file+")");
 		this.context = context;
 	}
 	

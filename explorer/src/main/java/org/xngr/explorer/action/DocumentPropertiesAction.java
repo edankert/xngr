@@ -18,18 +18,16 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.document;
+package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.net.URI;
 
 import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 
-import org.xngr.explorer.ExchangerDocument;
+import org.xngr.explorer.dialog.DocumentPropertiesDialog;
 
 /**
  * An action that can be used to show the properties dialog 
@@ -41,9 +39,8 @@ import org.xngr.explorer.ExchangerDocument;
  public class DocumentPropertiesAction extends AbstractAction {
  	private static final long serialVersionUID = -539782595965488170L;
 
- 	private ExchangerDocument document = null;
+ 	private URI uri = null;
  	private DocumentPropertiesDialog dialog = null;
-	private RemoteDocumentEditorDialog remoteDialog = null;
 	private JFrame frame = null;
 	
  	/**
@@ -58,7 +55,6 @@ import org.xngr.explorer.ExchangerDocument;
 		putValue( SHORT_DESCRIPTION, "Document Properties");
 
 		dialog = new DocumentPropertiesDialog( frame);
-		remoteDialog = new RemoteDocumentEditorDialog( frame);
 
 		this.frame = frame;
 		
@@ -70,10 +66,8 @@ import org.xngr.explorer.ExchangerDocument;
  	 *
  	 * @param the document.
  	 */
- 	public void setDocument( ExchangerDocument document) {
- 		this.document = document;
-		
-		setEnabled( document != null);
+ 	public void setURI(URI uri) {
+		setEnabled(uri != null);
  	}
 
  	/**
@@ -83,37 +77,8 @@ import org.xngr.explorer.ExchangerDocument;
  	 * @param the action event.
  	 */
  	public void actionPerformed( ActionEvent e) {
-	 	if ( document.isRemote()) {
-		 	remoteDialog.setProperties( document.getName(), document.getURL().toExternalForm(), document.getProperties().validate());
-		 	remoteDialog.setLocationRelativeTo( frame);
-		 	remoteDialog.setVisible( true);
-		 	
-		 	if ( !remoteDialog.isCancelled()) {
-		 		try {
-		 	        URL url = new URL( remoteDialog.getURL());
-
-		 			if ( url.getProtocol().equalsIgnoreCase( "http")) {
-		 				document.getProperties().setValidate( remoteDialog.isValidate());
-		 				document.setProperties( url, remoteDialog.getName());
-		 			} else {
-		 				JOptionPane.showMessageDialog(	frame,
-		 											    "The "+url.getProtocol()+" protocol is not supported for a Remote Document!\n",
-		 											    "Document Error",
-		 											    JOptionPane.ERROR_MESSAGE);
-		 			}
-		 		} catch ( MalformedURLException mue) {
-		 			JOptionPane.showMessageDialog(	frame,
-		 										    "Invalid URL: "+remoteDialog.getURL()+"\n"+
-		 											mue.getMessage(),
-		 										    "Document Error",
-		 										    JOptionPane.ERROR_MESSAGE);
-		 		} 
-		 	}
-		
-	 	} else {
-		 	dialog.setProperties( document);
-		 	dialog.setLocationRelativeTo( frame);
-		 	dialog.setVisible( true);
-	 	}
+	 	dialog.setProperties(uri);
+	 	dialog.setLocationRelativeTo( frame);
+	 	dialog.setVisible( true);
  	}
  }

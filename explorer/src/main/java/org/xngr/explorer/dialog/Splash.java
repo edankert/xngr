@@ -19,7 +19,7 @@
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
 
-package org.xngr.explorer;
+package org.xngr.explorer.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
@@ -45,6 +45,7 @@ import javax.swing.SwingConstants;
 import org.bounce.QButton;
 import org.bounce.LinkButton;
 import org.bounce.util.BrowserLauncher;
+import org.xngr.explorer.ExchangerIdentity;
 
 /**
  * The splash screen.

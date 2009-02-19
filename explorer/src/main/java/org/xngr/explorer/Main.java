@@ -26,13 +26,15 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 import javax.swing.ImageIcon;
+import javax.xml.namespace.QName;
+import javax.xml.xpath.XPathExpression;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.util.tracker.ServiceTracker;
-import org.xngr.XService;
-import org.xngr.explorer.document.DocumentCategory;
-import org.xngr.explorer.properties.ConfigurationProperties;
+import org.w3c.dom.Node;
+import org.xngr.Service;
+import org.xngr.explorer.dialog.Splash;
 import org.xngr.registry.ServiceManager;
 
 /**
@@ -44,30 +46,27 @@ import org.xngr.registry.ServiceManager;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
-	private ConfigurationProperties properties = null;
-	private DocumentCategory documentCategory = null;
 	private ServiceManager serviceManager = null;
 	private BundleContext context = null;
 
 	public void init() {
-		properties			= new ConfigurationProperties();
-		documentCategory 	= new DocumentCategory( null, properties.getRootCategory());
-		serviceManager		= new ServiceManager(context);
+		if (context != null) {
+			serviceManager = new ServiceManager(context);
+		} else {
+			serviceManager = new ServiceManager();
+		}
 	
-		explorer = new Explorer( serviceManager, documentCategory);
+		explorer = new Explorer(serviceManager);
 
 		// Start the splash screen...
-		Splash splash = new Splash( explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
-		splash.setForeground( new Color( 51, 102, 153));
-		splash.setBackground( new Color( 255, 255, 255));
-		splash.setSize( 350, 200);
+		Splash splash = new Splash(explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
+		splash.setForeground(new Color( 51, 102, 153));
+		splash.setBackground(new Color( 255, 255, 255));
+		splash.setSize(350, 200);
 
 		splash.start();
 
-		splash.showStatus( "Loading documents...", 90);
-
-		// Create main applications, desktop, explorer and process manager...
-		new ExplorerController(explorer, serviceManager, properties);
+		splash.showStatus("Loading documents...", 90);
 
 		explorer.addWindowListener( new WindowAdapter() {
 			public void windowClosing( WindowEvent e) {
@@ -85,12 +84,13 @@ public class Main implements BundleActivator {
 		explorer.close();
 
 		serviceManager.close();
-		properties.save();
 	}
 	
 	public static void main( String[] args) throws Exception {
 		Main main = new Main();
 		main.init();
+		
+		main.serviceManager.add(new ServiceImpl());
 	}
 
 	public void start(BundleContext context) throws Exception {
@@ -99,7 +99,7 @@ public class Main implements BundleActivator {
 
 		init();
 		
-		ServiceTracker tracker = new ServiceTracker(context, XService.class.getName(), serviceManager);
+		ServiceTracker tracker = new ServiceTracker(context, Service.class.getName(), serviceManager);
 		tracker.open();	
 	}
 
@@ -107,4 +107,42 @@ public class Main implements BundleActivator {
 		System.out.println("bundle stopped");
 		finish();
 	}
+	
+	private static class ServiceImpl implements Service {
+
+		public boolean close() {
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		public String getDescription(Node node) {
+			return "XML Document Editor";
+		}
+
+		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getIdentifier() {
+			return "org.xngr.service.editor.Editor";
+		}
+
+		public String getName(Node node) {
+			return "Editor";
+		}
+
+		public void open(Node node) {
+			// TODO Auto-generated method stub
+		}
+
+		public QName getRootElementName() {
+			return null;
+		}
+
+		public XPathExpression getXPathExpression() {
+			return null;
+		}
+	}
+
 } 

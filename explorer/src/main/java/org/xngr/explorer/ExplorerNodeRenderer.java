@@ -18,9 +18,6 @@ class ExplorerNodeRenderer extends DefaultTreeCellRenderer {
 		Component component = super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
 		
 		if (component instanceof JLabel && value instanceof ExplorerNode) {
-			if (value instanceof DocumentNode) {
-				System.out.println("Document node ...");
-			}
 			((JLabel)component).setText(((ExplorerNode)value).getName()); // + (fileSystemView.isComputerNode(f) ? " [Computer]" : "") + (fileSystemView.isDrive(f) ? " [Drive]" : "") + (fileSystemView.isFileSystem(f) ? " [System]" : "") + (fileSystemView.isRoot(f) ? " [Root]" : "") + (fileSystemView.isFileSystemRoot(f) ? " [System-Root]" : "") + (fileSystemView.isFloppyDrive(f) ? " [Floppy]" : "") + (fileSystemView.isHiddenFile(f) ? " [Hidden]" : "") + (fileSystemView.isTraversable(f) ? " [Traversable]" : "") + (f.isFile() ? " [File]" : "") + (f.isDirectory() ? " [Directory]" : "") + (f.isAbsolute() ? " [Absolute]" : "") + " {"+f.getName()+"}" + " [" + fileSystemView.getSystemTypeDescription(f) + "]");
 			((JLabel)component).setIcon(((ExplorerNode)value).getIcon());
 		}

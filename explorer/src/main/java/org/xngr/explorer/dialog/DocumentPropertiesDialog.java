@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.explorer.document;
+package org.xngr.explorer.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -29,6 +29,7 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.net.URI;
 import java.text.DateFormat;
 import java.util.Date;
 
@@ -46,7 +47,6 @@ import javax.swing.border.LineBorder;
 
 import org.bounce.FormLayout;
 import org.bounce.QPanel;
-import org.xngr.explorer.ExchangerDocument;
 
 /**
  * The properties dialog for a document.
@@ -61,8 +61,6 @@ public class DocumentPropertiesDialog extends JDialog {
 
 	private static final ImageIcon SELECTED_ICON = new ImageIcon(DocumentPropertiesDialog.class.getResource("/org/xngr/explorer/icons/CheckedIcon.gif"));
 	private static final ImageIcon UNSELECTED_ICON = new ImageIcon(DocumentPropertiesDialog.class.getResource("/org/xngr/explorer/icons/UncheckedIcon.gif"));
-
-	private ExchangerDocument document = null;
 
 	private JPanel panel			= null;
 	private QPanel formPanel		= null;
@@ -201,10 +199,6 @@ public class DocumentPropertiesDialog extends JDialog {
 	}
 	
 	private void okButtonPressed() {
-		document.setProperties( document.getURL(), nameField.getText());
-		document.getProperties().setValidate( validateField.isSelected());
-//		properties.setArgument( argumentsField.getText());
-//		handler.setDefaultService( (ExchangerService)defaultServiceField.getSelectedItem());
 		setVisible( false);
 	}
 
@@ -217,17 +211,14 @@ public class DocumentPropertiesDialog extends JDialog {
 	 *
 	 * @param document the document to show the properties for.
 	 */
-	public void setProperties( ExchangerDocument document) {
-		this.document = document;
+	public void setProperties(URI uri) {
+		setTitle(uri+" Properties");
 
-		setTitle( document.getName()+" Properties");
-
-		nameField.setText( document.getName());
-		validateField.setSelected( document.getProperties().validate());
-		locationField.setText( document.getURL().toExternalForm());
+		nameField.setText(uri.getPath());
+		locationField.setText(uri.toString());
 		locationField.setCaretPosition( 0);
 
-		File file = new File( document.getURL().getPath());
+		File file = new File(uri);
 		modifiedField.setText( DateFormat.getDateTimeInstance().format( new Date( file.lastModified())));
 		sizeField.setText( ""+file.length());
 		

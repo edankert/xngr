@@ -28,7 +28,7 @@ import org.bounce.image.ImageUtilities;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xngr.XService;
+import org.xngr.Service;
 import org.xngr.registry.ServiceManager;
 import org.xngr.utils.DocumentUtilities;
 
@@ -42,8 +42,8 @@ public class ElementNode extends ExplorerNode {
 	private static final long serialVersionUID = -3783139821436856654L;
 
     private Element element = null;
-	private List<XService> services = null;
-	private XService defaultService = null;
+	private List<Service> services = null;
+	private Service defaultService = null;
 	private ServiceManager manager = null;
 
 	/**
@@ -77,7 +77,7 @@ public class ElementNode extends ExplorerNode {
 	 *
 	 * @return the element handler.
 	 */
-	public List<XService> getServices() {
+	public List<Service> getServices() {
 		return services;
 	}
 
@@ -86,7 +86,7 @@ public class ElementNode extends ExplorerNode {
 	 *
 	 * @return the element handler.
 	 */
-	public XService getDefaultService() {
+	public Service getDefaultService() {
 		return defaultService;
 	}
 
