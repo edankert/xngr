@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.w3c.dom.Node;
-import org.xngr.XService;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -33,30 +33,49 @@ import org.xngr.XService;
  */
 public class NodeContext {
 	private Node node = null;
-	private List<XService> services = null;
+	private DocumentContext context = null;
+	private List<Service> services = null;
 	
 	/**
 	 * Create a node-context object with a node.
 	 * 
 	 * @param node the associated node.
 	 */
-	public NodeContext(Node node) {
+	public NodeContext(DocumentContext context, Node node) {
+		this.context = context;
 		this.node = node;
 		
-		services = new ArrayList<XService>();
+		services = new ArrayList<Service>();
 	}
 	
 	/**
-	 * @return the associated node.
+	 * @return the associated node, this node is not editable.
 	 */
 	public Node getNode() {
 		return node;
 	}
 
 	/**
+	 * @return a new associated node, this node is taken from a new document (using the same unique 
+	 *         XPath identifier as the base node) and is editable.
+	 */
+	public Node newNode() {
+		// TODO implement the new node functionality
+		return node;
+	}
+
+	/**
 	 * @return a live-list of services, modifications to the list will modify the list of services.
 	 */
-	public List<XService> getServices() {
+	public List<Service> getServices() {
 		return services;
+	}
+
+	/**
+	 * @return the default service.
+	 */
+	public Service getDefaultService() {
+		// TODO implement a completer default-service mechanism.
+		return services.get(0);
 	}
 }
