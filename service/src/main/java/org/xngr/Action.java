@@ -35,7 +35,7 @@ import org.w3c.dom.Node;
  * @version $Revision: 1.3 $, $Date: 2007/06/28 13:14:19 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface XAction extends Filter {
+public interface Action extends Filter {
 	/**
 	 * 
 	 * @return a unique identifier for the action.

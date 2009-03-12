@@ -31,7 +31,7 @@ import org.w3c.dom.Node;
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface XService extends Filter {
+public interface Service extends Filter {
 	
 	public String getIdentifier();
 	
