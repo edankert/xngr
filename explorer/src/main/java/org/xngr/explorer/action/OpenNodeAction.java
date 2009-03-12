@@ -1,5 +1,5 @@
 /*
- * $Id: OpenElementWithAction.java,v 1.3 2007/06/28 13:14:19 edankert Exp $
+ * $Id: OpenElementAction.java,v 1.5 2007/06/28 13:14:19 edankert Exp $
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -23,65 +23,51 @@ package org.xngr.explorer.action;
 import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
+import javax.swing.ImageIcon;
 
-import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.xngr.Service;
 
 /**
  * An action that can be used to 'open' an element.
  *
- * @version	$Revision: 1.3 $, $Date: 2007/06/28 13:14:19 $
+ * @version	$Revision: 1.5 $, $Date: 2007/06/28 13:14:19 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
- public class OpenElementWithAction extends AbstractAction {
- 	private static final long serialVersionUID = 5508869493466113413L;
+ public class OpenNodeAction extends AbstractAction {
+ 	private static final long serialVersionUID = 6459708654255711796L;
 
-    private Service service = null;
- 	private Element element = null;
-	
- 	/**
- 	 * The constructor for the action which allows opening of 
- 	 * elements. This constructor allows for reuse of the class/
- 	 */
- 	public OpenElementWithAction() {
- 		super();
- 	}
-
+ 	private Node node = null;
+	private Service service = null;
+		
  	/**
  	 * The constructor for the action which allows opening of 
  	 * elements.
  	 *
- 	 * @param the service used to open the element.
- 	 * @param the to be opened element.
+ 	 * @param the service manager.
  	 */
- 	public OpenElementWithAction(Service service, Element element) {
- 		super();
+ 	public OpenNodeAction() {
+ 		super( "Open");
+
+	 	putValue( MNEMONIC_KEY, new Integer( 'O'));
+	 	putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/explorer/icons/Open16.gif")));
+ 		putValue( SHORT_DESCRIPTION, "Open");
 		
-		setService( service);
-	 	this.element = element;
- 	}
- 	
- 	/**
- 	 * Sets the element that should be opened.
- 	 *
- 	 * @param the element.
- 	 */
- 	public void setElement( Element element) {
-		this.element = element;
+		setEnabled( false);
  	}
 	
- 	/**
- 	 * Sets the service that is used to open the element.
- 	 *
- 	 * @param the service.
- 	 */
- 	public void setService(Service service) {
-	 	this.service = service;
-
-		putValue( NAME, service.getName(element));
-		putValue( SHORT_DESCRIPTION, service.getDescription(element));
- 	}
-
+	/**
+	 * Sets the element that needs to be opened.
+	 *
+	 * @param the element.
+	 */
+	public void setProperties(Service service, Node node) {
+		this.node = node;
+		this.service = service;
+		
+		setEnabled(node != null);
+	}
+ 	
  	/**
  	 * The implementation of the open element action, called 
  	 * after a user action.
@@ -89,6 +75,8 @@ import org.xngr.Service;
  	 * @param the action event.
  	 */
  	public void actionPerformed( ActionEvent e) {
-		service.open( element);
+		if (service != null) {
+			service.open(node);
+		}
  	}
  }

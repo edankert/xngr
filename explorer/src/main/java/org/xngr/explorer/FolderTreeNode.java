@@ -5,10 +5,10 @@ package org.xngr.explorer;
 
 import java.io.File;
 
-class FolderNode extends FileNode {
+class FolderTreeNode extends FileTreeNode {
 	private static final long serialVersionUID = 2624162421220747412L;
 
-	public FolderNode(File file) {
+	public FolderTreeNode(File file) {
 		super(file);
 	}
 

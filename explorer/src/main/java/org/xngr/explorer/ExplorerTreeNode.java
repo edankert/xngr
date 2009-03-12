@@ -29,12 +29,12 @@ import javax.swing.tree.DefaultMutableTreeNode;
  * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:22 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public abstract class ExplorerNode extends DefaultMutableTreeNode {
+public abstract class ExplorerTreeNode extends DefaultMutableTreeNode {
 	public abstract String getName();
 	public abstract Icon getIcon();
 	public abstract String getDescription();
 	
-	public ExplorerNode(Object userObject) {
+	public ExplorerTreeNode(Object userObject) {
 		super(userObject);
 	}
 } 

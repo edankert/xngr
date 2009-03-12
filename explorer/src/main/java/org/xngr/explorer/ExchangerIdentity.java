@@ -23,91 +23,87 @@ package org.xngr.explorer;
 
 /**
  * The version and name of the Xngr browser application.
- *
- * Sets 6 System-properties for general use:<br/>
- * <code>xngr.title</code><br/>
- * <code>xngr.vendor</code><br/>
- * <code>xngr.reference</code><br/>
- * <code>xngr.version</code><br/>
- * <code>xngr.description</code><br/>
+ * 
+ * Sets 6 System-properties for general use:<br/> <code>xngr.title</code><br/>
+ * <code>xngr.vendor</code><br/> <code>xngr.reference</code><br/>
+ * <code>xngr.version</code><br/> <code>xngr.description</code><br/>
  * <code>xngr.copyright</code><br/>
- *
- * @version	$Revision: 1.13 $, $Date: 2003/10/02 13:40:26 $
+ * 
+ * @version $Revision: 1.13 $, $Date: 2003/10/02 13:40:26 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ExchangerIdentity {
 	private static ExchangerIdentity identity = null;
-	
-	public static final String XNGR_TITLE_PROPERTY 			= "xngr.title";
-	public static final String XNGR_VENDOR_PROPERTY			= "xngr.vendor";
-	public static final String XNGR_REFERENCE_PROPERTY		= "xngr.reference";
-	public static final String XNGR_VERSION_PROPERTY		= "xngr.version";
-	public static final String XNGR_DESCRIPTION_PROPERTY	= "xngr.description";
-	public static final String XNGR_COPYRIGHT_PROPERTY		= "xngr.copyright";
-	
+
+	public static final String XNGR_TITLE_PROPERTY = "xngr.title";
+	public static final String XNGR_VENDOR_PROPERTY = "xngr.vendor";
+	public static final String XNGR_REFERENCE_PROPERTY = "xngr.reference";
+	public static final String XNGR_VERSION_PROPERTY = "xngr.version";
+	public static final String XNGR_DESCRIPTION_PROPERTY = "xngr.description";
+	public static final String XNGR_COPYRIGHT_PROPERTY = "xngr.copyright";
+
 	/**
 	 * Gets the one version of the identity.
 	 */
 	public static ExchangerIdentity getIdentity() {
-		if ( identity == null) {
+		if (identity == null) {
 			identity = new ExchangerIdentity();
 		}
-		
+
 		return identity;
 	}
-	
+
 	/**
 	 * Sets the identity of the application as System properties...
 	 */
 	private ExchangerIdentity() {
-		System.setProperty( XNGR_TITLE_PROPERTY, "Exchanger XML Browser");
-		System.setProperty( XNGR_VENDOR_PROPERTY, "Edwin Dankert");
-		System.setProperty( XNGR_REFERENCE_PROPERTY, "http://www.xngr.org/");
-		System.setProperty( XNGR_VERSION_PROPERTY, "1.1");
-		System.setProperty( XNGR_DESCRIPTION_PROPERTY, "Simplifying XML Development.");
-		System.setProperty( XNGR_COPYRIGHT_PROPERTY, "Copyright 2002-2008 (C) Edwin Dankert");
+		System.setProperty(XNGR_TITLE_PROPERTY, "eXchaNGeR - Explorer");
+		System.setProperty(XNGR_VENDOR_PROPERTY, "Edwin Dankert");
+		System.setProperty(XNGR_REFERENCE_PROPERTY, "http://www.xngr.org/");
+		System.setProperty(XNGR_VERSION_PROPERTY, "2.0 beta-1");
+		System.setProperty(XNGR_DESCRIPTION_PROPERTY, "Simplifying XML Development.");
+		System.setProperty(XNGR_COPYRIGHT_PROPERTY, "Copyright 2002-2009 (C) Edwin Dankert");
 	}
 
 	/**
 	 * Gets the product's title.
 	 */
-	public String getTitle()  {
-		return System.getProperty( XNGR_TITLE_PROPERTY);
+	public String getTitle() {
+		return System.getProperty(XNGR_TITLE_PROPERTY);
 	}
 
 	/**
 	 * Gets the vendor's name.
 	 */
 	public String getVendor() {
-		return System.getProperty( XNGR_VENDOR_PROPERTY);
+		return System.getProperty(XNGR_VENDOR_PROPERTY);
 	}
 
 	/**
 	 * Gets a reference, ie. the products home page.
 	 */
 	public String getReference() {
-		return System.getProperty( XNGR_REFERENCE_PROPERTY);
+		return System.getProperty(XNGR_REFERENCE_PROPERTY);
 	}
-	
-	
+
 	/**
 	 * Gets the version number for the product.
 	 */
 	public String getVersion() {
-		return System.getProperty( XNGR_VERSION_PROPERTY);
+		return System.getProperty(XNGR_VERSION_PROPERTY);
 	}
 
 	/**
 	 * Gets a description for the product.
 	 */
 	public String getDescription() {
-		return System.getProperty( XNGR_DESCRIPTION_PROPERTY);
+		return System.getProperty(XNGR_DESCRIPTION_PROPERTY);
 	}
 
 	/**
 	 * Gets the copyright information for the product.
 	 */
 	public String getCopyright() {
-		return System.getProperty( XNGR_COPYRIGHT_PROPERTY);
+		return System.getProperty(XNGR_COPYRIGHT_PROPERTY);
 	}
-} 
+}

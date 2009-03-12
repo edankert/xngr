@@ -23,29 +23,35 @@ package org.xngr.explorer;
 import java.awt.Component;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
+import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
+import javax.swing.event.TreeWillExpandListener;
 import javax.swing.filechooser.FileSystemView;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.MutableTreeNode;
 import javax.swing.tree.TreePath;
 
 import org.bounce.event.DoubleClickListener;
 import org.bounce.event.PopupListener;
-import org.w3c.dom.Element;
+import org.w3c.dom.Attr;
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 import org.xngr.Service;
-import org.xngr.explorer.action.ElementPropertiesAction;
-import org.xngr.explorer.action.OpenElementAction;
-import org.xngr.explorer.action.OpenElementWithAction;
+import org.xngr.explorer.action.OpenNodeAction;
+import org.xngr.explorer.action.OpenNodeWithAction;
+import org.xngr.explorer.action.ServiceAction;
 import org.xngr.registry.DocumentContext;
-import org.xngr.registry.ServiceAction;
+import org.xngr.registry.NodeContext;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -58,6 +64,8 @@ public class DocumentsPanel extends TreePanel {
 	private static final long serialVersionUID = -2657264019063965525L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 	protected static final FileComparator FILE_COMPARATOR = new FileComparator();
+
+	private OpenNodeAction openAction = null;
 
 	// private ServiceManager manager = null;
 	private File folder = null;
@@ -83,7 +91,7 @@ public class DocumentsPanel extends TreePanel {
 		getTree().addMouseListener(new DoubleClickListener() {
 			@Override
 			public void doubleClicked(MouseEvent event) {
-				FileNode node = (FileNode)getTree().getSelectionPath().getLastPathComponent();
+				FileTreeNode node = (FileTreeNode)getTree().getSelectionPath().getLastPathComponent();
 				DocumentsPanel.this.explorer.getFolderPanel().select(node.getFile());
 			}
 		});
@@ -93,16 +101,16 @@ public class DocumentsPanel extends TreePanel {
 				TreePath path = getTree().getPathForLocation(event.getX(), event.getY());
 
 				if ( path != null && path.equals(getTree().getSelectionPath())) {
-					ExplorerNode node = (ExplorerNode)path.getLastPathComponent();
+					ExplorerTreeNode node = (ExplorerTreeNode)path.getLastPathComponent();
 
 					if (node != null) {
 						popup.removeAll();
 	
-						if ( node instanceof ElementNode) {
-							fillElementPopup(popup, (ElementNode)node);
+						if ( node instanceof NodeTreeNode) {
+							fillElementPopup(popup, (NodeTreeNode)node);
 				
-						} else if ( node instanceof DocumentNode) {
-							fillDocumentPopup(popup, folder, (DocumentNode)node);
+						} else if ( node instanceof DocumentTreeNode) {
+							fillDocumentPopup(popup, folder, (DocumentTreeNode)node);
 						}
 	
 						// Show the popup for the specific node.
@@ -114,20 +122,88 @@ public class DocumentsPanel extends TreePanel {
 		
 		getTree().addTreeSelectionListener(new TreeSelectionListener() {
 			public void valueChanged(TreeSelectionEvent event) {
-				DefaultMutableTreeNode node = null;
-				TreePath path = event.getPath();
-				
-				if (path != null) {
-					node = (DefaultMutableTreeNode)path.getLastPathComponent();
-				}	
-
-				if (node instanceof FileNode) {
-					DocumentsPanel.this.explorer.setSelectedURI(((FileNode)node).getFile().toURI());
+				if (event.getNewLeadSelectionPath() != null) {
+					DefaultMutableTreeNode node = null;
+					TreePath path = event.getPath();
+					
+					if (path != null) {
+						node = (DefaultMutableTreeNode)path.getLastPathComponent();
+					}	
+	
+					if (node instanceof FileTreeNode) {
+						DocumentsPanel.this.explorer.setSelectedURI(((FileTreeNode)node).getFile().toURI());
+					}
 				}
 			}
 		});
+		
+		getTree().addTreeWillExpandListener(new TreeWillExpandListener() {
+
+			public void treeWillCollapse(TreeExpansionEvent event) throws ExpandVetoException {
+			}
+
+			public void treeWillExpand(TreeExpansionEvent event) throws ExpandVetoException {
+				Object object = event.getPath().getLastPathComponent();
+				
+				if (object instanceof DocumentTreeNode) {
+					DocumentTreeNode node = (DocumentTreeNode)event.getPath().getLastPathComponent();
+					
+					if (node.getChildCount() == 0) {
+						DocumentContext context = node.getDocumentContext();
+						List<NodeContext> roots = getRootNodes(context.getNodeContexts());
+
+						for (NodeContext root : roots) {
+							System.out.println("adding ... "+root.getNode());
+							node.add(new NodeTreeNode(root));
+						}
+					}
+				}
+			}
+			
+		});
+	}
+	
+	private List<NodeContext> getRootNodes(List<NodeContext> contexts) {
+		List<NodeContext> roots = new ArrayList<NodeContext>();
+		
+		for (NodeContext context : contexts) {
+			Node node = getParent(context.getNode());
+			
+			while (node != null && !contains(contexts, node)) {
+				node = getParent(node);
+			}
+			
+			if (node == null) {
+				roots.add(context);
+			}
+		}
+		
+		return roots;
 	}
 
+	private boolean contains(List<NodeContext> contexts, Node node) {
+		System.out.print("contains("+node+")");
+		for (NodeContext context : contexts) {
+			if (context.getNode() == node) {
+				System.out.println(" [true]");
+				return true;
+			}
+		}
+
+		System.out.println(" [false]");
+		return false;
+	}
+	
+	private Node getParent(Node node) {
+		if (node instanceof Attr) {
+			return ((Attr)node).getOwnerElement();
+		} else if (node instanceof Document) {
+			return null;
+		}
+		
+		return node.getParentNode();
+	}
+	
 	/**
 	 * Returns a node for the ExchangerDocument supplied.
 	 * 
@@ -158,7 +234,7 @@ public class DocumentsPanel extends TreePanel {
 	 *            the document category.
 	 */
 	public void setFolder(File folder) {
-		FileNode node = (FileNode) getRoot();
+		FileTreeNode node = (FileTreeNode) getRoot();
 
 		// if (node.getChildCount() > 0) {
 		// node.removeAllChildren();
@@ -179,7 +255,7 @@ public class DocumentsPanel extends TreePanel {
 		this.folder = folder;
 
 		if (folder != null) {
-			FolderNode parent = new FolderNode(folder);
+			FolderTreeNode parent = new FolderTreeNode(folder);
 			((DefaultTreeModel)getTree().getModel()).setRoot(parent);
 			loadDocuments(parent, FILE_SYSTEM_VIEW.getFiles(folder, false));
 
@@ -197,7 +273,7 @@ public class DocumentsPanel extends TreePanel {
 		nodeChanged(node);
 	}
 
-	private void loadDocuments(final FileNode parent, final File[] files) {
+	private void loadDocuments(final FileTreeNode parent, final File[] files) {
 
 		// Create a runnable object ...
 		Runnable runner = new Runnable() {
@@ -220,12 +296,12 @@ public class DocumentsPanel extends TreePanel {
 			        	context = explorer.getServiceManager().getDocumentContext(file.toURI());
 					}
 					
-					FileNode node = null;
+					FileTreeNode node = null;
 					
 					if (context != null) {
-						node = new DocumentNode(file, context);
+						node = new DocumentTreeNode(file, context);
 					} else {
-						node = new FileNode(file);
+						node = new FileTreeNode(file);
 					}
 
 					addNode(node);
@@ -265,47 +341,39 @@ public class DocumentsPanel extends TreePanel {
 	 * @param menu the popup menu.
 	 * @param node the element node.
 	 */
-	private void fillElementPopup(JPopupMenu menu, ElementNode node) {
-		Element element = node.getElement();
+	private void fillElementPopup(JPopupMenu menu, NodeTreeNode node) {
+		NodeContext context = node.getContext();
 		
-		menu.add(createOpenMenu(node.getDefaultService(), element));
-		menu.add(createOpenWithMenu(node.getServices(), element));
-//		menu.add(createActionMenu( handler.getActions(), element));
-		menu.addSeparator();
-		menu.add(createElementPropertiesMenu(node.getDefaultService(), element));
+		menu.add(createOpenMenu(context.getDefaultService(), context.getNode()));
+		menu.add(createOpenWithMenu(context.getServices(), context.getNode()));
 	}
 
 
-	private static void fillDocumentPopup(JPopupMenu menu, File folder, DocumentNode document) {
+	private static void fillDocumentPopup(JPopupMenu menu, File folder, DocumentTreeNode document) {
 		List<Service> services = document.getDocumentContext().getServices();
 		for (Service service : services) {
-			menu.add(new ServiceAction(service, document.getDocumentContext().getDocument()));
+			if (service.getXPathExpression() == null) {
+				menu.add(new ServiceAction(service, document.getDocumentContext().getDocument()));
+			}
 		}
 	}
 
-	private JMenuItem createOpenMenu(Service service, Element element) {
-		OpenElementAction action = explorer.getOpenAction();
+	private JMenuItem createOpenMenu(Service service, Node node) {
+		OpenNodeAction action = getOpenElementAction();
 		
-		action.setProperties(service, element);
-		
-		return new JMenuItem(action);
-	}
-
-	private JMenuItem createElementPropertiesMenu(Service service, Element element) {
-		ElementPropertiesAction action = explorer.getElementPropertiesAction();
-		action.setProperties(service, element);
+		action.setProperties(service, node);
 		
 		return new JMenuItem(action);
 	}
 
-	private JMenuItem createOpenWithMenu(List<Service> services, Element element) {
+	private JMenuItem createOpenWithMenu(List<Service> services, Node node) {
 		JMenu menu = new JMenu("Open with");
 
 		if (services != null && services.size() > 0) {
 
 			for ( int i = 0; i < services.size(); i++) {
 				// ED: Cache the actions and the menu items!
-				JMenuItem item = new JMenuItem(new OpenElementWithAction(services.get(i), element ));
+				JMenuItem item = new JMenuItem(new OpenNodeWithAction(services.get(i), node));
 				menu.add( item);
 			}
 		} else {
@@ -316,7 +384,7 @@ public class DocumentsPanel extends TreePanel {
 	}
 
 
-	private void addNode(final FileNode node) {
+	private void addNode(final FileTreeNode node) {
 		SwingUtilities.invokeLater(new Runnable() {
 
 			public void run() {
@@ -324,7 +392,7 @@ public class DocumentsPanel extends TreePanel {
 				MutableTreeNode root = (MutableTreeNode)model.getRoot();
 
 				for (int i = 0; i < root.getChildCount(); i++) {
-					if (FILE_COMPARATOR.compare(node.getFile(), ((FileNode)root.getChildAt(i)).getFile()) < 0) {
+					if (FILE_COMPARATOR.compare(node.getFile(), ((FileTreeNode)root.getChildAt(i)).getFile()) < 0) {
 						model.insertNodeInto(node, root, i);
 						return;
 					}
@@ -335,4 +403,13 @@ public class DocumentsPanel extends TreePanel {
 			}
 		});
 	}
+
+	public OpenNodeAction getOpenElementAction() {
+		if (openAction == null) {
+			openAction = new OpenNodeAction();
+		}
+
+		return openAction;
+	}
+
 }

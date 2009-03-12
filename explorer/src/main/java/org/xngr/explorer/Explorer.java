@@ -21,31 +21,26 @@
 package org.xngr.explorer;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.Toolkit;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
+import java.io.File;
 import java.net.URI;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
-import javax.swing.border.BevelBorder;
-import javax.swing.border.Border;
-import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 
-import org.xngr.explorer.action.CheckForUpdateAction;
-import org.xngr.explorer.action.DocumentPropertiesAction;
-import org.xngr.explorer.action.ElementPropertiesAction;
-import org.xngr.explorer.action.ExplorerHelpAction;
-import org.xngr.explorer.action.OpenElementAction;
-import org.xngr.explorer.action.SelectFontAction;
+import org.xngr.explorer.action.ExitAction;
 import org.xngr.explorer.action.ShowAboutDialogAction;
 import org.xngr.registry.ServiceManager;
 import org.xngr.utils.ui.View;
@@ -59,31 +54,12 @@ import org.xngr.utils.ui.View;
 public class Explorer extends View {
 	private static final long serialVersionUID = 4922442949901711133L;
 
-	private static final boolean DEBUG = false;
-
-	private static final Border BEVEL_BORDER = new CompoundBorder(
-			new EmptyBorder(1, 0, 0, 0), new BevelBorder(BevelBorder.LOWERED,
-					new Color(204, 204, 204), Color.white, new Color(102, 102,
-							102), new Color(204, 204, 204)));
-
-	private static OpenElementAction openAction = null;
-	private static ElementPropertiesAction elementPropertiesAction = null;
-	private static DocumentPropertiesAction documentPropertiesAction = null;
-	private static ExplorerHelpAction explorerHelpAction = null;
-	private static ShowAboutDialogAction showAboutDialogAction = null;
-	private static CheckForUpdateAction checkForUpdateAction = null;
-	private static SelectFontAction selectFontAction = null;
-
 	private FolderPanel folders = null;
 	private DocumentsPanel documents = null;
-	private JPanel main = null;
 	private JLabel status = null;
 	private JProgressBar progress = null;
-	private JSplitPane splitPane = null;
-	private JToolBar toolbar = null;
 	private WaitGlassPane waitPane = null;
 	private ServiceManager manager = null;
-	private ExplorerMenuBar menubar = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -106,48 +82,31 @@ public class Explorer extends View {
 		folders = new FolderPanel(this);
 		documents = new DocumentsPanel(this);
 
-		main = new JPanel(new BorderLayout());
+		JPanel main = new JPanel(new BorderLayout());
 
-		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders, documents);
+		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders, documents);
 		// splitPane.setDividerLocation( properties.getDividerLocation());
 
 		JPanel statusBar = new JPanel(new BorderLayout(2, 0));
-		status = new JLabel();
-		status.setFont(status.getFont().deriveFont(Font.PLAIN));
-		status.setForeground(Color.black);
-		status.setPreferredSize(new Dimension(100, 16));
 
-		progress = new JProgressBar(0, 100);
-		progress.setPreferredSize(new Dimension(100, 10));
-		progress.setBorderPainted(false);
-		// progress.setBorder( null);
+		status = new JLabel();
+		statusBar.add(status, BorderLayout.CENTER);
+		
+		progress = new JProgressBar();
+		progress.setStringPainted(true);
+		progress.setBorderPainted(true);
 
 		JPanel progressPanel = new JPanel(new BorderLayout());
-		progressPanel.setBorder(new CompoundBorder(BEVEL_BORDER, new EmptyBorder(1, 1, 1, 1)));
-		progressPanel.setBorder(BEVEL_BORDER);
+		progressPanel.setBorder(new EmptyBorder(1, 1, 1, 1));
 		progressPanel.add(progress, BorderLayout.CENTER);
 
-		statusBar.add(status, BorderLayout.CENTER);
 		statusBar.add(progressPanel, BorderLayout.EAST);
+		
 		statusBar.setBorder(new EmptyBorder(0, 2, 0, 0));
 
-		elementPropertiesAction = new ElementPropertiesAction(this);
-		openAction = new OpenElementAction();
+		setJMenuBar(createMenuBar());
 
-		documentPropertiesAction = new DocumentPropertiesAction(this);
-		
-		explorerHelpAction = new ExplorerHelpAction();
-		showAboutDialogAction = new ShowAboutDialogAction(this);
-		checkForUpdateAction = new CheckForUpdateAction(this);
-
-		selectFontAction = new SelectFontAction(this);
-
-		toolbar = getToolBar();
-		
-		menubar = new ExplorerMenuBar(this, manager);
-		setJMenuBar(menubar);
-
-		main.add(toolbar, BorderLayout.NORTH);
+		main.add(createToolBar(), BorderLayout.NORTH);
 		main.add(splitPane, BorderLayout.CENTER);
 		main.add(statusBar, BorderLayout.SOUTH);
 
@@ -155,6 +114,13 @@ public class Explorer extends View {
 		// Init a Glass Pane for the wait cursor
 		waitPane = new WaitGlassPane();
 		setGlassPane(waitPane);
+
+		setSize(600, 400);
+		Toolkit toolkit = Toolkit.getDefaultToolkit();
+		Dimension screenSize = toolkit.getScreenSize();
+
+		// Set the new frame location
+		setLocation((screenSize.width - getWidth()) / 2, (screenSize.height - getHeight()) / 2);
 
 		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 	}
@@ -177,41 +143,13 @@ public class Explorer extends View {
 		return folders;
 	}
 
-	public ElementPropertiesAction getElementPropertiesAction() {
-		return elementPropertiesAction;
-	}
-	
-	/**
-	 * Returns the panel that handles category nodes.
-	 * 
-	 * @return the categories panel
-	 */
-	public OpenElementAction getOpenAction() {
-		return openAction;
-	}
-
-	/**
-	 * Returns the tool bar.
-	 * 
-	 * @return the tool bar
-	 */
-	private JToolBar getToolBar() {
-		toolbar = new JToolBar();
-		toolbar.setFloatable(false);
-
-		toolbar.add( documentPropertiesAction);
-		toolbar.addSeparator();
-		toolbar.add( openAction);
-		toolbar.addSeparator();
-		toolbar.add( explorerHelpAction);
-		toolbar.add( checkForUpdateAction);
-		toolbar.add( showAboutDialogAction);
-
-		return toolbar;
-	}
-
 	public void setSelectedURI(URI uri) {
-		documentPropertiesAction.setURI(uri);
+		System.out.println("setSelectedURI("+uri+")");
+		if (uri != null) {
+			setTitle("Explorer - " + (new File(uri)).getPath());
+		} else {
+			setTitle("Explorer");
+		}
 	}
 
 	/**
@@ -220,12 +158,7 @@ public class Explorer extends View {
 	 * @return true when the close was successfull
 	 */
 	public void close() {
-		if (DEBUG)
-			System.out.println("Explorer.close()");
-
 		setVisible(false);
-		// properties.setDividerLocation( splitPane.getDividerLocation());
-
 		dispose();
 	}
 
@@ -240,18 +173,7 @@ public class Explorer extends View {
 	}
 
 	/**
-	 * Returns the current status
-	 * 
-	 * @return the status text.
-	 */
-	public String getStatus() {
-		return status.getText();
-	}
-
-	/**
-	 * Returns the current status
-	 * 
-	 * @return the status text.
+	 * @return the service manager.
 	 */
 	public ServiceManager getServiceManager() {
 		return manager;
@@ -273,17 +195,8 @@ public class Explorer extends View {
 	 *            the current value.
 	 */
 	public void setProgress(int max, int current) {
-		if ((current < max) && (max > 0)) {
-			int val = 100 / max;
-
-			progress.setValue(val * current);
-		} else {
-			progress.setValue(100);
-		}
-	}
-
-	public SelectFontAction getSelectFontAction() {
-		return selectFontAction;
+		progress.setMaximum(max);
+		progress.setValue(current);
 	}
 
 	/**
@@ -294,6 +207,44 @@ public class Explorer extends View {
 	 */
 	public void setWait(boolean enabled) {
 		waitPane.setVisible(enabled);
+	}
+
+	private JMenuBar createMenuBar() {
+		JMenuBar bar = new JMenuBar();
+
+		bar.add(createFileMenu());
+		bar.add(createHelpMenu());
+
+		return bar;
+	}
+
+	private JMenu createHelpMenu() {
+		JMenu help = new JMenu("Help");
+		help.setMnemonic('H');
+
+		help.add(new ShowAboutDialogAction(this));
+
+		return help;
+	}
+
+	private JMenu createFileMenu() {
+		JMenu fileMenu = new JMenu("File");
+		fileMenu.setMnemonic('F');
+
+		fileMenu.add(new JMenuItem(new ExitAction(this)));
+
+		return fileMenu;
+	}
+
+	private JToolBar createToolBar() {
+		JToolBar toolbar = new JToolBar();
+		toolbar.setFloatable(false);
+
+		toolbar.add(documents.getOpenElementAction());
+		toolbar.addSeparator();
+		toolbar.add(new ShowAboutDialogAction(this));
+
+		return toolbar;
 	}
 
 	private class WaitGlassPane extends JPanel {

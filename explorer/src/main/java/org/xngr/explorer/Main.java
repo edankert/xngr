@@ -26,13 +26,10 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 import javax.swing.ImageIcon;
-import javax.xml.namespace.QName;
-import javax.xml.xpath.XPathExpression;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.util.tracker.ServiceTracker;
-import org.w3c.dom.Node;
 import org.xngr.Service;
 import org.xngr.explorer.dialog.Splash;
 import org.xngr.registry.ServiceManager;
@@ -46,7 +43,7 @@ import org.xngr.registry.ServiceManager;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
-	private ServiceManager serviceManager = null;
+	ServiceManager serviceManager = null;
 	private BundleContext context = null;
 
 	public void init() {
@@ -86,13 +83,6 @@ public class Main implements BundleActivator {
 		serviceManager.close();
 	}
 	
-	public static void main( String[] args) throws Exception {
-		Main main = new Main();
-		main.init();
-		
-		main.serviceManager.add(new ServiceImpl());
-	}
-
 	public void start(BundleContext context) throws Exception {
 		System.out.println("bundle started");
 		this.context = context;
@@ -107,42 +97,4 @@ public class Main implements BundleActivator {
 		System.out.println("bundle stopped");
 		finish();
 	}
-	
-	private static class ServiceImpl implements Service {
-
-		public boolean close() {
-			// TODO Auto-generated method stub
-			return false;
-		}
-
-		public String getDescription(Node node) {
-			return "XML Document Editor";
-		}
-
-		public ImageIcon getIcon(Node node) {
-			// TODO Auto-generated method stub
-			return null;
-		}
-
-		public String getIdentifier() {
-			return "org.xngr.service.editor.Editor";
-		}
-
-		public String getName(Node node) {
-			return "Editor";
-		}
-
-		public void open(Node node) {
-			// TODO Auto-generated method stub
-		}
-
-		public QName getRootElementName() {
-			return null;
-		}
-
-		public XPathExpression getXPathExpression() {
-			return null;
-		}
-	}
-
 } 

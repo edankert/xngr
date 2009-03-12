@@ -8,7 +8,7 @@ import java.io.File;
 import javax.swing.Icon;
 import javax.swing.filechooser.FileSystemView;
 
-class FileNode extends ExplorerNode {
+class FileTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = 3717042738151403601L;
 	
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
@@ -17,7 +17,7 @@ class FileNode extends ExplorerNode {
 	protected Icon icon;
     protected String name;
 
-    public FileNode(File file) {
+    public FileTreeNode(File file) {
     	super(file);
 
     	this.file = file;
@@ -30,7 +30,7 @@ class FileNode extends ExplorerNode {
         if (obj == null) {
             return false;
         }
-        final FileNode other = (FileNode) obj;
+        final FileTreeNode other = (FileTreeNode) obj;
         if (file == null) {
             if (other.file != null) {
                 return false;

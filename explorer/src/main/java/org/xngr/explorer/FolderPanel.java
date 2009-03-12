@@ -39,12 +39,12 @@ public class FolderPanel extends TreePanel {
 	private Explorer explorer = null;
 
 	public FolderPanel(Explorer explorer) {
-		super(new DefaultTreeModel(new FolderNode(getRootFile())), new ExplorerNodeRenderer());
+		super(new DefaultTreeModel(new FolderTreeNode(getRootFile())), new ExplorerNodeRenderer());
 		
 		this.explorer = explorer;
 		
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
-		addChildren((FolderNode)model.getRoot());
+		addChildren((FolderTreeNode)model.getRoot());
 
 		getTree().addTreeWillExpandListener(new TreeWillExpandListener() {
 
@@ -52,7 +52,7 @@ public class FolderPanel extends TreePanel {
 			}
 
 			public void treeWillExpand(TreeExpansionEvent event) throws ExpandVetoException {
-				FolderNode folder = (FolderNode)event.getPath().getLastPathComponent();
+				FolderTreeNode folder = (FolderTreeNode)event.getPath().getLastPathComponent();
 				
 				if (folder.getChildCount() == 0) {
 					addChildren(folder);
@@ -72,9 +72,10 @@ public class FolderPanel extends TreePanel {
 				}	
 
 				if (node != null) {
-					folder = ((FolderNode)node).getFile();
+					folder = ((FolderTreeNode)node).getFile();
 				}
 
+				FolderPanel.this.explorer.setSelectedURI(folder != null ? folder.toURI() : null);
 				FolderPanel.this.explorer.getDocumentsPanel().setFolder(folder);
 			}
 		});
@@ -97,13 +98,13 @@ public class FolderPanel extends TreePanel {
 	
 	public void select(File file) {
 		if (!file.isFile()) {
-			FolderNode selectedNode = (FolderNode)getTree().getSelectionPath().getLastPathComponent();
+			FolderTreeNode selectedNode = (FolderTreeNode)getTree().getSelectionPath().getLastPathComponent();
 			
 			if (selectedNode.getChildCount() == 0) {
 				addChildren(selectedNode);
 			}
 			
-			FolderNode node = getNode(file, selectedNode);
+			FolderTreeNode node = getNode(file, selectedNode);
 	
 			if (node != null) {
 				getTree().setSelectionPath(new TreePath(node.getPath()));
@@ -111,9 +112,9 @@ public class FolderPanel extends TreePanel {
 		}
 	}
 	
-	public FolderNode getNode(File file, FolderNode node) {
+	public FolderTreeNode getNode(File file, FolderTreeNode node) {
 		for (int i = 0; i < node.getChildCount(); i++) {
-			FolderNode child = (FolderNode)node.getChildAt(i);
+			FolderTreeNode child = (FolderTreeNode)node.getChildAt(i);
 			File f = child.getFile();
 
 			System.out.println("file.getPath() = '"+file.getPath()+"' f.getPath() = '"+f.getPath()+"'");
@@ -126,14 +127,14 @@ public class FolderPanel extends TreePanel {
 		return null;
 	}
 
-	private void addChildren(FolderNode parent) {
+	private void addChildren(FolderTreeNode parent) {
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
 		File[] files = FILE_SYSTEM_VIEW.getFiles(parent.getFile(), false);
 		Arrays.sort(files, new FileComparator());
 		
 		for (File f : files) {
 			if (f.isDirectory()) {
-				model.insertNodeInto(new FolderNode(f), parent, parent.getChildCount());
+				model.insertNodeInto(new FolderTreeNode(f), parent, parent.getChildCount());
 			}
 		}
 	}

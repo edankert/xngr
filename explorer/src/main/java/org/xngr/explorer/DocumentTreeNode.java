@@ -25,6 +25,7 @@ import java.io.File;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
+import org.xngr.Service;
 import org.xngr.registry.DocumentContext;
 
 /**
@@ -33,10 +34,10 @@ import org.xngr.registry.DocumentContext;
  * @version	$Revision: 1.6 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentNode extends FileNode {
+public class DocumentTreeNode extends FileTreeNode {
 	private static final long serialVersionUID = 8675799494872099543L;
 	
-    private static final ImageIcon ICON = new ImageIcon(DocumentNode.class.getResource("/org/xngr/explorer/icons/DocumentIcon.gif"));
+    private static final ImageIcon ICON = new ImageIcon(DocumentTreeNode.class.getResource("/org/xngr/explorer/icons/DocumentIcon.gif"));
 
 	private DocumentContext context = null;
 
@@ -45,10 +46,9 @@ public class DocumentNode extends FileNode {
 	 *
 	 * @param doc the document for the node.
 	 */	
-	public DocumentNode(File file, DocumentContext context) {
+	public DocumentTreeNode(File file, DocumentContext context) {
 		super(file);
 		
-		System.out.println("DocumentNode("+file+")");
 		this.context = context;
 	}
 	
@@ -76,5 +76,21 @@ public class DocumentNode extends FileNode {
 	@Override
 	public Icon getIcon() {
 		return ICON;
+	}
+
+	/**
+	 * Gets the default icon for this node.
+	 *
+	 * @return the document icon.
+	 */	
+	@Override
+	public boolean isLeaf() {
+		for (Service service : context.getServices()) {
+			if (service.getXPathExpression() != null) {
+				return false;
+			}
+		}
+		
+		return true;
 	}
 } 

@@ -105,7 +105,7 @@ public class TreePanel extends JPanel {
 	 *
 	 * @param the node for the document.
 	 */
-	public void removeNode(ExplorerNode node) {
+	public void removeNode(ExplorerTreeNode node) {
 		((DefaultTreeModel)tree.getModel()).removeNodeFromParent( node);
 	}
 

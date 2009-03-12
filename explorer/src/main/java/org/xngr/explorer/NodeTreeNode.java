@@ -20,144 +20,110 @@
  */
 package org.xngr.explorer;
 
-import java.util.List;
-
 import javax.swing.ImageIcon;
 
 import org.bounce.image.ImageUtilities;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xngr.Service;
-import org.xngr.registry.ServiceManager;
-import org.xngr.utils.DocumentUtilities;
+import org.xngr.registry.NodeContext;
 
 /**
  * The default node for an element in a document.
- *
- * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:23 $
+ * 
+ * @version $Revision: 1.4 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ElementNode extends ExplorerNode {
+public class NodeTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = -3783139821436856654L;
 
-    private Element element = null;
-	private List<Service> services = null;
-	private Service defaultService = null;
-	private ServiceManager manager = null;
+	private NodeContext context = null;
 
 	/**
 	 * The constructor for the element node.
-	 *
-	 * @param element the element for the node.
-	 * @param handler the handler for the element for the node.
+	 * 
+	 * @param element
+	 *            the element for the node.
+	 * @param handler
+	 *            the handler for the element for the node.
 	 */
-	public ElementNode(Element element, ServiceManager manager) {
-		super(DocumentUtilities.getName(element));
-		this.element = element;
-		this.manager = manager;
-		
-		services = manager.getServices(element);
-		defaultService = manager.getDefaultService(element);
-		
-		read(element);
+	public NodeTreeNode(NodeContext context) {
+		super(context.getNode().toString());
+		this.context = context;
+		read(context.getNode());
 	}
-	
+
 	/**
 	 * The element represented by this node.
-	 *
+	 * 
 	 * @return the element.
 	 */
-	public Element getElement() {
-		return element;
-	}
-
-	/**
-	 * The handler for the element type of this node.
-	 *
-	 * @return the element handler.
-	 */
-	public List<Service> getServices() {
-		return services;
-	}
-
-	/**
-	 * The handler for the element type of this node.
-	 *
-	 * @return the element handler.
-	 */
-	public Service getDefaultService() {
-		return defaultService;
+	public NodeContext getContext() {
+		return context;
 	}
 
 	/**
 	 * The name for this node.
-	 *
+	 * 
 	 * @return the name for the element.
 	 */
 	public String getName() {
-		return getDefaultService().getName( element);
+		return context.getDefaultService().getName(context.getNode());
 	}
 
 	/**
 	 * The description for this node.
-	 *
+	 * 
 	 * @return the description for the element.
 	 */
 	public String getDescription() {
-		return getDefaultService().getDescription( element);
+		return context.getDefaultService().getDescription(context.getNode());
 	}
 
 	/**
 	 * Returns the icon that is shown when the node is selected.
-	 *
+	 * 
 	 * @return the selected icon.
 	 */
 	public ImageIcon getSelectedIcon() {
 		ImageIcon icon = getIcon();
 
-		if ( icon != null) {
-			icon = ImageUtilities.createDarkerImage( icon);
+		if (icon != null) {
+			icon = ImageUtilities.createDarkerImage(icon);
 		}
-		
+
 		return icon;
 	}
 
 	/**
 	 * The icon for this node.
-	 *
+	 * 
 	 * @return the icon for the element.
 	 */
 	public ImageIcon getIcon() {
-		return getDefaultService().getIcon( element);
+		return context.getDefaultService().getIcon(context.getNode());
 	}
-	
+
 	/**
 	 * Returns a string version of this node.
-	 *
+	 * 
 	 * @return the name for the element.
 	 */
 	public String toString() {
 		return getName();
 	}
-	
+
 	// Parses the document and adds all the elements to the document node.
-	private void read(Element parent) {
+	private void read(Node parent) {
 
 		NodeList list = parent.getChildNodes();
-        
-        for (int i = 0; i < list.getLength(); i++) {
-            Node node = list.item(i);
 
-            if (node instanceof Element) {
-                Element element = (Element)node;
+		for (int i = 0; i < list.getLength(); i++) {
+			Node node = list.item(i);
 
-                if (manager.getServices(element).size() > 0) {
-                    this.add(new ElementNode(element, manager));
-                } else {
-                    read(element);
-                }
-            }
-        }
+			if (node instanceof Element) {
+				// this.add(new ElementNode(node));
+			}
+		}
 	}
-} 
+}

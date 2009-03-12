@@ -17,9 +17,9 @@ class ExplorerNodeRenderer extends DefaultTreeCellRenderer {
 			boolean sel, boolean expanded, boolean leaf, int row, boolean hasFocus) {
 		Component component = super.getTreeCellRendererComponent(tree, value, sel, expanded, leaf, row, hasFocus);
 		
-		if (component instanceof JLabel && value instanceof ExplorerNode) {
-			((JLabel)component).setText(((ExplorerNode)value).getName()); // + (fileSystemView.isComputerNode(f) ? " [Computer]" : "") + (fileSystemView.isDrive(f) ? " [Drive]" : "") + (fileSystemView.isFileSystem(f) ? " [System]" : "") + (fileSystemView.isRoot(f) ? " [Root]" : "") + (fileSystemView.isFileSystemRoot(f) ? " [System-Root]" : "") + (fileSystemView.isFloppyDrive(f) ? " [Floppy]" : "") + (fileSystemView.isHiddenFile(f) ? " [Hidden]" : "") + (fileSystemView.isTraversable(f) ? " [Traversable]" : "") + (f.isFile() ? " [File]" : "") + (f.isDirectory() ? " [Directory]" : "") + (f.isAbsolute() ? " [Absolute]" : "") + " {"+f.getName()+"}" + " [" + fileSystemView.getSystemTypeDescription(f) + "]");
-			((JLabel)component).setIcon(((ExplorerNode)value).getIcon());
+		if (component instanceof JLabel && value instanceof ExplorerTreeNode) {
+			((JLabel)component).setText(((ExplorerTreeNode)value).getName()); // + (fileSystemView.isComputerNode(f) ? " [Computer]" : "") + (fileSystemView.isDrive(f) ? " [Drive]" : "") + (fileSystemView.isFileSystem(f) ? " [System]" : "") + (fileSystemView.isRoot(f) ? " [Root]" : "") + (fileSystemView.isFileSystemRoot(f) ? " [System-Root]" : "") + (fileSystemView.isFloppyDrive(f) ? " [Floppy]" : "") + (fileSystemView.isHiddenFile(f) ? " [Hidden]" : "") + (fileSystemView.isTraversable(f) ? " [Traversable]" : "") + (f.isFile() ? " [File]" : "") + (f.isDirectory() ? " [Directory]" : "") + (f.isAbsolute() ? " [Absolute]" : "") + " {"+f.getName()+"}" + " [" + fileSystemView.getSystemTypeDescription(f) + "]");
+			((JLabel)component).setIcon(((ExplorerTreeNode)value).getIcon());
 		}
 		
 		return component;
