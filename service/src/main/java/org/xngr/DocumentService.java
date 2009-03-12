@@ -31,47 +31,31 @@ import org.w3c.dom.Node;
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface Service extends Filter {
-	
-	public String getIdentifier();
-	
+public interface DocumentService extends Filter {
+
 	/**
-	 * Returns the icon for the specific node.
+	 * @return a unique identifier for the service.
+	 */
+	public String getIdentifier();
+
+	/**
+	 * @return the icon for the document.
+	 */
+	public ImageIcon getIcon();
+
+	/**
+	 * @return the description for the document.
+	 */
+	public String getDescription();
+
+	/**
+	 * Opens a process using a DOM document. Only documents that have been found using
+	 * the service's XPathExpression will be passed onto this method. This node
+	 * is guaranteed to be a newly created 'once-off' node and can be changed.
 	 * 
 	 * @param node
-	 *            the node to return the icon for.
-	 * 
-	 * @return the icon for the node.
-	 */
-	public ImageIcon getIcon(Node node);
-
-	/**
-	 * Returns the name for the specific element...
-	 * 
-	 * @param element
-	 *            the element to get the name for.
-	 * 
-	 * @return the name for the element.
-	 */
-	public String getName(Node node);
-
-	/**
-	 * Returns the description for the specific element...
-	 * 
-	 * @param element
-	 *            the element to get the description for.
-	 * 
-	 * @return the description for the element.
-	 */
-	public String getDescription(Node node);
-
-	/**
-	 * Opens a process with an element from a document as argument. Only
-	 * elements that are associated with this service will be passed to this
-	 * method.
-	 * 
-	 * @param element
-	 *            the element to open the process with.
+	 *            the node to open the process with, this node is a newly
+	 *            created node and can be changed.
 	 */
 	public void open(Node node);
 
