@@ -21,22 +21,31 @@
 package org.xngr;
 
 import javax.swing.ImageIcon;
+import javax.xml.namespace.QName;
+import javax.xml.xpath.XPathExpression;
 
 import org.w3c.dom.Node;
 
 /**
- * The representation of a service in the system. Services implementations
- * should extend this class and implement the relevant methods for this class.
+ * The representation of a service which is associated with a DOM node, other
+ * than the Document.
  * 
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface NodeService extends Filter {
-
+public interface NodeService extends Service {
 	/**
-	 * @return a unique identifier for the service.
+	 * Return the document root element name, this is used to quickly identify
+	 * XML documents which can potentially have nodes which can be used as input
+	 * for this service, this method does not allow to return null.
+	 * 
+	 * Note: only the namespace-URI and local name of the QName are used for
+	 * comparison, the prefix is always ignored.
+	 * 
+	 * @return the document root element name.
 	 */
-	public String getIdentifier();
+	@Override
+	QName getRootElementName();
 
 	/**
 	 * @param node
@@ -72,7 +81,8 @@ public interface NodeService extends Filter {
 	/**
 	 * Opens a process using a DOM node. Only nodes that have been found using
 	 * the service's XPathExpression will be passed onto this method. This node
-	 * is guaranteed to be a newly created 'once-off' node and can be changed.
+	 * is guaranteed to be a newly created 'once-off' node and can be changed by
+	 * the process.
 	 * 
 	 * @param node
 	 *            the node to open the process with, this node is a newly
@@ -81,14 +91,13 @@ public interface NodeService extends Filter {
 	public void open(Node node);
 
 	/**
-	 * Closes the service, this method is called by the 'browser application'
-	 * when the user wants to exit the application. This can be used to save any
-	 * data still 'un'saved and to close all open frames.
+	 * Return a XPath expression which associates the Service with the specific
+	 * XML Node(s). This method cannot return nulls.
 	 * 
-	 * @return false when the 'browser application' should stop its exit
-	 *         process, because this service cannot be closed yet. Note: The
-	 *         browser, in some cases, might not be able to stop the exit
-	 *         process!
+	 * Note: the return-type for the XPath Expression is always considered to be
+	 * of type XPathConstants.NODESET.
+	 * 
+	 * @return an XPath expression.
 	 */
-	public boolean close();
+	XPathExpression getXPathExpression();
 }

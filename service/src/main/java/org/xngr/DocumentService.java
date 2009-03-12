@@ -21,53 +21,50 @@
 package org.xngr;
 
 import javax.swing.ImageIcon;
+import javax.xml.namespace.QName;
 
-import org.w3c.dom.Node;
+import org.w3c.dom.Document;
 
 /**
- * The representation of a service in the system. Services implementations
- * should extend this class and implement the relevant methods for this class.
+ * The representation of a service which is associated with a DOM document.
  * 
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DocumentService extends Filter {
+public interface DocumentService extends Service {
 
 	/**
-	 * @return a unique identifier for the service.
+	 * Return the document root element name, this is used to quickly identify
+	 * XML documents which can be used as input for this service, this method is
+	 * allowed to return null, in which case the service/action is not
+	 * associated with an element but with all XML documents.
+	 * 
+	 * Note: only the namespace-URI and local name of the QName are used for
+	 * comparison, the prefix is always ignored.
+	 * 
+	 * @return the document root element name.
 	 */
-	public String getIdentifier();
+	QName getRootElementName();
 
 	/**
-	 * @return the icon for the document.
+	 * @return the icon for the service.
 	 */
 	public ImageIcon getIcon();
 
 	/**
-	 * @return the description for the document.
+	 * @return the description for the service.
 	 */
 	public String getDescription();
 
 	/**
-	 * Opens a process using a DOM document. Only documents that have been found using
-	 * the service's XPathExpression will be passed onto this method. This node
-	 * is guaranteed to be a newly created 'once-off' node and can be changed.
+	 * Opens a process using a DOM document. Only documents that have the
+	 * correct root element name will be passed onto this method. This document is
+	 * guaranteed to be a newly created 'once-off' document and can be changed by
+	 * the process.
 	 * 
-	 * @param node
-	 *            the node to open the process with, this node is a newly
-	 *            created node and can be changed.
+	 * @param document
+	 *            the document to open the process with, this document is a newly
+	 *            created document and can be changed.
 	 */
-	public void open(Node node);
-
-	/**
-	 * Closes the service, this method is called by the 'browser application'
-	 * when the user wants to exit the application. This can be used to save any
-	 * data still 'un'saved and to close all open frames.
-	 * 
-	 * @return false when the 'browser application' should stop its exit
-	 *         process, because this service cannot be closed yet. Note: The
-	 *         browser, in some cases, might not be able to stop the exit
-	 *         process!
-	 */
-	public boolean close();
+	public void open(Document document);
 }

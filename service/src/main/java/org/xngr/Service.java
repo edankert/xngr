@@ -1,5 +1,5 @@
 /*
- * $Id: XAction.java,v 1.3 2007/06/28 13:14:19 edankert Exp $
+ * $Id: XService.java,v 1.7 2007/06/28 19:51:56 edankert Exp $
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -22,22 +22,23 @@ package org.xngr;
 
 import javax.xml.namespace.QName;
 
-import javax.xml.xpath.XPathExpression;
-
 /**
+ * The representation of a service in the system. Services implementations
+ * should extend this class and implement the relevant methods for this class.
  * 
- * 
- * @version $Revision: 1.3 $, $Date: 2007/06/28 13:14:19 $
+ * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-interface Filter {
+public interface Service {
+	/**
+	 * @return a unique identifier for the service.
+	 */
+	public String getIdentifier();
+
 	/**
 	 * Return the document root element name, this is used to quickly 
 	 * identify XML documents which can potentially be used as input 
-	 * for this service, this method is allowed to return null, in 
-	 * which case the service/action is not associated with an element 
-	 * but with all XML documents, in this case the XPathExpression 
-	 * will be ignored.
+	 * for this service.
 	 * 
 	 * Note: only the namespace-URI and local name of the QName are used 
 	 * for comparison, the prefix is always ignored.
@@ -47,17 +48,14 @@ interface Filter {
 	QName getRootElementName();
 
 	/**
-	 * Return a XPath expression which associates the Service/Action 
-	 * with a specific XML Node(s). A null object can be returned when 
-	 * no XPathExpression is associated with the service/action, this 
-	 * means that the service/action will be associated with the 
-	 * document instead.
+	 * Closes the service, this method is called by the 'browser application'
+	 * when the user wants to exit the application. This can be used to save any
+	 * data still 'un'saved and to close all open frames.
 	 * 
-	 * Note: the return-type for the XPath Expression is always a 
-	 * NODE_LIST.
-	 * 
-	 * @return an XPath expression or null when the service/action is 
-	 * not associated with an XML Node.
+	 * @return false when the 'browser application' should stop its exit
+	 *         process, because this service cannot be closed yet. Note: The
+	 *         browser, in some cases, might not be able to stop the exit
+	 *         process!
 	 */
-	XPathExpression getXPathExpression();
+	public boolean close();
 }
