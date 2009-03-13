@@ -20,13 +20,13 @@
  */
 package org.xngr;
 
-import javax.swing.ImageIcon;
-import javax.xml.namespace.QName;
+import java.io.InputStream;
 
-import org.w3c.dom.Document;
+import javax.swing.ImageIcon;
 
 /**
- * The representation of a service which is associated with a DOM document.
+ * The representation of a service in the system. Services implementations
+ * should extend this class and implement the relevant methods for this class.
  * 
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
@@ -34,37 +34,44 @@ import org.w3c.dom.Document;
 public interface DocumentService extends Service {
 
 	/**
-	 * Return the document root element name, this is used to quickly identify
-	 * XML documents which can be used as input for this service, this method is
-	 * allowed to return null, in which case the service/action is not
-	 * associated with an element but with all XML documents.
-	 * 
-	 * Note: only the namespace-URI and local name of the QName are used for
-	 * comparison, the prefix is always ignored.
-	 * 
-	 * @return the document root element name.
+	 * @return a unique identifier for the service.
 	 */
-	QName getRootElementName();
+	public String getIdentifier();
 
 	/**
+	 * The icon is used to identify that the service has been associated with a
+	 * document. This normally changes the icon used for the document.
+	 * 
 	 * @return the icon for the service.
 	 */
 	public ImageIcon getIcon();
 
 	/**
+	 * The name is normally used to identify the service.
+	 * 
+	 * @return a name for the service.
+	 */
+	public String getName();
+
+	/**
+	 * The description is normally used to provide more information for the
+	 * service or the nature of the service, this information is generally not
+	 * readily available but will appear after a user-action, like moving the
+	 * mouse over a representation of the document, for instance as a tool-tip
+	 * 
 	 * @return the description for the service.
 	 */
 	public String getDescription();
 
 	/**
-	 * Opens a process using a DOM document. Only documents that have the
-	 * correct root element name will be passed onto this method. This document is
-	 * guaranteed to be a newly created 'once-off' document and can be changed by
-	 * the process.
+	 * Opens a process using a InputStream and a systemId. Only streams which
+	 * represent documents that have the correct root element name will be
+	 * passed onto this method.
 	 * 
-	 * @param document
-	 *            the document to open the process with, this document is a newly
-	 *            created document and can be changed.
+	 * @param stream
+	 *            InputStream containing the content to be parsed.
+	 * @param systemId
+	 *            The systemId which is needed for resolving relative URIs.
 	 */
-	public void open(Document document);
+	public void open(InputStream stream, String systemId);
 }
