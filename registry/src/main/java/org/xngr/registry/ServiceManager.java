@@ -50,7 +50,7 @@ import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * Manages the services in the system, allows for adding, removing and
@@ -61,7 +61,7 @@ import org.xngr.Service;
  */
 public class ServiceManager implements ServiceTrackerCustomizer {
 	private BundleContext context = null;
-	private List<Service> services = null;
+	private List<NodeService> services = null;
 	private SAXParserFactory factory = null;
 	private ServiceTracker tracker = null;
 
@@ -73,12 +73,12 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 		this.context = context;
 
-		tracker = new ServiceTracker(context, Service.class.getName(), this);
+		tracker = new ServiceTracker(context, NodeService.class.getName(), this);
 
 		if (tracker.getServices() != null) {
 			// set the initial services
 			for (Object service : tracker.getServices()) {
-				add((Service) service);
+				add((NodeService) service);
 			}
 		}
 	}
@@ -88,7 +88,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		factory.setValidating(false);
 		factory.setNamespaceAware(true);
 
-		services = new ArrayList<Service>();
+		services = new ArrayList<NodeService>();
 	}
 
 	/**
@@ -96,7 +96,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the services.
 	 */
-	public List<Service> getServices() {
+	public List<NodeService> getServices() {
 		return services;
 	}
 
@@ -108,7 +108,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return List of services found for the node.
 	 */
-	public List<Service> getServices(Node node) {
+	public List<NodeService> getServices(Node node) {
 		return services;
 	}
 
@@ -120,7 +120,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the default service found for the node.
 	 */
-	public Service getDefaultService(Node node) {
+	public NodeService getDefaultService(Node node) {
 		return services.get(0);
 	}
 
@@ -132,7 +132,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the default service found for the node.
 	 */
-	public void setDefaultService(Node node, Service service) {
+	public void setDefaultService(Node node, NodeService service) {
 	}
 
 	/**
@@ -141,7 +141,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * @param service
 	 *            the to be added service.
 	 */
-	public void add(Service service) {
+	public void add(NodeService service) {
 		// Check the service, if duplicate location don't add...
 		services.add(service);
 
@@ -238,7 +238,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * @param service
 	 *            the to be removed service.
 	 */
-	public void remove(Service service) {
+	public void remove(NodeService service) {
 		// Inform the service that it should close ...
 		service.close();
 
@@ -296,7 +296,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	// }
 
 	public Object addingService(ServiceReference reference) {
-		Service service = (Service) context.getService(reference);
+		NodeService service = (NodeService) context.getService(reference);
 		System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
 		add(service);
 		return service;
@@ -304,13 +304,13 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 	public void modifiedService(ServiceReference reference, Object service) {
 		System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((Service) service);
-		add((Service) service);
+		remove((NodeService) service);
+		add((NodeService) service);
 	}
 
 	public void removedService(ServiceReference reference, Object service) {
 		System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((Service) service);
+		remove((NodeService) service);
 	}
 
 	/**
@@ -329,7 +329,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		if (rootElementName != null) {
 			DocumentContext context = new DocumentContext(uri, rootElementName);
 
-			for (Service service : services) {
+			for (NodeService service : services) {
 				if (isServiceDocument(service, rootElementName)) {
 					context.getServices().add(service);
 					// NodeContext mapping = new NodeContext(document);
@@ -366,9 +366,9 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 //		return document;
 //	}
 //
-	private boolean isServiceDocument(Service service, QName name) {
+	private boolean isServiceDocument(NodeService service, QName name) {
 		
-		if (service.getRootElementName() != null) {
+		if (service.getRootElementNames() != null) {
 			if (name.getLocalPart().equals(service.getRootElementName().getLocalPart()) && equals(name.getNamespaceURI(), service.getRootElementName().getNamespaceURI())) {
 				return true;
 			}

@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.w3c.dom.Node;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * The context for a node object, containing all the services.
@@ -34,7 +34,7 @@ import org.xngr.Service;
 public class NodeContext {
 	private Node node = null;
 	private DocumentContext context = null;
-	private List<Service> services = null;
+	private List<NodeService> services = null;
 	
 	/**
 	 * Create a node-context object with a node.
@@ -45,7 +45,7 @@ public class NodeContext {
 		this.context = context;
 		this.node = node;
 		
-		services = new ArrayList<Service>();
+		services = new ArrayList<NodeService>();
 	}
 	
 	/**
@@ -67,14 +67,14 @@ public class NodeContext {
 	/**
 	 * @return a live-list of services, modifications to the list will modify the list of services.
 	 */
-	public List<Service> getServices() {
+	public List<NodeService> getServices() {
 		return services;
 	}
 
 	/**
 	 * @return the default service.
 	 */
-	public Service getDefaultService() {
+	public NodeService getDefaultService() {
 		// TODO implement a completer default-service mechanism.
 		return services.get(0);
 	}

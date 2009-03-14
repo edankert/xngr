@@ -38,6 +38,8 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xngr.DocumentService;
+import org.xngr.NodeService;
 import org.xngr.Service;
 
 /**
@@ -52,19 +54,20 @@ public class DocumentContext {
 
 	private List<Service> services = null;
 	private List<NodeContext> contexts = null;
-	
+
 	/**
 	 * Create a node-context object with a node.
 	 * 
-	 * @param node the associated node.
+	 * @param node
+	 *            the associated node.
 	 */
 	public DocumentContext(URI uri, QName name) {
 		this.name = name;
 		this.uri = uri;
-		
+
 		services = new ArrayList<Service>();
 	}
-	
+
 	/**
 	 * @return the name of the root node.
 	 */
@@ -80,32 +83,32 @@ public class DocumentContext {
 	}
 
 	/**
-	 * @return the DOM document, subsequent calls to this method 
-	 *         will return the same document.
-	 *         Note: This document should never be modified, to get 
-	 *         a modifiable document, please use the newDocument method.
+	 * @return a DOM document, subsequent calls to this method will return the
+	 *         same document. Note: This document should not be modified, to get
+	 *         a modifiable document, please use the newDocument() method
+	 *         instead.
 	 */
 	public Document getDocument() {
 		if (document == null) {
 			document = newDocument();
 		}
-        
+
 		return document;
 	}
 
 	/**
-	 * @return the DOM document, subsequent calls to this method will return a new document.
-	 *         Note: This document is allowed to be modified.
+	 * @return a DOM document, subsequent calls to this method will return a new
+	 *         document. Note: This document is allowed to be modified.
 	 */
 	public Document newDocument() {
 		Document document = null;
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-	    factory.setValidating(false);
-	    factory.setNamespaceAware(true);
+		factory.setValidating(false);
+		factory.setNamespaceAware(true);
 
 		try {
 			DocumentBuilder builder = factory.newDocumentBuilder();
-	        document = builder.parse(new InputSource(uri.toString()));
+			document = builder.parse(new InputSource(uri.toString()));
 		} catch (ParserConfigurationException e) {
 			e.printStackTrace();
 		} catch (SAXException e) {
@@ -113,64 +116,74 @@ public class DocumentContext {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-        
+
 		return document;
 	}
 
 	/**
-	 * @return a live-list of services, modifications to the list will 
-	 *         modify the list of services.
+	 * @return a live-list of services, modifications to the list will modify
+	 *         the list of services.
 	 */
 	public List<Service> getServices() {
 		return services;
 	}
 
 	/**
-	 * @return the default service.
+	 * @return the default service (this is currently the first document-service found),
+	 *         or null if no document-service has been defined.
 	 */
-	public Service getDefaultService() {
-		// TODO get the first service without an XPathExpression.
-		// TODO implement a completer default-service mechanism.
-		return services.get(0);
+	public DocumentService getDefaultService() {
+		// TODO implement a more complete default-service mechanism.
+
+		for (Service service : services) {
+			if (service instanceof DocumentService) {
+				return (DocumentService)service;
+			}
+		}
+
+		return null;
 	}
 
 	/**
-	 * @return an unmodifiable list of node contexts which have been selected using 
-	 *         the XPathExpressions for the different services. 
-	 *         Note: Nodes for these node contexts are not editable. 
+	 * @return an unmodifiable List of node contexts which have been selected
+	 *         using the XPathExpressions for the different services. Note:
+	 *         Nodes for these node contexts are not editable.
 	 */
 	public List<NodeContext> getNodeContexts() {
 		if (contexts == null) {
-			contexts = new ArrayList<NodeContext>();		
+			contexts = new ArrayList<NodeContext>();
 			for (Service service : services) {
-				try {
-					generateContexts(document, contexts, service);
-				} catch (XPathExpressionException e) {
-					e.printStackTrace();
+				if (service instanceof NodeService) {
+					try {
+						generateContexts(contexts, (NodeService)service);
+					} catch (XPathExpressionException e) {
+						e.printStackTrace();
+					}
 				}
 			}
-			
+
 			contexts = Collections.unmodifiableList(contexts);
 		}
-		
+
 		return contexts;
 	}
-	
-	private void generateContexts(Document document, List<NodeContext> contexts, Service service) throws XPathExpressionException {
-		if (service.getXPathExpression() != null) {
-			NodeList list = (NodeList)service.getXPathExpression().evaluate(document.getDocumentElement(), XPathConstants.NODESET);
-			
-			for (int i = 0; i < list.getLength(); i++) {
-				NodeContext context = getContext(contexts, list.item(i));
-				
-				if (context == null) {
-					context = new NodeContext(this, list.item(i));
-					System.out.println("creating context");
-					contexts.add(context);
-				}
-				
-				context.getServices().add(service);
+
+	public void open(DocumentService service) {
+		
+	}
+
+	private void generateContexts(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
+		NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
+
+		for (int i = 0; i < list.getLength(); i++) {
+			NodeContext context = getContext(contexts, list.item(i));
+
+			if (context == null) {
+				context = new NodeContext(this, list.item(i));
+				contexts.add(context);
 			}
+
+			context.getServices().add(service);
 		}
 	}
 
@@ -180,7 +193,7 @@ public class DocumentContext {
 				return context;
 			}
 		}
-		
+
 		return null;
 	}
 }
