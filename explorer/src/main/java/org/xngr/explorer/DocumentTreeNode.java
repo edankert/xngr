@@ -25,6 +25,7 @@ import java.io.File;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
+import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.registry.DocumentContext;
 
@@ -75,7 +76,13 @@ public class DocumentTreeNode extends FileTreeNode {
 	 */	
 	@Override
 	public Icon getIcon() {
-		return ICON;
+		Icon icon = context.getDefaultService().getIcon();
+		
+		if (icon == null) {
+			icon = ICON;
+		}
+		
+		return icon;
 	}
 
 	/**
@@ -86,7 +93,7 @@ public class DocumentTreeNode extends FileTreeNode {
 	@Override
 	public boolean isLeaf() {
 		for (Service service : context.getServices()) {
-			if (service.getXPathExpression() != null) {
+			if (service instanceof NodeService) {
 				return false;
 			}
 		}

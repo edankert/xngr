@@ -25,7 +25,7 @@ import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 
 import org.w3c.dom.Node;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * The wrapper that transforms an XAction into a real swing action.
@@ -36,7 +36,7 @@ import org.xngr.Service;
 public class ServiceAction extends AbstractAction {
 	private static final long serialVersionUID = -6798337236560792902L;
     
-    private Service service = null;
+    private NodeService service = null;
 	private Node node = null;
 
 	/**
@@ -45,7 +45,7 @@ public class ServiceAction extends AbstractAction {
  	 * @param the XAction implementation.
  	 * @param the element.
  	 */
- 	public ServiceAction(Service service, Node node) {
+ 	public ServiceAction(NodeService service, Node node) {
  		this.node = node;
 		this.service = service;
 		

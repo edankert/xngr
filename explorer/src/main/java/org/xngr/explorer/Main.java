@@ -30,7 +30,7 @@ import javax.swing.ImageIcon;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.util.tracker.ServiceTracker;
-import org.xngr.Service;
+import org.xngr.NodeService;
 import org.xngr.explorer.dialog.Splash;
 import org.xngr.registry.ServiceManager;
 
@@ -89,7 +89,7 @@ public class Main implements BundleActivator {
 
 		init();
 		
-		ServiceTracker tracker = new ServiceTracker(context, Service.class.getName(), serviceManager);
+		ServiceTracker tracker = new ServiceTracker(context, NodeService.class.getName(), serviceManager);
 		tracker.open();	
 	}
 

@@ -25,7 +25,7 @@ import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 
 import org.w3c.dom.Node;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * An action that can be used to 'open' an element.
@@ -36,7 +36,7 @@ import org.xngr.Service;
  public class OpenNodeWithAction extends AbstractAction {
  	private static final long serialVersionUID = 5508869493466113413L;
 
-    private Service service = null;
+    private NodeService service = null;
  	private Node node = null;
 	
  	/**
@@ -54,7 +54,7 @@ import org.xngr.Service;
  	 * @param the service used to open the element.
  	 * @param the to be opened element.
  	 */
- 	public OpenNodeWithAction(Service service, Node node) {
+ 	public OpenNodeWithAction(NodeService service, Node node) {
  		super();
 		
 		setService( service);
@@ -75,7 +75,7 @@ import org.xngr.Service;
  	 *
  	 * @param the service.
  	 */
- 	public void setService(Service service) {
+ 	public void setService(NodeService service) {
 	 	this.service = service;
 
 		putValue( NAME, service.getName(node));

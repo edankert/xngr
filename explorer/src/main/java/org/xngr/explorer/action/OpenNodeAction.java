@@ -26,7 +26,7 @@ import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
 
 import org.w3c.dom.Node;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * An action that can be used to 'open' an element.
@@ -38,7 +38,7 @@ import org.xngr.Service;
  	private static final long serialVersionUID = 6459708654255711796L;
 
  	private Node node = null;
-	private Service service = null;
+	private NodeService service = null;
 		
  	/**
  	 * The constructor for the action which allows opening of 
@@ -61,7 +61,7 @@ import org.xngr.Service;
 	 *
 	 * @param the element.
 	 */
-	public void setProperties(Service service, Node node) {
+	public void setProperties(NodeService service, Node node) {
 		this.node = node;
 		this.service = service;
 		
