@@ -20,6 +20,7 @@
  */
 package org.xngr;
 
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.ImageIcon;
@@ -45,7 +46,7 @@ public interface NodeService extends Service {
 	 * 
 	 * @return the document root element name.
 	 */
-	QName getRootElementName();
+	List<QName> getRootElementNames();
 
 	/**
 	 * The icon is normally used to identify the node type and state.

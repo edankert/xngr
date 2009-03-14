@@ -21,6 +21,7 @@
 package org.xngr;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.ImageIcon;
@@ -38,48 +39,45 @@ public interface DocumentService extends Service {
 	 * Return the document root element name, this is used to quickly identify
 	 * XML documents which can be used as input for this service, this method is
 	 * allowed to return null, in which case the service/action is not
-	 * associated with an element but with all XML documents.
+	 * associated with a specific document but with all XML documents.
 	 * 
 	 * Note: only the namespace-URI and local name of the QName are used for
 	 * comparison, the prefix is always ignored.
 	 * 
 	 * @return the document root element name.
 	 */
-	QName getRootElementName();
+	List<QName> getRootElementNames();
 
 	/**
-	 * The icon is normally used to identify the node type and state.
+	 * The icon is normally used to identify the uri type and state.
 	 * 
-	 * @param node
-	 *            the node to return the icon for. Note: the provided node
-	 *            should not be modified.
+	 * @param uri
+	 *            the uri to return the icon for.
 	 * 
-	 * @return the icon for the node.
+	 * @return the icon for the uri.
 	 */
 	public ImageIcon getIcon(URI uri);
 
 	/**
-	 * The name is normally used to (uniquely) identify the node in a view.
+	 * The name is normally used to (uniquely) identify the uri in a view.
 	 * 
-	 * @param node
-	 *            the node to return the name for. Note: the provided node
-	 *            should not be modified.
+	 * @param uri
+	 *            the uri to return the name for.
 	 * 
-	 * @return the name for the node.
+	 * @return the name for the uri.
 	 */
 	public String getName(URI uri);
 
 	/**
-	 * The description is normally used to provide more information for the node
-	 * or the nature of the node, this information is generally not readily
+	 * The description is normally used to provide more information for the uri
+	 * or the nature of the uri, this information is generally not readily
 	 * available but will appear after a user-action, like moving the mouse over
-	 * a representation of the node, for instance as a tool-tip
+	 * a representation of the uri, for instance as a tool-tip
 	 * 
-	 * @param node
-	 *            the node to return the description for. Note: the provided
-	 *            node should not be modified.
+	 * @param uri
+	 *            the uri to return the description for.
 	 * 
-	 * @return the description for the node.
+	 * @return the description for the uri.
 	 */
 	public String getDescription(URI uri);
 
