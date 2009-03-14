@@ -20,9 +20,11 @@
  */
 package org.xngr;
 
-import java.io.InputStream;
+import java.net.URI;
+import java.util.Map;
 
 import javax.swing.ImageIcon;
+import javax.xml.namespace.QName;
 
 /**
  * The representation of a service in the system. Services implementations
@@ -32,46 +34,65 @@ import javax.swing.ImageIcon;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface DocumentService extends Service {
-
 	/**
-	 * @return a unique identifier for the service.
-	 */
-	public String getIdentifier();
-
-	/**
-	 * The icon is used to identify that the service has been associated with a
-	 * document. This normally changes the icon used for the document.
+	 * Return the document root element name, this is used to quickly identify
+	 * XML documents which can be used as input for this service, this method is
+	 * allowed to return null, in which case the service/action is not
+	 * associated with an element but with all XML documents.
 	 * 
-	 * @return the icon for the service.
+	 * Note: only the namespace-URI and local name of the QName are used for
+	 * comparison, the prefix is always ignored.
+	 * 
+	 * @return the document root element name.
 	 */
-	public ImageIcon getIcon();
+	QName getRootElementName();
 
 	/**
-	 * The name is normally used to identify the service.
+	 * The icon is normally used to identify the node type and state.
 	 * 
-	 * @return a name for the service.
+	 * @param node
+	 *            the node to return the icon for. Note: the provided node
+	 *            should not be modified.
+	 * 
+	 * @return the icon for the node.
 	 */
-	public String getName();
+	public ImageIcon getIcon(URI uri);
 
 	/**
-	 * The description is normally used to provide more information for the
-	 * service or the nature of the service, this information is generally not
-	 * readily available but will appear after a user-action, like moving the
-	 * mouse over a representation of the document, for instance as a tool-tip
+	 * The name is normally used to (uniquely) identify the node in a view.
 	 * 
-	 * @return the description for the service.
+	 * @param node
+	 *            the node to return the name for. Note: the provided node
+	 *            should not be modified.
+	 * 
+	 * @return the name for the node.
 	 */
-	public String getDescription();
+	public String getName(URI uri);
+
+	/**
+	 * The description is normally used to provide more information for the node
+	 * or the nature of the node, this information is generally not readily
+	 * available but will appear after a user-action, like moving the mouse over
+	 * a representation of the node, for instance as a tool-tip
+	 * 
+	 * @param node
+	 *            the node to return the description for. Note: the provided
+	 *            node should not be modified.
+	 * 
+	 * @return the description for the node.
+	 */
+	public String getDescription(URI uri);
 
 	/**
 	 * Opens a process using a InputStream and a systemId. Only streams which
 	 * represent documents that have the correct root element name will be
 	 * passed onto this method.
 	 * 
-	 * @param stream
-	 *            InputStream containing the content to be parsed.
-	 * @param systemId
-	 *            The systemId which is needed for resolving relative URIs.
+	 * @param uri
+	 *            uri indicating the content to be parsed.
+	 * @param arguments
+	 *            a list of arguments name/value pairs which can provide extra
+	 *            information for the service.
 	 */
-	public void open(InputStream stream, String systemId);
+	public void open(URI uri, Map<String, String> arguments);
 }

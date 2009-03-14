@@ -20,7 +20,7 @@
  */
 package org.xngr;
 
-import javax.xml.namespace.QName;
+import javax.swing.ImageIcon;
 
 /**
  * The representation of a service in the system. Services implementations
@@ -36,16 +36,28 @@ public interface Service {
 	public String getIdentifier();
 
 	/**
-	 * Return the document root element name, this is used to quickly 
-	 * identify XML documents which can potentially be used as input 
-	 * for this service.
+	 * The icon is used to visually identify the service.
 	 * 
-	 * Note: only the namespace-URI and local name of the QName are used 
-	 * for comparison, the prefix is always ignored.
-	 * 
-	 * @return the document root element name.
+	 * @return the icon for the service.
 	 */
-	QName getRootElementName();
+	public ImageIcon getIcon();
+
+	/**
+	 * The name is normally used to identify the service.
+	 * 
+	 * @return a name for the service.
+	 */
+	public String getName();
+
+	/**
+	 * The description is normally used to provide more information for the
+	 * service or the nature of the service, this information is generally not
+	 * readily available but will appear after a user-action, like moving the
+	 * mouse over a representation of the document, for instance as a tool-tip
+	 * 
+	 * @return the description for the service.
+	 */
+	public String getDescription();
 
 	/**
 	 * Closes the service, this method is called by the 'browser application'

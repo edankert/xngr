@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.Map;
+
 import javax.swing.ImageIcon;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPathExpression;
@@ -43,7 +45,6 @@ public interface NodeService extends Service {
 	 * 
 	 * @return the document root element name.
 	 */
-	@Override
 	QName getRootElementName();
 
 	/**
@@ -91,8 +92,11 @@ public interface NodeService extends Service {
 	 * @param node
 	 *            the node to open the process with, this node is a newly
 	 *            created node and can be changed.
+	 * @param arguments
+	 *            a list of arguments name/value pairs which can provide extra
+	 *            information for the service.
 	 */
-	public void open(Node node);
+	public void open(Node node, Map<String, String> arguments);
 
 	/**
 	 * Return a XPath expression which associates the Service with the specific
