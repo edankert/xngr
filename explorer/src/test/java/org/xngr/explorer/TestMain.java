@@ -1,5 +1,5 @@
 /*
- * $Id: Main.java,v 1.8 2007/06/28 13:14:22 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -21,6 +21,11 @@
 
 package org.xngr.explorer;
 
+import java.net.URI;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
 import javax.swing.ImageIcon;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
@@ -30,12 +35,13 @@ import javax.xml.xpath.XPathFactory;
 
 import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Node;
-import org.xngr.Service;
+import org.xngr.DocumentService;
+import org.xngr.NodeService;
 
 /**
  * The main class, used to start the browser application.
  *
- * @version	$Revision: 1.8 $, $Date: 2007/06/28 13:14:22 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class TestMain {
@@ -50,55 +56,67 @@ public class TestMain {
 		main.serviceManager.add(new SchemaAttributeServiceImpl());
 	}
 
-	private static class DocumentServiceImpl implements Service {
+	private static class DocumentServiceImpl implements DocumentService {
 
 		public boolean close() {
 			// TODO Auto-generated method stub
 			return false;
-		}
-
-		public String getDescription(Node node) {
-			return "XML Document Editor";
-		}
-
-		public ImageIcon getIcon(Node node) {
-			// TODO Auto-generated method stub
-			return null;
 		}
 
 		public String getIdentifier() {
 			return "org.xngr.service.editor.Editor";
 		}
 
-		public String getName(Node node) {
+		public List<QName> getRootElementNames() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getDescription() {
+			return "XML Document Editor";
+		}
+
+		public String getDescription(URI object) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public ImageIcon getIcon() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public ImageIcon getIcon(URI object) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getName() {
 			return "Editor";
 		}
 
-		public void open(Node node) {
-			System.out.println("DocumentServiceImpl.open("+node+")");
-		}
-
-		public QName getRootElementName() {
+		public String getName(URI object) {
+			// TODO Auto-generated method stub
 			return null;
 		}
 
-		public XPathExpression getXPathExpression() {
-			return null;
+		public void open(URI uri, Map<String, String> arguments) {
+			System.out.println("DocumentServiceImpl.open("+uri+")");
 		}
 	}
 
-	private static class SchemaDocumentServiceImpl implements Service {
+	private static class SchemaDocumentServiceImpl implements DocumentService {
 
 		public boolean close() {
 			// TODO Auto-generated method stub
 			return false;
 		}
 
-		public String getDescription(Node node) {
+		public String getDescription() {
 			return "Schema Document Viewer";
 		}
 
-		public ImageIcon getIcon(Node node) {
+		public ImageIcon getIcon() {
 			// TODO Auto-generated method stub
 			return null;
 		}
@@ -107,24 +125,35 @@ public class TestMain {
 			return "org.xngr.service.SchemaDocumentViewer";
 		}
 
-		public String getName(Node node) {
+		public String getName() {
 			return "Schema Document Viewer";
 		}
 
-		public void open(Node node) {
-			System.out.println("SchemaDocumentServiceImpl.open("+node+")");
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
 		}
 
-		public QName getRootElementName() {
-			return new QName("http://www.w3.org/2001/XMLSchema", "schema");
-		}
-
-		public XPathExpression getXPathExpression() {
+		public String getDescription(URI object) {
+			// TODO Auto-generated method stub
 			return null;
+		}
+
+		public ImageIcon getIcon(URI object) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getName(URI object) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public void open(URI object, Map<String, String> arguments) {
+			System.out.println("SchemaDocumentServiceImpl.open("+object+")");
 		}
 	}
 
-	private static class SchemaElementServiceImpl implements Service {
+	private static class SchemaElementServiceImpl implements NodeService {
 
 		public boolean close() {
 			// TODO Auto-generated method stub
@@ -156,14 +185,6 @@ public class TestMain {
 			return "Element: ref = "+attribute.getTextContent();
 		}
 
-		public void open(Node node) {
-			System.out.println("SchemaElementServiceImpl.open("+node+")");
-		}
-
-		public QName getRootElementName() {
-			return new QName("http://www.w3.org/2001/XMLSchema", "schema");
-		}
-
 		public XPathExpression getXPathExpression() {
 			XPathExpression expression = null;
 
@@ -174,16 +195,39 @@ public class TestMain {
 			path.setNamespaceContext(context);
 
 			try {
-				expression = path.compile("xs:element");
+				expression = path.compile("//xs:element");
 			} catch (XPathExpressionException e) {
 				e.printStackTrace();
 			}
 			
 			return expression;
 		}
+
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
+		}
+
+		public String getDescription() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public ImageIcon getIcon() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getName() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public void open(Node object, Map<String, String> arguments) {
+			System.out.println("SchemaElementServiceImpl.open("+object+")");
+		}
 	}
 
-	private static class SchemaAttributeServiceImpl implements Service {
+	private static class SchemaAttributeServiceImpl implements NodeService {
 
 		public boolean close() {
 			// TODO Auto-generated method stub
@@ -215,14 +259,6 @@ public class TestMain {
 			return "Attribute: ref = "+attribute.getTextContent();
 		}
 
-		public void open(Node node) {
-			System.out.println("SchemaAttributeServiceImpl.open("+node+")");
-		}
-
-		public QName getRootElementName() {
-			return new QName("http://www.w3.org/2001/XMLSchema", "schema");
-		}
-
 		public XPathExpression getXPathExpression() {
 			XPathExpression expression = null;
 
@@ -233,12 +269,35 @@ public class TestMain {
 			path.setNamespaceContext(context);
 
 			try {
-				expression = path.compile("xs:attribute");
+				expression = path.compile("//xs:attribute");
 			} catch (XPathExpressionException e) {
 				e.printStackTrace();
 			}
 			
 			return expression;
+		}
+
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
+		}
+
+		public String getDescription() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public ImageIcon getIcon() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getName() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public void open(Node object, Map<String, String> arguments) {
+			System.out.println("SchemaAttributeServiceImpl.open("+object+")");
 		}
 	}
 } 

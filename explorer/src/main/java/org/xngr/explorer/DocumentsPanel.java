@@ -1,5 +1,5 @@
 /*
- * $Id: DocumentsPanel.java,v 1.5 2007/06/28 13:14:23 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -52,7 +52,6 @@ import org.xngr.Service;
 import org.xngr.explorer.action.DocumentServiceAction;
 import org.xngr.explorer.action.OpenNodeAction;
 import org.xngr.explorer.action.OpenNodeWithAction;
-import org.xngr.explorer.action.ServiceAction;
 import org.xngr.registry.DocumentContext;
 import org.xngr.registry.NodeContext;
 
@@ -60,7 +59,7 @@ import org.xngr.registry.NodeContext;
  * The documents panel, allows for adding and removing exchanger documents also
  * keeps track of document update events and category update events.
  * 
- * @version $Revision: 1.5 $, $Date: 2007/06/28 13:14:23 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class DocumentsPanel extends TreePanel {

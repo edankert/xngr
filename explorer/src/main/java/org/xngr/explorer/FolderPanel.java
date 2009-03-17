@@ -1,5 +1,5 @@
 /*
- * $Id: CategoriesPanel.java,v 1.3 2007/06/28 13:14:23 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 

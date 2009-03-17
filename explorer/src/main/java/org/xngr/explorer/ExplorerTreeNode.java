@@ -1,5 +1,5 @@
 /*
- * $Id: ExplorerNode.java,v 1.4 2007/06/28 13:14:22 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -26,7 +26,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 /**
  * The base node class for the explorer tree.
  *
- * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:22 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public abstract class ExplorerTreeNode extends DefaultMutableTreeNode {

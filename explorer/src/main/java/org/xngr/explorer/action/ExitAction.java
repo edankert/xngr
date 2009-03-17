@@ -1,5 +1,5 @@
 /*
- * $Id: ExitAction.java,v 1.4 2007/06/28 13:14:23 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -29,7 +29,7 @@ import org.xngr.explorer.Explorer;
 /**
  * An action that can be used to exit the exchanger application.
  *
- * @version	$Revision: 1.4 $, $Date: 2007/06/28 13:14:23 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
  public class ExitAction extends AbstractAction {

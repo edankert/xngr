@@ -1,5 +1,5 @@
 /*
- * $Id: Explorer.java,v 1.9 2007/06/28 13:14:23 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -20,6 +20,7 @@
  */
 package org.xngr.explorer;
 
+
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -39,6 +40,7 @@ import javax.swing.JProgressBar;
 import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileSystemView;
 
 import org.xngr.explorer.action.ExitAction;
 import org.xngr.explorer.action.ShowAboutDialogAction;
@@ -48,11 +50,13 @@ import org.xngr.utils.ui.View;
 /**
  * The explorer of documents in the system.
  * 
- * @version $Revision: 1.9 $, $Date: 2007/06/28 13:14:23 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class Explorer extends View {
 	private static final long serialVersionUID = 4922442949901711133L;
+
+	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
 	private FolderPanel folders = null;
 	private DocumentsPanel documents = null;
@@ -146,7 +150,7 @@ public class Explorer extends View {
 	public void setSelectedURI(URI uri) {
 		System.out.println("setSelectedURI("+uri+")");
 		if (uri != null) {
-			setTitle("Explorer - " + (new File(uri)).getPath());
+			setTitle("Explorer - " + FILE_SYSTEM_VIEW.getSystemDisplayName(new File(uri)));
 		} else {
 			setTitle("Explorer");
 		}

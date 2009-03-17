@@ -1,5 +1,5 @@
 /*
- * $Id: OpenElementAction.java,v 1.5 2007/06/28 13:14:19 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -21,6 +21,7 @@
 package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
+import java.util.HashMap;
 
 import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
@@ -31,7 +32,7 @@ import org.xngr.NodeService;
 /**
  * An action that can be used to 'open' an element.
  *
- * @version	$Revision: 1.5 $, $Date: 2007/06/28 13:14:19 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
  public class OpenNodeAction extends AbstractAction {
@@ -76,7 +77,7 @@ import org.xngr.NodeService;
  	 */
  	public void actionPerformed( ActionEvent e) {
 		if (service != null) {
-			service.open(node);
+			service.open(node, new HashMap<String, String>());
 		}
  	}
  }

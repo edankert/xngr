@@ -1,5 +1,5 @@
 /*
- * $Id: ExchangerIdentity.java,v 1.13 2003/10/02 13:40:26 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -29,7 +29,7 @@ package org.xngr.explorer;
  * <code>xngr.version</code><br/> <code>xngr.description</code><br/>
  * <code>xngr.copyright</code><br/>
  * 
- * @version $Revision: 1.13 $, $Date: 2003/10/02 13:40:26 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ExchangerIdentity {

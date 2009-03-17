@@ -1,5 +1,5 @@
 /*
- * $Id: ExchangerAction.java,v 1.3 2007/06/28 13:14:22 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -21,19 +21,17 @@
 package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
+import java.util.HashMap;
 
 import javax.swing.AbstractAction;
 
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 import org.xngr.DocumentService;
-import org.xngr.NodeService;
 import org.xngr.registry.DocumentContext;
 
 /**
  * The wrapper that transforms an XAction into a real swing action.
  *
- * @version	$Revision: 1.3 $, $Date: 2007/06/28 13:14:22 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class DocumentServiceAction extends AbstractAction {
@@ -63,6 +61,6 @@ public class DocumentServiceAction extends AbstractAction {
  	 * @param the action event.
  	 */
  	public void actionPerformed(ActionEvent e) {
-		service.open(context.newDocument());
+		service.open(context.getURI(), new HashMap<String, String>());
  	}
 } 

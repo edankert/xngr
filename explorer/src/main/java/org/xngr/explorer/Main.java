@@ -1,5 +1,5 @@
 /*
- * $Id: Main.java,v 1.8 2007/06/28 13:14:22 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -21,6 +21,7 @@
 
 package org.xngr.explorer;
 
+
 import java.awt.Color;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -37,7 +38,7 @@ import org.xngr.registry.ServiceManager;
 /**
  * The main class, used to start the browser application.
  *
- * @version	$Revision: 1.8 $, $Date: 2007/06/28 13:14:22 $
+ * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class Main implements BundleActivator {
