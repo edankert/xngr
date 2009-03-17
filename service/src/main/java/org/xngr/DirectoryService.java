@@ -1,5 +1,5 @@
 /*
- * $Id: XService.java,v 1.7 2007/06/28 19:51:56 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -25,7 +25,7 @@ import java.net.URI;
 /**
  * The representation of a service associated with every directory.
  * 
- * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface DirectoryService extends Service<URI> {
