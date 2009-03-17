@@ -1,24 +1,5 @@
-/*
- * $Id: ServiceManager.java,v 1.4 2007/06/28 13:14:14 edankert Exp $
- *
- * The contents of this file are subject to the Mozilla Public License 
- * Version 1.1 (the "License"); you may not use this file except in 
- * compliance with the License. You may obtain a copy of the License at 
- * http://www.mozilla.org/MPL/ 
- *
- * Software distributed under the License is distributed on an "AS IS" basis, 
- * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License 
- * for the specific language governing rights and limitations under the License.
- *
- * The Original Code is eXchaNGeR browser code. (org.xngr.registry.*)
- *
- * The Initial Developer of the Original Code is Edwin Dankert. Portions created 
- * by the Initial Developer are Copyright (C) 2002 - 2008 the Initial Developer. 
- * All Rights Reserved. 
- *
- * Contributor(s): Edwin Dankert <edankert@gmail.com>
- */
 package org.xngr.registry;
+
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -50,18 +31,20 @@ import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
+import org.xngr.DocumentService;
 import org.xngr.NodeService;
+import org.xngr.Service;
 
 /**
  * Manages the services in the system, allows for adding, removing and
  * associating services.
  * 
- * @version $Revision: 1.4 $, $Date: 2007/06/28 13:14:14 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ServiceManager implements ServiceTrackerCustomizer {
 	private BundleContext context = null;
-	private List<NodeService> services = null;
+	private List<Service> services = null;
 	private SAXParserFactory factory = null;
 	private ServiceTracker tracker = null;
 
@@ -73,12 +56,12 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 		this.context = context;
 
-		tracker = new ServiceTracker(context, NodeService.class.getName(), this);
+		tracker = new ServiceTracker(context, Service.class.getName(), this);
 
 		if (tracker.getServices() != null) {
 			// set the initial services
 			for (Object service : tracker.getServices()) {
-				add((NodeService) service);
+				add((Service) service);
 			}
 		}
 	}
@@ -88,7 +71,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		factory.setValidating(false);
 		factory.setNamespaceAware(true);
 
-		services = new ArrayList<NodeService>();
+		services = new ArrayList<Service>();
 	}
 
 	/**
@@ -96,7 +79,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the services.
 	 */
-	public List<NodeService> getServices() {
+	public List<Service> getServices() {
 		return services;
 	}
 
@@ -108,7 +91,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return List of services found for the node.
 	 */
-	public List<NodeService> getServices(Node node) {
+	public List<Service> getServices(Node node) {
 		return services;
 	}
 
@@ -120,7 +103,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the default service found for the node.
 	 */
-	public NodeService getDefaultService(Node node) {
+	public Service getDefaultService(Node node) {
 		return services.get(0);
 	}
 
@@ -132,7 +115,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * 
 	 * @return the default service found for the node.
 	 */
-	public void setDefaultService(Node node, NodeService service) {
+	public void setDefaultService(Node node, Service service) {
 	}
 
 	/**
@@ -141,7 +124,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * @param service
 	 *            the to be added service.
 	 */
-	public void add(NodeService service) {
+	public void add(Service service) {
 		// Check the service, if duplicate location don't add...
 		services.add(service);
 
@@ -238,7 +221,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	 * @param service
 	 *            the to be removed service.
 	 */
-	public void remove(NodeService service) {
+	public void remove(Service service) {
 		// Inform the service that it should close ...
 		service.close();
 
@@ -296,7 +279,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	// }
 
 	public Object addingService(ServiceReference reference) {
-		NodeService service = (NodeService) context.getService(reference);
+		Service service = (Service)context.getService(reference);
 		System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
 		add(service);
 		return service;
@@ -304,13 +287,13 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 	public void modifiedService(ServiceReference reference, Object service) {
 		System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((NodeService) service);
-		add((NodeService) service);
+		remove((Service) service);
+		add((Service) service);
 	}
 
 	public void removedService(ServiceReference reference, Object service) {
 		System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((NodeService) service);
+		remove((Service) service);
 	}
 
 	/**
@@ -329,7 +312,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		if (rootElementName != null) {
 			DocumentContext context = new DocumentContext(uri, rootElementName);
 
-			for (NodeService service : services) {
+			for (Service service : services) {
 				if (isServiceDocument(service, rootElementName)) {
 					context.getServices().add(service);
 					// NodeContext mapping = new NodeContext(document);
@@ -366,11 +349,23 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 //		return document;
 //	}
 //
-	private boolean isServiceDocument(NodeService service, QName name) {
+	private boolean isServiceDocument(Service service, QName name) {
+
+		List<QName> qnames = null;
 		
-		if (service.getRootElementNames() != null) {
-			if (name.getLocalPart().equals(service.getRootElementName().getLocalPart()) && equals(name.getNamespaceURI(), service.getRootElementName().getNamespaceURI())) {
-				return true;
+		if (service instanceof DocumentService) {
+			qnames = ((DocumentService)service).getRootElementNames();
+		} else if (service instanceof NodeService) {
+			qnames = ((NodeService)service).getRootElementNames();
+		} else {
+			return false;
+		}
+			
+		if (qnames != null) {
+			for (QName rootName : qnames) {
+				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
+					return true;
+				}
 			}
 			
 			return false;
