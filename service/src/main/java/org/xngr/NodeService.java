@@ -1,5 +1,5 @@
 /*
- * $Id: XService.java,v 1.7 2007/06/28 19:51:56 edankert Exp $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -30,7 +30,7 @@ import org.w3c.dom.Node;
 /**
  * The representation of a service which is associated with a DOM node.
  * 
- * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface NodeService extends Service<Node> {
