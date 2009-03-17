@@ -28,7 +28,7 @@ import javax.xml.namespace.QName;
 /**
  * The representation of a service associated with a XML Document.
  * 
- * @version $Revision: $, $Date: $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface DocumentService extends Service<URI> {

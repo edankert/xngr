@@ -1,5 +1,5 @@
 /*
- * $Id: $
+ * $Id$
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * The representation of a service associated with a file.
  * 
- * @version $Revision: $, $Date: $
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface FileService extends Service<URI> {
