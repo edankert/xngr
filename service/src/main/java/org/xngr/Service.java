@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.Map;
+
 import javax.swing.ImageIcon;
 
 /**
@@ -29,7 +31,7 @@ import javax.swing.ImageIcon;
  * @version $Revision: 1.7 $, $Date: 2007/06/28 19:51:56 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface Service {
+public interface Service<T extends Object> {
 	/**
 	 * @return a unique identifier for the service.
 	 */
@@ -58,6 +60,54 @@ public interface Service {
 	 * @return the description for the service.
 	 */
 	public String getDescription();
+
+	/**
+	 * The icon is normally used to identify the object type and state.
+	 * 
+	 * @param object
+	 *            the object to return the icon for. Note: the provided object
+	 *            should not be modified.
+	 * 
+	 * @return the icon for the object.
+	 */
+	public ImageIcon getIcon(T object);
+
+	/**
+	 * The name is normally used to (uniquely) identify the object in a view.
+	 * 
+	 * @param object
+	 *            the object to return the name for. Note: the provided object
+	 *            should not be modified.
+	 * 
+	 * @return the name for the object.
+	 */
+	public String getName(T object);
+
+	/**
+	 * The description is normally used to provide more information for the
+	 * object or the nature of the object, this information is generally not
+	 * readily available but will appear after a user-action, like moving the
+	 * mouse over a representation of the object, for instance as a tool-tip
+	 * 
+	 * @param object
+	 *            the object to return the description for. Note: the provided
+	 *            object should not be modified.
+	 * 
+	 * @return the description for the object.
+	 */
+	public String getDescription(T object);
+
+	/**
+	 * Opens a process using the object provided. Only objects which have been
+	 * filtered using the filtering methods are passed onto this method.
+	 * 
+	 * @param object
+	 *            the object to be opened.
+	 * @param arguments
+	 *            a list of arguments name/value pairs which can provide extra
+	 *            information for the service.
+	 */
+	public void open(T object, Map<String, String> arguments);
 
 	/**
 	 * Closes the service, this method is called by the 'browser application'
