@@ -45,7 +45,8 @@ import org.xngr.Service;
 /**
  * The context for a node object, containing all the services.
  * 
- * @author Edwin
+ * @version $Revision$, $Date$
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class DocumentContext {
 	private QName name = null;

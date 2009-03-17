@@ -29,7 +29,8 @@ import org.xngr.NodeService;
 /**
  * The context for a node object, containing all the services.
  * 
- * @author Edwin
+ * @version $Revision$, $Date$
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class NodeContext {
 	private Node node = null;
