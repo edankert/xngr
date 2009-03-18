@@ -1,5 +1,5 @@
 /*
- * $Id$
+ * $Id: ServiceAction.java 38 2009-03-17 21:41:26Z edankert $
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -21,46 +21,52 @@
 package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
-import java.util.HashMap;
 
-import javax.swing.AbstractAction;
+import javax.swing.ImageIcon;
 
-import org.xngr.DocumentService;
-import org.xngr.registry.DocumentContext;
+import org.xngr.Service;
+import org.xngr.registry.ServiceContext;
 
 /**
  * The wrapper that transforms an XAction into a real swing action.
  *
- * @version	$Revision$, $Date$
+ * @version	$Revision: 38 $, $Date: 2009-03-17 21:41:26 +0000 (Tue, 17 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentServiceAction extends AbstractAction {
+public class DefaultServiceAction<T> extends ServiceAction<T> {
 	private static final long serialVersionUID = -6798337236560792902L;
     
-    private DocumentContext context = null;
-    private DocumentService service = null;
-
 	/**
  	 * Constructs the action for the XAction. 
  	 *
  	 * @param the XAction implementation.
  	 * @param the element.
  	 */
- 	public DocumentServiceAction(DocumentContext context, DocumentService service) {
- 		this.context = context;
- 		this.service = service;
-		
-		putValue(NAME, service.getName());
-	 	putValue(SMALL_ICON, service.getIcon());
-	 	putValue(SHORT_DESCRIPTION, service.getDescription());
+ 	public DefaultServiceAction() {
+		super("Open");
+
+		putValue(MNEMONIC_KEY, new Integer('O'));
+		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Open16.gif")));
+		putValue(SHORT_DESCRIPTION, "Open");
  	}
 
- 	/**
+	/**
+	 * Sets the element that needs to be opened.
+	 * 
+	 * @param the
+	 *            element.
+	 */
+	public void setProperties(ServiceContext<T> context, Service<T> service) {
+		this.context = context;
+		this.service = service;
+	}
+
+	/**
  	 * The implementation of action, called after a user action.
  	 *
  	 * @param the action event.
  	 */
  	public void actionPerformed(ActionEvent e) {
-		service.open(context.getURI(), new HashMap<String, String>());
+ 		context.open(service);
  	}
 } 

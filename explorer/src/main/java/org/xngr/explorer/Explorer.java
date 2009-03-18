@@ -244,7 +244,7 @@ public class Explorer extends View {
 		JToolBar toolbar = new JToolBar();
 		toolbar.setFloatable(false);
 
-		toolbar.add(documents.getOpenElementAction());
+		toolbar.add(documents.getDefaultServiceAction());
 		toolbar.addSeparator();
 		toolbar.add(new ShowAboutDialogAction(this));
 

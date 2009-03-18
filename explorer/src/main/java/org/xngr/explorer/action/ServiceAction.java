@@ -21,12 +21,11 @@
 package org.xngr.explorer.action;
 
 import java.awt.event.ActionEvent;
-import java.util.HashMap;
 
 import javax.swing.AbstractAction;
 
-import org.w3c.dom.Node;
-import org.xngr.NodeService;
+import org.xngr.Service;
+import org.xngr.registry.ServiceContext;
 
 /**
  * The wrapper that transforms an XAction into a real swing action.
@@ -34,25 +33,29 @@ import org.xngr.NodeService;
  * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ServiceAction extends AbstractAction {
+public class ServiceAction<T> extends AbstractAction {
 	private static final long serialVersionUID = -6798337236560792902L;
     
-    private NodeService service = null;
-	private Node node = null;
+    protected Service<T> service = null;
+    protected ServiceContext<T> context = null;
 
-	/**
+ 	protected ServiceAction(String name) {
+ 		super(name);
+ 	}
+
+    /**
  	 * Constructs the action for the XAction. 
  	 *
  	 * @param the XAction implementation.
  	 * @param the element.
  	 */
- 	public ServiceAction(NodeService service, Node node) {
- 		this.node = node;
+ 	public ServiceAction(ServiceContext<T> context, Service<T> service) {
+ 		this.context = context;
 		this.service = service;
 		
-		putValue(NAME, service.getName(node));
-	 	putValue(SMALL_ICON, service.getIcon(node));
-	 	putValue(SHORT_DESCRIPTION, service.getDescription(node));
+		putValue(NAME, service.getName());
+	 	putValue(SMALL_ICON, service.getIcon());
+	 	putValue(SHORT_DESCRIPTION, service.getDescription());
  	}
 
  	/**
@@ -61,6 +64,6 @@ public class ServiceAction extends AbstractAction {
  	 * @param the action event.
  	 */
  	public void actionPerformed(ActionEvent e) {
-		service.open(node, new HashMap<String, String>());
+ 		context.open(service);
  	}
 } 
