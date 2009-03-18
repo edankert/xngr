@@ -24,9 +24,9 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
-import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -48,12 +48,11 @@ import org.xngr.Service;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentContext {
-	private QName name = null;
+public class DocumentContext implements ServiceContext<URI> {
 	private URI uri = null;
 	private Document document = null;
 
-	private List<Service> services = null;
+	private List<Service<URI>> services = null;
 	private List<NodeContext> contexts = null;
 
 	/**
@@ -62,18 +61,10 @@ public class DocumentContext {
 	 * @param node
 	 *            the associated node.
 	 */
-	public DocumentContext(URI uri, QName name) {
-		this.name = name;
+	public DocumentContext(URI uri) {
 		this.uri = uri;
 
-		services = new ArrayList<Service>();
-	}
-
-	/**
-	 * @return the name of the root node.
-	 */
-	public QName getName() {
-		return name;
+		services = new ArrayList<Service<URI>>();
 	}
 
 	/**
@@ -84,48 +75,10 @@ public class DocumentContext {
 	}
 
 	/**
-	 * @return a DOM document, subsequent calls to this method will return the
-	 *         same document. Note: This document should not be modified, to get
-	 *         a modifiable document, please use the newDocument() method
-	 *         instead.
-	 */
-	public Document getDocument() {
-		if (document == null) {
-			document = newDocument();
-		}
-
-		return document;
-	}
-
-	/**
-	 * @return a DOM document, subsequent calls to this method will return a new
-	 *         document. Note: This document is allowed to be modified.
-	 */
-	public Document newDocument() {
-		Document document = null;
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setValidating(false);
-		factory.setNamespaceAware(true);
-
-		try {
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			document = builder.parse(new InputSource(uri.toString()));
-		} catch (ParserConfigurationException e) {
-			e.printStackTrace();
-		} catch (SAXException e) {
-			e.printStackTrace();
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-
-		return document;
-	}
-
-	/**
 	 * @return a live-list of services, modifications to the list will modify
 	 *         the list of services.
 	 */
-	public List<Service> getServices() {
+	public List<Service<URI>> getServices() {
 		return services;
 	}
 
@@ -133,10 +86,10 @@ public class DocumentContext {
 	 * @return the default service (this is currently the first document-service found),
 	 *         or null if no document-service has been defined.
 	 */
-	public DocumentService getDefaultService() {
+	public Service<URI> getDefaultService() {
 		// TODO implement a more complete default-service mechanism.
 
-		for (Service service : services) {
+		for (Service<URI> service : services) {
 			if (service instanceof DocumentService) {
 				return (DocumentService)service;
 			}
@@ -169,8 +122,8 @@ public class DocumentContext {
 		return contexts;
 	}
 
-	public void open(DocumentService service) {
-		
+	public void open(Service<URI> service) {
+		service.open(getURI(), new HashMap<String, String>());
 	}
 
 	private void generateContexts(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
@@ -196,5 +149,36 @@ public class DocumentContext {
 		}
 
 		return null;
+	}
+
+	private Document getDocument() {
+		if (document == null) {
+			document = newDocument();
+		}
+
+		return document;
+	}
+
+	/**
+	 * @return a newly created document.
+	 */
+	Document newDocument() {
+		Document document = null;
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setValidating(false);
+		factory.setNamespaceAware(true);
+
+		try {
+			DocumentBuilder builder = factory.newDocumentBuilder();
+			document = builder.parse(new InputSource(uri.toString()));
+		} catch (ParserConfigurationException e) {
+			e.printStackTrace();
+		} catch (SAXException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		return document;
 	}
 }

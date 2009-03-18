@@ -330,7 +330,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		}
 
 		if (rootElementName != null) {
-			DocumentContext context = new DocumentContext(uri, rootElementName);
+			DocumentContext context = new DocumentContext(uri);
 
 			for (Service service : services) {
 				if (isServiceDocument(service, rootElementName)) {

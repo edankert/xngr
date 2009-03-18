@@ -21,10 +21,18 @@
 package org.xngr.registry;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
+import org.w3c.dom.Attr;
+import org.w3c.dom.Comment;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.xngr.NodeService;
+import org.w3c.dom.NodeList;
+import org.w3c.dom.ProcessingInstruction;
+import org.w3c.dom.Text;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -32,10 +40,10 @@ import org.xngr.NodeService;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class NodeContext {
+public class NodeContext implements ServiceContext<Node> {
 	private Node node = null;
 	private DocumentContext context = null;
-	private List<NodeService> services = null;
+	private List<Service<Node>> services = null;
 	
 	/**
 	 * Create a node-context object with a node.
@@ -46,7 +54,7 @@ public class NodeContext {
 		this.context = context;
 		this.node = node;
 		
-		services = new ArrayList<NodeService>();
+		services = new ArrayList<Service<Node>>();
 	}
 	
 	/**
@@ -57,26 +65,157 @@ public class NodeContext {
 	}
 
 	/**
-	 * @return a new associated node, this node is taken from a new document (using the same unique 
-	 *         XPath identifier as the base node) and is editable.
-	 */
-	public Node newNode() {
-		// TODO implement the new node functionality
-		return node;
-	}
-
-	/**
 	 * @return a live-list of services, modifications to the list will modify the list of services.
 	 */
-	public List<NodeService> getServices() {
+	public List<Service<Node>> getServices() {
 		return services;
 	}
 
 	/**
 	 * @return the default service.
 	 */
-	public NodeService getDefaultService() {
+	public Service<Node> getDefaultService() {
 		// TODO implement a completer default-service mechanism.
 		return services.get(0);
+	}
+	
+	public void open(Service<Node> service) {
+		service.open(getNode(context.newDocument(), node), new HashMap<String, String>());
+	}
+	
+	private static Node getNode(Document document, Node node) {
+		List<Node> path = getPath(node);
+		Node n2 = document.getDocumentElement();
+		
+		for (Node n1 : path) {
+			n2 = getNode(n1, n2);
+		}
+		
+		return n2;
+	}
+	
+	private static Node getNode(Node node1, Node node2) {
+		if (!(node1.getParentNode() instanceof Document)) {
+			if (node1 instanceof Element) {
+				NodeList nodes = ((Element)node2).getElementsByTagNameNS(node1.getNamespaceURI(), node1.getLocalName());
+				return nodes.item(getIndex((Element)node1));
+			} else if (node1 instanceof Attr) {
+				return ((Element)node2).getAttributeNodeNS(node1.getNamespaceURI(), node1.getLocalName());
+			} else if (node1 instanceof Text) {
+				List<Text> texts = getTextNodes((Element)node2);
+				return texts.get(getIndex((Text)node1));
+			} else if (node1 instanceof Comment) {
+				List<Comment> comments = getCommentNodes((Element)node2);
+				return comments.get(getIndex((Comment)node1));
+			} else if (node1 instanceof ProcessingInstruction) {
+				List<ProcessingInstruction> pis = getProcessingInstructionNodes((Element)node2);
+				return pis.get(getIndex((ProcessingInstruction)node1));
+			}
+		}
+		
+		return node2;
+	}
+	
+	private static int getIndex(Element element) {
+		NodeList nodes = ((Element)element.getParentNode()).getElementsByTagNameNS(element.getNamespaceURI(), element.getLocalName());
+
+		for (int i = 0; i < nodes.getLength(); i++) {
+			if (nodes.item(i) == element) {
+				return i;
+			}
+		}
+		
+		return -1;
+	}
+
+	private static int getIndex(Text text) {
+		List<Text> nodes = getTextNodes(((Element)text.getParentNode()));
+
+		for (int i = 0; i < nodes.size(); i++) {
+			if (nodes.get(i) == text) {
+				return i;
+			}
+		}
+		
+		return -1;
+	}
+
+	private static int getIndex(Comment comment) {
+		List<Comment> nodes = getCommentNodes(((Element)comment.getParentNode()));
+
+		for (int i = 0; i < nodes.size(); i++) {
+			if (nodes.get(i) == comment) {
+				return i;
+			}
+		}
+		
+		return -1;
+	}
+
+	private static int getIndex(ProcessingInstruction pi) {
+		List<ProcessingInstruction> nodes = getProcessingInstructionNodes(((Element)pi.getParentNode()));
+
+		for (int i = 0; i < nodes.size(); i++) {
+			if (nodes.get(i) == pi) {
+				return i;
+			}
+		}
+		
+		return -1;
+	}
+
+	private static List<Text> getTextNodes(Element element) {
+		List<Text> texts = new ArrayList<Text>();
+		NodeList list = element.getChildNodes();
+		
+		for (int i = 0; i < list.getLength(); i++) {
+			if (list.item(i) instanceof Text) {
+				texts.add((Text)list.item(i));
+			}
+		}
+		
+		return texts;
+	}
+
+	private static List<Comment> getCommentNodes(Element element) {
+		List<Comment> comments = new ArrayList<Comment>();
+		NodeList list = element.getChildNodes();
+		
+		for (int i = 0; i < list.getLength(); i++) {
+			if (list.item(i) instanceof Comment) {
+				comments.add((Comment)list.item(i));
+			}
+		}
+		
+		return comments;
+	}
+
+	private static List<ProcessingInstruction> getProcessingInstructionNodes(Element element) {
+		List<ProcessingInstruction> pis = new ArrayList<ProcessingInstruction>();
+		NodeList list = element.getChildNodes();
+		
+		for (int i = 0; i < list.getLength(); i++) {
+			if (list.item(i) instanceof ProcessingInstruction) {
+				pis.add((ProcessingInstruction)list.item(i));
+			}
+		}
+		
+		return pis;
+	}
+
+	private static List<Node> getPath(Node node) {
+		List<Node> path = new ArrayList<Node>();
+		
+		while (node != null && !(node instanceof Document)) {
+			path.add(0, node);
+
+			if (node instanceof Attr) {
+				node = ((Attr)node).getOwnerElement();
+			} else {
+				node = node.getParentNode();
+			}
+		}
+		
+		return path;
 	}
 }
