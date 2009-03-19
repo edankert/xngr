@@ -24,7 +24,15 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
 
+import org.xngr.DirectoryService;
+import org.xngr.DocumentService;
+import org.xngr.FileService;
+import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.registry.DirectoryContext;
+import org.xngr.registry.DocumentContext;
+import org.xngr.registry.FileContext;
+import org.xngr.registry.NodeContext;
 import org.xngr.registry.ServiceContext;
 
 /**
@@ -33,11 +41,11 @@ import org.xngr.registry.ServiceContext;
  * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ServiceAction<T> extends AbstractAction {
+public class ServiceAction extends AbstractAction {
 	private static final long serialVersionUID = -6798337236560792902L;
     
-    protected Service<T> service = null;
-    protected ServiceContext<T> context = null;
+    protected Service service = null;
+    protected ServiceContext context = null;
 
  	protected ServiceAction(String name) {
  		super(name);
@@ -49,7 +57,7 @@ public class ServiceAction<T> extends AbstractAction {
  	 * @param the XAction implementation.
  	 * @param the element.
  	 */
- 	public ServiceAction(ServiceContext<T> context, Service<T> service) {
+ 	private ServiceAction(ServiceContext context, Service service) {
  		this.context = context;
 		this.service = service;
 		
@@ -58,12 +66,36 @@ public class ServiceAction<T> extends AbstractAction {
 	 	putValue(SHORT_DESCRIPTION, service.getDescription());
  	}
 
+ 	public ServiceAction(DocumentContext context, DocumentService service) {
+ 		this((ServiceContext)context, (Service)service);
+ 	}
+
+ 	public ServiceAction(NodeContext context, NodeService service) {
+ 		this((ServiceContext)context, (Service)service);
+ 	}
+
+ 	public ServiceAction(FileContext context, FileService service) {
+ 		this((ServiceContext)context, (Service)service);
+ 	}
+
+ 	public ServiceAction(DirectoryContext context, DirectoryService service) {
+ 		this((ServiceContext)context, (Service)service);
+ 	}
+
  	/**
  	 * The implementation of action, called after a user action.
  	 *
  	 * @param the action event.
  	 */
  	public void actionPerformed(ActionEvent e) {
- 		context.open(service);
+ 		if (context instanceof DocumentContext) {
+ 	 		((DocumentContext)context).open((DocumentService)service);
+ 		} else if (context instanceof NodeContext) {
+ 	 		((NodeContext)context).open((NodeService)service);
+ 		} else if (context instanceof FileContext) {
+ 	 		((FileContext)context).open((FileService)service);
+ 		} else if (context instanceof DirectoryContext) {
+ 	 		((DirectoryContext)context).open((DirectoryService)service);
+ 		}
  	}
 } 

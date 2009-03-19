@@ -26,6 +26,8 @@ import org.bounce.image.ImageUtilities;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.xngr.NodeService;
+import org.xngr.explorer.action.DefaultAction;
 import org.xngr.registry.NodeContext;
 
 /**
@@ -68,7 +70,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the name for the element.
 	 */
 	public String getName() {
-		return context.getDefaultService().getName(context.getNode());
+		return getDefaultService().getName(context.getNode());
 	}
 
 	/**
@@ -77,7 +79,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the description for the element.
 	 */
 	public String getDescription() {
-		return context.getDefaultService().getDescription(context.getNode());
+		return getDefaultService().getDescription(context.getNode());
 	}
 
 	/**
@@ -101,7 +103,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the icon for the element.
 	 */
 	public ImageIcon getIcon() {
-		return context.getDefaultService().getIcon(context.getNode());
+		return getDefaultService().getIcon(context.getNode());
 	}
 
 	/**
@@ -125,5 +127,9 @@ public class NodeTreeNode extends ExplorerTreeNode {
 				// this.add(new ElementNode(node));
 			}
 		}
+	}
+	
+	private NodeService getDefaultService() {
+		return DefaultAction.getService(context);
 	}
 }

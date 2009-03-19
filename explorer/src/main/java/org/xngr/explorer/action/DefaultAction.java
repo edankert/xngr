@@ -20,11 +20,17 @@
  */
 package org.xngr.explorer.action;
 
-import java.awt.event.ActionEvent;
-
 import javax.swing.ImageIcon;
 
+import org.xngr.DirectoryService;
+import org.xngr.DocumentService;
+import org.xngr.FileService;
+import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.registry.DirectoryContext;
+import org.xngr.registry.DocumentContext;
+import org.xngr.registry.FileContext;
+import org.xngr.registry.NodeContext;
 import org.xngr.registry.ServiceContext;
 
 /**
@@ -33,7 +39,7 @@ import org.xngr.registry.ServiceContext;
  * @version	$Revision: 38 $, $Date: 2009-03-17 21:41:26 +0000 (Tue, 17 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DefaultServiceAction<T> extends ServiceAction<T> {
+public class DefaultAction extends ServiceAction {
 	private static final long serialVersionUID = -6798337236560792902L;
     
 	/**
@@ -42,7 +48,7 @@ public class DefaultServiceAction<T> extends ServiceAction<T> {
  	 * @param the XAction implementation.
  	 * @param the element.
  	 */
- 	public DefaultServiceAction() {
+ 	public DefaultAction() {
 		super("Open");
 
 		putValue(MNEMONIC_KEY, new Integer('O'));
@@ -50,23 +56,43 @@ public class DefaultServiceAction<T> extends ServiceAction<T> {
 		putValue(SHORT_DESCRIPTION, "Open");
  	}
 
-	/**
-	 * Sets the element that needs to be opened.
-	 * 
-	 * @param the
-	 *            element.
-	 */
-	public void setProperties(ServiceContext<T> context, Service<T> service) {
+	private void setProperties(ServiceContext context, Service service) {
 		this.context = context;
 		this.service = service;
 	}
 
+	public void setProperties(DocumentContext context, DocumentService service) {
+		setProperties((ServiceContext)context, (Service)service);
+	}
+
+	public void setProperties(NodeContext context, NodeService service) {
+		setProperties((ServiceContext)context, (Service)service);
+	}
+
+	public void setProperties(FileContext context, FileService service) {
+		setProperties((ServiceContext)context, (Service)service);
+	}
+
+	public void setProperties(DirectoryContext context, DirectoryService service) {
+		setProperties((ServiceContext)context, (Service)service);
+	}
+	
 	/**
- 	 * The implementation of action, called after a user action.
- 	 *
- 	 * @param the action event.
- 	 */
- 	public void actionPerformed(ActionEvent e) {
- 		context.open(service);
- 	}
-} 
+	 * Temporary way of getting the default service ...
+	 */
+	public static NodeService getService(NodeContext context) {
+		return context.getNodeServices().get(0);
+	}
+
+	public static DocumentService getService(DocumentContext context) {
+		return context.getDocumentServices().get(0);
+	}
+
+	public static FileService getService(FileContext context) {
+		return context.getFileServices().get(0);
+	}
+
+	public static DirectoryService getService(DirectoryContext context) {
+		return context.getDirectoryServices().get(0);
+	}
+}
