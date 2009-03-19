@@ -40,7 +40,6 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xngr.DocumentService;
 import org.xngr.NodeService;
-import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -48,11 +47,11 @@ import org.xngr.Service;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentContext implements ServiceContext<URI> {
-	private URI uri = null;
+public class DocumentContext extends FileContext {
 	private Document document = null;
-
-	private List<Service<URI>> services = null;
+	
+	private List<DocumentService> services = null;
+	private List<NodeService> nodeServices = null;
 	private List<NodeContext> contexts = null;
 
 	/**
@@ -62,40 +61,30 @@ public class DocumentContext implements ServiceContext<URI> {
 	 *            the associated node.
 	 */
 	public DocumentContext(URI uri) {
-		this.uri = uri;
-
-		services = new ArrayList<Service<URI>>();
-	}
-
-	/**
-	 * @return the uri of the document.
-	 */
-	public URI getURI() {
-		return uri;
+		super(uri);
+		
+		services = new ArrayList<DocumentService>();
+		nodeServices = new ArrayList<NodeService>();
 	}
 
 	/**
 	 * @return a live-list of services, modifications to the list will modify
 	 *         the list of services.
 	 */
-	public List<Service<URI>> getServices() {
+	public List<DocumentService> getDocumentServices() {
 		return services;
 	}
 
 	/**
-	 * @return the default service (this is currently the first document-service found),
-	 *         or null if no document-service has been defined.
+	 * @return a live-list of services, modifications to the list will modify
+	 *         the list of services.
 	 */
-	public Service<URI> getDefaultService() {
-		// TODO implement a more complete default-service mechanism.
+	public List<NodeService> getNodeServices() {
+		return nodeServices;
+	}
 
-		for (Service<URI> service : services) {
-			if (service instanceof DocumentService) {
-				return (DocumentService)service;
-			}
-		}
-
-		return null;
+	public void open(DocumentService service) {
+		service.open(getURI(), new HashMap<String, String>());
 	}
 
 	/**
@@ -106,13 +95,11 @@ public class DocumentContext implements ServiceContext<URI> {
 	public List<NodeContext> getNodeContexts() {
 		if (contexts == null) {
 			contexts = new ArrayList<NodeContext>();
-			for (Service service : services) {
-				if (service instanceof NodeService) {
-					try {
-						generateContexts(contexts, (NodeService)service);
-					} catch (XPathExpressionException e) {
-						e.printStackTrace();
-					}
+			for (NodeService service : nodeServices) {
+				try {
+					generateContexts(contexts, service);
+				} catch (XPathExpressionException e) {
+					e.printStackTrace();
 				}
 			}
 
@@ -120,10 +107,6 @@ public class DocumentContext implements ServiceContext<URI> {
 		}
 
 		return contexts;
-	}
-
-	public void open(Service<URI> service) {
-		service.open(getURI(), new HashMap<String, String>());
 	}
 
 	private void generateContexts(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
@@ -137,7 +120,7 @@ public class DocumentContext implements ServiceContext<URI> {
 				contexts.add(context);
 			}
 
-			context.getServices().add(service);
+			context.getNodeServices().add(service);
 		}
 	}
 
@@ -170,7 +153,7 @@ public class DocumentContext implements ServiceContext<URI> {
 
 		try {
 			DocumentBuilder builder = factory.newDocumentBuilder();
-			document = builder.parse(new InputSource(uri.toString()));
+			document = builder.parse(new InputSource(getURI().toString()));
 		} catch (ParserConfigurationException e) {
 			e.printStackTrace();
 		} catch (SAXException e) {

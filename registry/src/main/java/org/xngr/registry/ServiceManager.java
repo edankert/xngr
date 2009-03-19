@@ -333,15 +333,14 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 			DocumentContext context = new DocumentContext(uri);
 
 			for (Service service : services) {
-				if (isServiceDocument(service, rootElementName)) {
-					context.getServices().add(service);
-					// NodeContext mapping = new NodeContext(document);
-					// mapping.getServices().add(service);
-					// mappings.add(mapping);
+				if (service instanceof DocumentService && isServiceDocument((DocumentService)service, rootElementName)) {
+					context.getDocumentServices().add((DocumentService)service);
+				} else if (service instanceof NodeService && isServiceDocument((NodeService)service, rootElementName)) {
+					context.getNodeServices().add((NodeService)service);
 				}
 			}
 
-			if (context.getServices().size() > 0) {
+			if (context.getDocumentServices().size() > 0 || context.getNodeServices().size() > 0) {
 				return context;
 			}
 		}
@@ -369,18 +368,16 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 //		return document;
 //	}
 //
-	private boolean isServiceDocument(Service service, QName name) {
+	
+	private boolean isServiceDocument(DocumentService service, QName name) {
+		return isServiceDocument(((DocumentService)service).getRootElementNames(), name);
+	}
 
-		List<QName> qnames = null;
-		
-		if (service instanceof DocumentService) {
-			qnames = ((DocumentService)service).getRootElementNames();
-		} else if (service instanceof NodeService) {
-			qnames = ((NodeService)service).getRootElementNames();
-		} else {
-			return false;
-		}
-			
+	private boolean isServiceDocument(NodeService service, QName name) {
+		return isServiceDocument(((NodeService)service).getRootElementNames(), name);
+	}
+
+	private boolean isServiceDocument(List<QName> qnames, QName name) {
 		if (qnames != null) {
 			for (QName rootName : qnames) {
 				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {

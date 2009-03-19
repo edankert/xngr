@@ -20,9 +20,6 @@
  */
 package org.xngr.registry;
 
-import java.util.List;
-
-import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -30,18 +27,5 @@ import org.xngr.Service;
  * @version $Revision: 40 $, $Date: 2009-03-17 21:44:32 +0000 (Tue, 17 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface ServiceContext<T> {
-	/**
-	 * @return a live-list of services, modifications to the list will modify
-	 *         the list of services.
-	 */
-	public List<Service<T>> getServices();
-
-	/**
-	 * @return the default service (this is currently the first document-service found),
-	 *         or null if no document-service has been defined.
-	 */
-	public Service<T> getDefaultService();
-	
-	public void open(Service<T> service);
+public interface ServiceContext {
 }

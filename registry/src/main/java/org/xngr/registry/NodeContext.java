@@ -32,7 +32,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
-import org.xngr.Service;
+import org.xngr.NodeService;
 
 /**
  * The context for a node object, containing all the services.
@@ -40,10 +40,10 @@ import org.xngr.Service;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class NodeContext implements ServiceContext<Node> {
+public class NodeContext implements ServiceContext {
 	private Node node = null;
 	private DocumentContext context = null;
-	private List<Service<Node>> services = null;
+	private List<NodeService> services = null;
 	
 	/**
 	 * Create a node-context object with a node.
@@ -54,7 +54,7 @@ public class NodeContext implements ServiceContext<Node> {
 		this.context = context;
 		this.node = node;
 		
-		services = new ArrayList<Service<Node>>();
+		services = new ArrayList<NodeService>();
 	}
 	
 	/**
@@ -67,19 +67,11 @@ public class NodeContext implements ServiceContext<Node> {
 	/**
 	 * @return a live-list of services, modifications to the list will modify the list of services.
 	 */
-	public List<Service<Node>> getServices() {
+	public List<NodeService> getNodeServices() {
 		return services;
 	}
 
-	/**
-	 * @return the default service.
-	 */
-	public Service<Node> getDefaultService() {
-		// TODO implement a completer default-service mechanism.
-		return services.get(0);
-	}
-	
-	public void open(Service<Node> service) {
+	public void open(NodeService service) {
 		service.open(getNode(context.newDocument(), node), new HashMap<String, String>());
 	}
 	
