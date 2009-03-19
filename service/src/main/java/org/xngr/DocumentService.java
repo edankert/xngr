@@ -20,7 +20,6 @@
  */
 package org.xngr;
 
-import java.net.URI;
 import java.util.List;
 
 import javax.xml.namespace.QName;
@@ -31,7 +30,7 @@ import javax.xml.namespace.QName;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DocumentService extends Service<URI> {
+public interface DocumentService extends URIService {
 	/**
 	 * Return the document root element name, this is used to quickly identify
 	 * XML documents which can be used as input for this service, this method is

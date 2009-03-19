@@ -20,7 +20,6 @@
  */
 package org.xngr;
 
-import java.net.URI;
 import java.util.List;
 
 /**
@@ -29,7 +28,7 @@ import java.util.List;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface FileService extends Service<URI> {
+public interface FileService extends URIService {
 	/**
 	 * Return the file extensions, these extensions are used to quickly identify
 	 * files which can be used as input for this service, this method is allowed

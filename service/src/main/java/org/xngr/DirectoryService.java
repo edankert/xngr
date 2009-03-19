@@ -20,7 +20,6 @@
  */
 package org.xngr;
 
-import java.net.URI;
 
 /**
  * The representation of a service associated with every directory.
@@ -28,5 +27,5 @@ import java.net.URI;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DirectoryService extends Service<URI> {
+public interface DirectoryService extends URIService {
 }

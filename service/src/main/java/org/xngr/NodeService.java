@@ -21,7 +21,9 @@
 package org.xngr;
 
 import java.util.List;
+import java.util.Map;
 
+import javax.swing.ImageIcon;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPathExpression;
 
@@ -33,7 +35,7 @@ import org.w3c.dom.Node;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface NodeService extends Service<Node> {
+public interface NodeService extends Service {
 	/**
 	 * Return the document root element name, this is used to quickly identify
 	 * XML documents which can potentially have nodes which can be used as input
@@ -45,6 +47,54 @@ public interface NodeService extends Service<Node> {
 	 * @return the document root element name.
 	 */
 	List<QName> getRootElementNames();
+
+	/**
+	 * The icon is normally used to identify the object type and state.
+	 * 
+	 * @param object
+	 *            the object to return the icon for. Note: the provided object
+	 *            should not be modified.
+	 * 
+	 * @return the icon for the object.
+	 */
+	public ImageIcon getIcon(Node node);
+
+	/**
+	 * The name is normally used to (uniquely) identify the object in a view.
+	 * 
+	 * @param object
+	 *            the object to return the name for. Note: the provided object
+	 *            should not be modified.
+	 * 
+	 * @return the name for the object.
+	 */
+	public String getName(Node node);
+
+	/**
+	 * The description is normally used to provide more information for the
+	 * object or the nature of the object, this information is generally not
+	 * readily available but will appear after a user-action, like moving the
+	 * mouse over a representation of the object, for instance as a tool-tip
+	 * 
+	 * @param object
+	 *            the object to return the description for. Note: the provided
+	 *            object should not be modified.
+	 * 
+	 * @return the description for the object.
+	 */
+	public String getDescription(Node node);
+
+	/**
+	 * Opens a process using the object provided. Only objects which have been
+	 * filtered using the filtering methods are passed onto this method.
+	 * 
+	 * @param object
+	 *            the object to be opened.
+	 * @param arguments
+	 *            a list of arguments name/value pairs which can provide extra
+	 *            information for the service.
+	 */
+	public void open(Node node, Map<String, String> arguments);
 
 	/**
 	 * Return a XPath expression which associates the Service with the specific
