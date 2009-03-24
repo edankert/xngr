@@ -27,7 +27,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xngr.NodeService;
 import org.xngr.explorer.action.DefaultAction;
-import org.xngr.registry.DocumentContext;
 import org.xngr.registry.NodeContext;
 
 /**
@@ -40,7 +39,6 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = -3783139821436856654L;
 
 	private NodeContext context = null;
-	private DocumentContext documentContext = null;
 
 	/**
 	 * The constructor for the element node.
@@ -53,7 +51,6 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	public NodeTreeNode(NodeContext context) {
 		super(context.getNode().toString());
 		this.context = context;
-		this.documentContext = documentContext;
 
 		read(context.getNode());
 	}
@@ -65,15 +62,6 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 */
 	public NodeContext getNodeContext() {
 		return context;
-	}
-
-	/**
-	 * The element represented by this node.
-	 * 
-	 * @return the element.
-	 */
-	public DocumentContext getDocumentContext() {
-		return documentContext;
 	}
 
 	/**
