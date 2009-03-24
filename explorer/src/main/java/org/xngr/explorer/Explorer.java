@@ -28,7 +28,6 @@ import java.awt.Toolkit;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.io.File;
-import java.net.URI;
 
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -147,9 +146,9 @@ public class Explorer extends View {
 		return folders;
 	}
 
-	public void setSelectedURI(URI uri) {
-		if (uri != null) {
-			setTitle("Explorer - " + FILE_SYSTEM_VIEW.getSystemDisplayName(new File(uri)));
+	public void setSelectedFile(File file) {
+		if (file != null) {
+			setTitle("Explorer - " + file);
 		} else {
 			setTitle("Explorer");
 		}

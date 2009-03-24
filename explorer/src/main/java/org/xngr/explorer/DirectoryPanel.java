@@ -89,7 +89,7 @@ public class DirectoryPanel extends TreePanel {
 					DirectoryPanel.this.explorer.getDocumentsPanel().getDefaultServiceAction().setProperties(((DirectoryTreeNode)node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode)node).getDirectoryContext()));
 				}
 
-				DirectoryPanel.this.explorer.setSelectedURI(folder != null ? folder.toURI() : null);
+				DirectoryPanel.this.explorer.setSelectedFile(folder);
 				DirectoryPanel.this.explorer.getDocumentsPanel().setFolder(folder);
 			}
 		});

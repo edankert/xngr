@@ -99,10 +99,10 @@ public class DocumentsPanel extends TreePanel {
 			@Override
 			public void doubleClicked(MouseEvent event) {
 				TreePath path = getTree().getPathForLocation(event.getX(), event.getY());
-				
+
 				if (path != null) {
 					ExplorerTreeNode node = (ExplorerTreeNode) path.getLastPathComponent();
-	
+
 					if (node instanceof DirectoryTreeNode) {
 						DocumentsPanel.this.explorer.getFolderPanel().select(((DirectoryTreeNode) node).getFile());
 					} else {
@@ -149,18 +149,19 @@ public class DocumentsPanel extends TreePanel {
 						node = (DefaultMutableTreeNode) path.getLastPathComponent();
 					}
 
-					DocumentsPanel.this.explorer.setSelectedURI(null);
+					DocumentsPanel.this.explorer.setSelectedFile(null);
 
 					if (node instanceof DocumentTreeNode) {
-						DocumentsPanel.this.explorer.setSelectedURI(((DocumentTreeNode) node).getFile().toURI());
+						DocumentsPanel.this.explorer.setSelectedFile(((DocumentTreeNode) node).getFile());
 
 						getDefaultServiceAction().setProperties(((DocumentTreeNode) node).getDocumentContext(), DefaultAction.getService(((DocumentTreeNode) node).getDocumentContext()));
 					} else if (node instanceof NodeTreeNode) {
 						getDefaultServiceAction().setProperties(((NodeTreeNode) node).getNodeContext(), DefaultAction.getService(((NodeTreeNode) node).getNodeContext()));
 					} else if (node instanceof DirectoryTreeNode) {
+						DocumentsPanel.this.explorer.setSelectedFile(((DirectoryTreeNode) node).getFile());
 						getDefaultServiceAction().setProperties(((DirectoryTreeNode) node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode) node).getDirectoryContext()));
 					} else {
-						DocumentsPanel.this.explorer.setSelectedURI(((FileTreeNode) node).getFile().toURI());
+						DocumentsPanel.this.explorer.setSelectedFile(((FileTreeNode) node).getFile());
 
 						getDefaultServiceAction().setProperties(((FileTreeNode) node).getFileContext(), DefaultAction.getService(((FileTreeNode) node).getFileContext()));
 					}
