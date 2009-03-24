@@ -20,14 +20,14 @@
  */
 package org.xngr.explorer;
 
-import javax.swing.ImageIcon;
+import javax.swing.Icon;
 
-import org.bounce.image.ImageUtilities;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xngr.NodeService;
 import org.xngr.explorer.action.DefaultAction;
+import org.xngr.registry.DocumentContext;
 import org.xngr.registry.NodeContext;
 
 /**
@@ -40,6 +40,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = -3783139821436856654L;
 
 	private NodeContext context = null;
+	private DocumentContext documentContext = null;
 
 	/**
 	 * The constructor for the element node.
@@ -52,6 +53,8 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	public NodeTreeNode(NodeContext context) {
 		super(context.getNode().toString());
 		this.context = context;
+		this.documentContext = documentContext;
+
 		read(context.getNode());
 	}
 
@@ -60,8 +63,17 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * 
 	 * @return the element.
 	 */
-	public NodeContext getContext() {
+	public NodeContext getNodeContext() {
 		return context;
+	}
+
+	/**
+	 * The element represented by this node.
+	 * 
+	 * @return the element.
+	 */
+	public DocumentContext getDocumentContext() {
+		return documentContext;
 	}
 
 	/**
@@ -87,14 +99,8 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * 
 	 * @return the selected icon.
 	 */
-	public ImageIcon getSelectedIcon() {
-		ImageIcon icon = getIcon();
-
-		if (icon != null) {
-			icon = ImageUtilities.createDarkerImage(icon);
-		}
-
-		return icon;
+	public Icon getSelectedIcon() {
+		return getIcon();
 	}
 
 	/**
@@ -102,7 +108,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * 
 	 * @return the icon for the element.
 	 */
-	public ImageIcon getIcon() {
+	public Icon getIcon() {
 		return getDefaultService().getIcon(context.getNode());
 	}
 

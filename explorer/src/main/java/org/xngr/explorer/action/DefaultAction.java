@@ -27,6 +27,7 @@ import org.xngr.DocumentService;
 import org.xngr.FileService;
 import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.URIService;
 import org.xngr.registry.DirectoryContext;
 import org.xngr.registry.DocumentContext;
 import org.xngr.registry.FileContext;
@@ -61,7 +62,6 @@ public class DefaultAction extends ServiceAction {
 		this.service = service;
 		
 		setEnabled(context != null && service != null);
-		System.out.println("DefaultAction.setEnabled("+context+", "+service+")");
 	}
 
 	public void setProperties(DocumentContext context, DocumentService service) {
@@ -91,9 +91,13 @@ public class DefaultAction extends ServiceAction {
 		return null;
 	}
 
-	public static DocumentService getService(DocumentContext context) {
+	public static URIService getService(DocumentContext context) {
 		if (context != null) {
-			return context.getDocumentServices().get(0);
+			if (context.getDocumentServices().size() > 0) {
+				return context.getDocumentServices().get(0);
+			} else {
+				return context.getFileServices().get(0);
+			}
 		}
 		
 		return null;

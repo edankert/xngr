@@ -148,7 +148,6 @@ public class Explorer extends View {
 	}
 
 	public void setSelectedURI(URI uri) {
-		System.out.println("setSelectedURI("+uri+")");
 		if (uri != null) {
 			setTitle("Explorer - " + FILE_SYSTEM_VIEW.getSystemDisplayName(new File(uri)));
 		} else {

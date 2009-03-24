@@ -85,7 +85,6 @@ public class Main implements BundleActivator {
 	}
 	
 	public void start(BundleContext context) throws Exception {
-		System.out.println("bundle started");
 		this.context = context;
 
 		init();
@@ -95,7 +94,6 @@ public class Main implements BundleActivator {
 	}
 
 	public void stop(BundleContext context) throws Exception {
-		System.out.println("bundle stopped");
 		finish();
 	}
 } 

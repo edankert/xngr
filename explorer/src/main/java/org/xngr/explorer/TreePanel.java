@@ -40,8 +40,8 @@ import org.bounce.QTree;
 
 /**
  * A panel that holds a tree that can display explorer nodes.
- *
- * @version	$Revision$, $Date$
+ * 
+ * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class TreePanel extends JPanel {
@@ -52,12 +52,13 @@ public class TreePanel extends JPanel {
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
-	 *
-	 * @param root the root node.
+	 * 
+	 * @param root
+	 *            the root node.
 	 */
 	public TreePanel(DefaultTreeModel model, DefaultTreeCellRenderer renderer) {
 		super(new BorderLayout());
-		
+
 		QPanel treePanel = new QPanel(new BorderLayout());
 		treePanel.setBackground(Color.white);
 		treePanel.setBorder(new EmptyBorder(2, 2, 2, 2));
@@ -65,7 +66,7 @@ public class TreePanel extends JPanel {
 		tree = new QTree(model);
 		tree.putClientProperty("JTree.lineStyle", "None");
 		tree.setCellRenderer(renderer);
-		
+
 		ToolTipManager.sharedInstance().registerComponent(tree);
 
 		tree.setEditable(false);
@@ -74,65 +75,66 @@ public class TreePanel extends JPanel {
 		tree.setRootVisible(true);
 		tree.setExpandsSelectedPaths(true);
 
-		treePanel.add( tree, BorderLayout.CENTER);
+		treePanel.add(tree, BorderLayout.CENTER);
 
-		scrollPane = new JScrollPane(	treePanel,
-										JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-										JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+		scrollPane = new JScrollPane(treePanel, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+
+		scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
 		/**
-		 * Work around to make sure the scroll pane shows the vertical 
-		 * scrollbar for the first time when resized to a size small enough.
-		 * JDK 1.3.0-C 
-		 *
+		 * Work around to make sure the scroll pane shows the vertical scrollbar
+		 * for the first time when resized to a size small enough. JDK 1.3.0-C
+		 * 
 		 * Got work around from Bug ID: 4243631 (It should be fixed...)
-		 *
+		 * 
 		 * ED: Check with JDK1.4
 		 */
-		scrollPane.getViewport().addComponentListener( new ComponentAdapter() {
-			public void componentResized( ComponentEvent e) {
+		scrollPane.getViewport().addComponentListener(new ComponentAdapter() {
+			public void componentResized(ComponentEvent e) {
 				scrollPane.doLayout();
 			}
 		});
-		
+
 		scrollPane.setBorder(null);
-		
+
 		add(scrollPane, BorderLayout.CENTER);
 	}
-	
+
 	/**
 	 * Removes a category from the explorer panel.
-	 *
-	 * @param the node for the document.
+	 * 
+	 * @param the
+	 *            node for the document.
 	 */
 	public void removeNode(ExplorerTreeNode node) {
-		((DefaultTreeModel)tree.getModel()).removeNodeFromParent( node);
+		((DefaultTreeModel) tree.getModel()).removeNodeFromParent(node);
 	}
 
 	/**
 	 * Fires a structure changed event.
-	 *
-	 * @param the node for the document.
+	 * 
+	 * @param the
+	 *            node for the document.
 	 */
 	public void nodeChanged(DefaultMutableTreeNode node) {
-		((DefaultTreeModel)tree.getModel()).nodeStructureChanged( node);
+		((DefaultTreeModel) tree.getModel()).nodeStructureChanged(node);
 	}
 
 	/**
 	 * Gets the trees root node.
-	 *
+	 * 
 	 * @return the trees root node.
 	 */
 	public DefaultMutableTreeNode getRoot() {
-		return (DefaultMutableTreeNode)tree.getModel().getRoot();
+		return (DefaultMutableTreeNode) tree.getModel().getRoot();
 	}
 
 	/**
 	 * Gets the tree component.
-	 *
+	 * 
 	 * @return the tree component.
 	 */
 	public JTree getTree() {
 		return tree;
 	}
-} 
+}

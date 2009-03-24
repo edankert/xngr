@@ -20,9 +20,14 @@
  */
 package org.xngr.explorer;
 
+import java.awt.Component;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.Arrays;
 
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
@@ -33,16 +38,24 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.TreePath;
 
+import org.bounce.event.PopupListener;
+import org.xngr.DirectoryService;
+import org.xngr.explorer.action.DefaultAction;
+import org.xngr.explorer.action.ServiceAction;
+import org.xngr.registry.DirectoryContext;
+
 public class DirectoryPanel extends TreePanel {
 	private static final long serialVersionUID = 4980416851023659035L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 	private Explorer explorer = null;
+	private JPopupMenu popup = null;
 
 	public DirectoryPanel(Explorer explorer) {
 		super(new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), explorer.getServiceManager().getDirectoryContext(getRootFile().toURI()))), new ExplorerNodeRenderer());
 		
 		this.explorer = explorer;
-		
+		popup = new JPopupMenu();
+
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
 		addChildren((DirectoryTreeNode)model.getRoot());
 
@@ -73,10 +86,32 @@ public class DirectoryPanel extends TreePanel {
 
 				if (node != null) {
 					folder = ((DirectoryTreeNode)node).getFile();
+					DirectoryPanel.this.explorer.getDocumentsPanel().getDefaultServiceAction().setProperties(((DirectoryTreeNode)node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode)node).getDirectoryContext()));
 				}
 
 				DirectoryPanel.this.explorer.setSelectedURI(folder != null ? folder.toURI() : null);
 				DirectoryPanel.this.explorer.getDocumentsPanel().setFolder(folder);
+			}
+		});
+		
+		getTree().addMouseListener(new PopupListener() {
+			public void popupTriggered(MouseEvent event) {
+				TreePath path = getTree().getPathForLocation(event.getX(), event.getY());
+
+				if (path != null && path.equals(getTree().getSelectionPath())) {
+					ExplorerTreeNode node = (ExplorerTreeNode) path.getLastPathComponent();
+
+					if (node != null) {
+						popup.removeAll();
+
+						if (node instanceof DirectoryTreeNode) {
+							fillPopup(popup, (DirectoryTreeNode)node);
+						}
+
+						// Show the popup for the specific node.
+						popup.show((Component) event.getSource(), event.getX(), event.getY());
+					}
+				}
 			}
 		});
 	}
@@ -117,14 +152,35 @@ public class DirectoryPanel extends TreePanel {
 			DirectoryTreeNode child = (DirectoryTreeNode)node.getChildAt(i);
 			File f = child.getFile();
 
-			System.out.println("file.getPath() = '"+file.getPath()+"' f.getPath() = '"+f.getPath()+"'");
-
 			if (file.equals(f)) {
 				return child;
 			}
 		}
 		
 		return null;
+	}
+
+	private void fillPopup(JPopupMenu menu, DirectoryTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getDirectoryContext()));
+	}
+
+	private JMenuItem createOpenMenu() {
+		return new JMenuItem(explorer.getDocumentsPanel().getDefaultServiceAction());
+	}
+
+	private JMenuItem createOpenWithMenu(DirectoryContext context) {
+		JMenu menu = new JMenu("Open with");
+
+		if (context != null) {
+			for (DirectoryService service : context.getDirectoryServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+		
+		return menu;
 	}
 
 	private void addChildren(DirectoryTreeNode parent) {

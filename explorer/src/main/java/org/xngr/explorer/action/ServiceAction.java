@@ -70,6 +70,10 @@ public class ServiceAction extends AbstractAction {
  		this((ServiceContext)context, (Service)service);
  	}
 
+ 	public ServiceAction(DocumentContext context, FileService service) {
+ 		this((ServiceContext)context, (Service)service);
+ 	}
+
  	public ServiceAction(NodeContext context, NodeService service) {
  		this((ServiceContext)context, (Service)service);
  	}
@@ -90,7 +94,11 @@ public class ServiceAction extends AbstractAction {
  	public void actionPerformed(ActionEvent e) {
  		if (isEnabled()) {
 	 		if (context instanceof DocumentContext) {
-	 	 		((DocumentContext)context).open((DocumentService)service);
+	 			if (service instanceof FileService) {
+	 				((DocumentContext)context).open((FileService)service);
+	 			} else {
+	 				((DocumentContext)context).open((DocumentService)service);
+	 			}
 	 		} else if (context instanceof NodeContext) {
 	 	 		((NodeContext)context).open((NodeService)service);
 	 		} else if (context instanceof FileContext) {
