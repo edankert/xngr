@@ -36,6 +36,8 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
+import org.apache.commons.io.filefilter.WildcardFileFilter;
+import org.bounce.util.URIUtils;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
@@ -51,7 +53,9 @@ import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
+import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
+import org.xngr.FileService;
 import org.xngr.NodeService;
 import org.xngr.Service;
 
@@ -341,6 +345,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 			}
 
 			if (context.getDocumentServices().size() > 0 || context.getNodeServices().size() > 0) {
+				addFileServices(uri, context);
 				return context;
 			}
 		}
@@ -348,7 +353,49 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		return null;
 	}
 
-//	private Document getDocument(URI uri) {
+	private FileContext addFileServices(URI uri, DocumentContext context) {
+		for (Service service : services) {
+			if (service instanceof FileService && isServiceFile((FileService)service, uri)) {
+				context.getFileServices().add((FileService)service);
+			}
+		}
+
+		return context;
+	}
+
+	public FileContext getFileContext(URI uri) {
+		FileContext context = new FileContext(uri);
+
+		for (Service service : services) {
+			if (service instanceof FileService && isServiceFile((FileService)service, uri)) {
+				context.getFileServices().add((FileService)service);
+			}
+		}
+
+		if (context.getFileServices().size() > 0 || context.getFileServices().size() > 0) {
+			return context;
+		}
+
+		return null;
+	}
+
+	public DirectoryContext getDirectoryContext(URI uri) {
+		DirectoryContext context = new DirectoryContext(uri);
+
+		for (Service service : services) {
+			if (service instanceof DirectoryContext) {
+				context.getDirectoryServices().add((DirectoryService)service);
+			}
+		}
+
+		if (context.getDirectoryServices().size() > 0 || context.getDirectoryServices().size() > 0) {
+			return context;
+		}
+
+		return null;
+	}
+
+	//	private Document getDocument(URI uri) {
 //		Document document = null;
 //		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 //		factory.setValidating(false);
@@ -386,6 +433,20 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 			}
 			
 			return false;
+		}
+
+		return true;
+	}
+
+	private boolean isServiceFile(FileService service, URI uri) {
+		return isServiceFile(((FileService)service).getExtensions(), uri);
+	}
+
+	private boolean isServiceFile(List<String> extensions, URI uri) {
+		if (extensions != null) {
+			WildcardFileFilter filter = new WildcardFileFilter(extensions);
+
+			return filter.accept(URIUtils.toFile(uri));
 		}
 
 		return true;
