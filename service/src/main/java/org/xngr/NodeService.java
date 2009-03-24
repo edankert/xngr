@@ -23,7 +23,7 @@ package org.xngr;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.ImageIcon;
+import javax.swing.Icon;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPathExpression;
 
@@ -57,7 +57,7 @@ public interface NodeService extends Service {
 	 * 
 	 * @return the icon for the object.
 	 */
-	public ImageIcon getIcon(Node node);
+	public Icon getIcon(Node node);
 
 	/**
 	 * The name is normally used to (uniquely) identify the object in a view.

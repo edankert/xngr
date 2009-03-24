@@ -23,7 +23,7 @@ package org.xngr;
 import java.net.URI;
 import java.util.Map;
 
-import javax.swing.ImageIcon;
+import javax.swing.Icon;
 
 /**
  * The representation of a service associated with a uri.
@@ -43,7 +43,7 @@ public interface URIService extends Service {
 	 * 
 	 * @return the icon for the object.
 	 */
-	public ImageIcon getIcon(URI uri);
+	public Icon getIcon(URI uri);
 
 	/**
 	 * The name is normally used to (uniquely) identify the object in a view.

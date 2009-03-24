@@ -20,7 +20,7 @@
  */
 package org.xngr;
 
-import javax.swing.ImageIcon;
+import javax.swing.Icon;
 
 /**
  * The representation of a service in the system. Services implementations
@@ -42,7 +42,7 @@ public interface Service {
 	 * 
 	 * @return the icon for the service.
 	 */
-	public ImageIcon getIcon();
+	public Icon getIcon();
 
 	/**
 	 * The name is normally used to identify the service.
