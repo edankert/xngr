@@ -34,6 +34,7 @@ import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 
 import org.bounce.xml.NamespaceContextMap;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xngr.DocumentService;
 import org.xngr.NodeService;
@@ -219,11 +220,13 @@ public class TestMain {
 
 		public String getName() {
 			// TODO Auto-generated method stub
-			return null;
+			return "Schema Element Viewer";
 		}
 
-		public void open(Node object, Map<String, String> arguments) {
-			System.out.println("SchemaElementServiceImpl.open("+object+")");
+		public void open(Node node, Map<String, String> arguments) {
+			if (node instanceof Element) {
+				System.out.println("SchemaElementServiceImpl.open("+getName(node)+")");
+			}
 		}
 	}
 
@@ -293,7 +296,7 @@ public class TestMain {
 
 		public String getName() {
 			// TODO Auto-generated method stub
-			return null;
+			return "Schema Attribute Viewer";
 		}
 
 		public void open(Node object, Map<String, String> arguments) {

@@ -58,7 +58,7 @@ public class Explorer extends View {
 
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
-	private FolderPanel folders = null;
+	private DirectoryPanel folders = null;
 	private DocumentsPanel documents = null;
 	private JLabel status = null;
 	private JProgressBar progress = null;
@@ -83,7 +83,7 @@ public class Explorer extends View {
 
 		this.manager = manager;
 
-		folders = new FolderPanel(this);
+		folders = new DirectoryPanel(this);
 		documents = new DocumentsPanel(this);
 
 		JPanel main = new JPanel(new BorderLayout());
@@ -143,7 +143,7 @@ public class Explorer extends View {
 	 * 
 	 * @return the categories panel
 	 */
-	public FolderPanel getFolderPanel() {
+	public DirectoryPanel getFolderPanel() {
 		return folders;
 	}
 

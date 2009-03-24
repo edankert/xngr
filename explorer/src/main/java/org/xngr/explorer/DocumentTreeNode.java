@@ -47,7 +47,7 @@ public class DocumentTreeNode extends FileTreeNode {
 	 * @param doc the document for the node.
 	 */	
 	public DocumentTreeNode(File file, DocumentContext context) {
-		super(file);
+		super(file, context);
 		
 		this.context = context;
 	}

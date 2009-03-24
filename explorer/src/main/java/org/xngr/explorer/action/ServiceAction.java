@@ -88,14 +88,16 @@ public class ServiceAction extends AbstractAction {
  	 * @param the action event.
  	 */
  	public void actionPerformed(ActionEvent e) {
- 		if (context instanceof DocumentContext) {
- 	 		((DocumentContext)context).open((DocumentService)service);
- 		} else if (context instanceof NodeContext) {
- 	 		((NodeContext)context).open((NodeService)service);
- 		} else if (context instanceof FileContext) {
- 	 		((FileContext)context).open((FileService)service);
- 		} else if (context instanceof DirectoryContext) {
- 	 		((DirectoryContext)context).open((DirectoryService)service);
+ 		if (isEnabled()) {
+	 		if (context instanceof DocumentContext) {
+	 	 		((DocumentContext)context).open((DocumentService)service);
+	 		} else if (context instanceof NodeContext) {
+	 	 		((NodeContext)context).open((NodeService)service);
+	 		} else if (context instanceof FileContext) {
+	 	 		((FileContext)context).open((FileService)service);
+	 		} else if (context instanceof DirectoryContext) {
+	 	 		((DirectoryContext)context).open((DirectoryService)service);
+	 		}
  		}
  	}
 } 

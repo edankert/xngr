@@ -46,12 +46,18 @@ import org.bounce.event.PopupListener;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
+import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
+import org.xngr.FileService;
 import org.xngr.NodeService;
+import org.xngr.Service;
 import org.xngr.explorer.action.DefaultAction;
 import org.xngr.explorer.action.ServiceAction;
+import org.xngr.registry.DirectoryContext;
 import org.xngr.registry.DocumentContext;
+import org.xngr.registry.FileContext;
 import org.xngr.registry.NodeContext;
+import org.xngr.registry.ServiceContext;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -91,8 +97,13 @@ public class DocumentsPanel extends TreePanel {
 		getTree().addMouseListener(new DoubleClickListener() {
 			@Override
 			public void doubleClicked(MouseEvent event) {
-				FileTreeNode node = (FileTreeNode) getTree().getSelectionPath().getLastPathComponent();
-				DocumentsPanel.this.explorer.getFolderPanel().select(node.getFile());
+				ExplorerTreeNode node = (ExplorerTreeNode)getTree().getSelectionPath().getLastPathComponent();
+				
+				if (node instanceof DirectoryTreeNode){
+					DocumentsPanel.this.explorer.getFolderPanel().select(((FileTreeNode)node).getFile());
+				} else {
+					getDefaultServiceAction().actionPerformed(null);
+				}
 			}
 		});
 
@@ -107,10 +118,13 @@ public class DocumentsPanel extends TreePanel {
 						popup.removeAll();
 
 						if (node instanceof NodeTreeNode) {
-							fillElementPopup(popup, (NodeTreeNode) node);
-
+							fillPopup(popup, (NodeTreeNode)node);
 						} else if (node instanceof DocumentTreeNode) {
-							fillDocumentPopup(popup, folder, (DocumentTreeNode) node);
+							fillPopup(popup, (DocumentTreeNode)node);
+						} else if (node instanceof DirectoryTreeNode) {
+							fillPopup(popup, (DirectoryTreeNode)node);
+						} else if (node instanceof FileTreeNode) {
+							fillPopup(popup, (FileTreeNode)node);
 						}
 
 						// Show the popup for the specific node.
@@ -130,9 +144,23 @@ public class DocumentsPanel extends TreePanel {
 						node = (DefaultMutableTreeNode) path.getLastPathComponent();
 					}
 
-					if (node instanceof FileTreeNode) {
-						DocumentsPanel.this.explorer.setSelectedURI(((FileTreeNode) node).getFile().toURI());
+					DocumentsPanel.this.explorer.setSelectedURI(null);
+
+					if (node instanceof DocumentTreeNode) {
+						DocumentsPanel.this.explorer.setSelectedURI(((DocumentTreeNode)node).getFile().toURI());
+
+						getDefaultServiceAction().setProperties(((DocumentTreeNode)node).getDocumentContext(), DefaultAction.getService(((DocumentTreeNode)node).getDocumentContext()));
+					} else if (node instanceof NodeTreeNode) {
+						getDefaultServiceAction().setProperties(((NodeTreeNode)node).getContext(), DefaultAction.getService(((NodeTreeNode)node).getContext()));
+					} else if (node instanceof DirectoryTreeNode) {
+						getDefaultServiceAction().setProperties(((DirectoryTreeNode)node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode)node).getDirectoryContext()));
+					} else {
+						DocumentsPanel.this.explorer.setSelectedURI(((FileTreeNode)node).getFile().toURI());
+
+						getDefaultServiceAction().setProperties(((FileTreeNode)node).getFileContext(), DefaultAction.getService(((FileTreeNode)node).getFileContext()));
 					}
+				} else {
+					getDefaultServiceAction().setProperties((ServiceContext)null, (Service)null);
 				}
 			}
 		});
@@ -254,7 +282,7 @@ public class DocumentsPanel extends TreePanel {
 		this.folder = folder;
 
 		if (folder != null) {
-			FolderTreeNode parent = new FolderTreeNode(folder);
+			DirectoryTreeNode parent = new DirectoryTreeNode(folder, null);
 			((DefaultTreeModel) getTree().getModel()).setRoot(parent);
 			loadDocuments(parent, FILE_SYSTEM_VIEW.getFiles(folder, false));
 
@@ -288,18 +316,19 @@ public class DocumentsPanel extends TreePanel {
 				});
 
 				for (File file : files) {
-					DocumentContext context = null;
-
-					if (file.isFile()) {
-						context = explorer.getServiceManager().getDocumentContext(file.toURI());
-					}
-
 					FileTreeNode node = null;
 
-					if (context != null) {
-						node = new DocumentTreeNode(file, context);
+					if (file.isFile()) {
+						DocumentContext context = explorer.getServiceManager().getDocumentContext(file.toURI());
+						
+						if (context != null) {
+							node = new DocumentTreeNode(file, context);
+						} else {
+							FileContext fileContext = explorer.getServiceManager().getFileContext(file.toURI());
+							node = new FileTreeNode(file, fileContext);
+						}
 					} else {
-						node = new FileTreeNode(file);
+						node = new LeafDirectoryTreeNode(file, explorer.getServiceManager().getDirectoryContext(file.toURI()));
 					}
 
 					addNode(node);
@@ -341,42 +370,85 @@ public class DocumentsPanel extends TreePanel {
 	 * @param node
 	 *            the element node.
 	 */
-	private void fillElementPopup(JPopupMenu menu, NodeTreeNode node) {
+	private void fillPopup(JPopupMenu menu, NodeTreeNode node) {
 		NodeContext context = node.getContext();
 
-		menu.add(createOpenMenu(context, DefaultAction.getService(context)));
-		menu.add(createOpenWithMenu(context, context.getNodeServices()));
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(context));
 	}
 
-	private static void fillDocumentPopup(JPopupMenu menu, File folder, DocumentTreeNode document) {
-		List<DocumentService> services = document.getDocumentContext().getDocumentServices();
-		for (DocumentService service : services) {
-			menu.add(new ServiceAction(document.getDocumentContext(), service));
-		}
+	private void fillPopup(JPopupMenu menu, DocumentTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getDocumentContext()));
 	}
 
-	private JMenuItem createOpenMenu(NodeContext context, NodeService service) {
-		DefaultAction action = getDefaultServiceAction();
-
-		action.setProperties(context, service);
-
-		return new JMenuItem(action);
+	private void fillPopup(JPopupMenu menu, FileTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getFileContext()));
 	}
 
-	private JMenuItem createOpenWithMenu(NodeContext context, List<NodeService> services) {
+	private void fillPopup(JPopupMenu menu, DirectoryTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getDirectoryContext()));
+	}
+
+	private JMenuItem createOpenMenu() {
+		return new JMenuItem(getDefaultServiceAction());
+	}
+
+	private JMenuItem createOpenWithMenu(NodeContext context) {
 		JMenu menu = new JMenu("Open with");
 
-		if (services != null && services.size() > 0) {
-
-			for (int i = 0; i < services.size(); i++) {
+		if (context != null) {
+			for (NodeService service : context.getNodeServices()) {
 				// ED: Cache the actions and the menu items!
-				JMenuItem item = new JMenuItem(new ServiceAction(context, services.get(i)));
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
 				menu.add(item);
 			}
-		} else {
-			menu.setEnabled(false);
 		}
+		
+		return menu;
+	}
 
+	private JMenuItem createOpenWithMenu(DocumentContext context) {
+		JMenu menu = new JMenu("Open with");
+
+		if (context != null) {
+			for (DocumentService service : context.getDocumentServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+		
+		return menu;
+	}
+
+	private JMenuItem createOpenWithMenu(FileContext context) {
+		JMenu menu = new JMenu("Open with");
+
+		if (context != null) {
+			for (FileService service : context.getFileServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+		
+		return menu;
+	}
+
+	private JMenuItem createOpenWithMenu(DirectoryContext context) {
+		JMenu menu = new JMenu("Open with");
+
+		if (context != null) {
+			for (DirectoryService service : context.getDirectoryServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+		
 		return menu;
 	}
 
@@ -406,5 +478,18 @@ public class DocumentsPanel extends TreePanel {
 		}
 
 		return defaultServiceAction;
+	}
+	
+	private static class LeafDirectoryTreeNode extends DirectoryTreeNode {
+		private static final long serialVersionUID = -2505615004734883905L;
+
+		public LeafDirectoryTreeNode(File file, DirectoryContext context) {
+			super(file, context);
+		}
+
+		@Override
+		public boolean isLeaf() {
+			return true;
+		}
 	}
 }

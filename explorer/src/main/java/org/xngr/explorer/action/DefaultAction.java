@@ -56,9 +56,12 @@ public class DefaultAction extends ServiceAction {
 		putValue(SHORT_DESCRIPTION, "Open");
  	}
 
-	private void setProperties(ServiceContext context, Service service) {
+	public void setProperties(ServiceContext context, Service service) {
 		this.context = context;
 		this.service = service;
+		
+		setEnabled(context != null && service != null);
+		System.out.println("DefaultAction.setEnabled("+context+", "+service+")");
 	}
 
 	public void setProperties(DocumentContext context, DocumentService service) {
@@ -81,18 +84,34 @@ public class DefaultAction extends ServiceAction {
 	 * Temporary way of getting the default service ...
 	 */
 	public static NodeService getService(NodeContext context) {
-		return context.getNodeServices().get(0);
+		if (context != null) {
+			return context.getNodeServices().get(0);
+		}
+		
+		return null;
 	}
 
 	public static DocumentService getService(DocumentContext context) {
-		return context.getDocumentServices().get(0);
+		if (context != null) {
+			return context.getDocumentServices().get(0);
+		}
+		
+		return null;
 	}
 
 	public static FileService getService(FileContext context) {
-		return context.getFileServices().get(0);
+		if (context != null) {
+			return context.getFileServices().get(0);
+		}
+		
+		return null;
 	}
 
 	public static DirectoryService getService(DirectoryContext context) {
-		return context.getDirectoryServices().get(0);
+		if (context != null) {
+			return context.getDirectoryServices().get(0);
+		}
+		
+		return null;
 	}
 }

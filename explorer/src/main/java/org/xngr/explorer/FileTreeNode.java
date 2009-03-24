@@ -8,22 +8,36 @@ import java.io.File;
 import javax.swing.Icon;
 import javax.swing.filechooser.FileSystemView;
 
+import org.xngr.registry.FileContext;
+
 class FileTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = 3717042738151403601L;
 	
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
+	private FileContext context = null;
+
 	protected File file;
 	protected Icon icon;
     protected String name;
 
-    public FileTreeNode(File file) {
+	public FileTreeNode(File file, FileContext context) {
     	super(file);
 
+    	this.context = context;
     	this.file = file;
     }
     
-    public boolean equals(Object obj) {
+	/**
+	 * Gets the document for this node.
+	 *
+	 * @return the document.
+	 */	
+	public FileContext getFileContext() {
+		return context;
+	}
+
+	public boolean equals(Object obj) {
         if (this == obj) {
             return true;
         }
@@ -54,7 +68,6 @@ class FileTreeNode extends ExplorerTreeNode {
     
 
 	public Icon getIcon() {
-//    	System.out.println("FileNode.getIcon()");
         if (icon == null && file != null) {
         	icon = FILE_SYSTEM_VIEW.getSystemIcon(file);
         }
@@ -62,10 +75,6 @@ class FileTreeNode extends ExplorerTreeNode {
         return icon;
     }
 
-//    public TreeNode getParent() {
-//        return parent;
-//    }
-    
     public int hashCode() {
         return 31 + ((file == null) ? 0 : file.hashCode());
     }
@@ -80,7 +89,6 @@ class FileTreeNode extends ExplorerTreeNode {
 
 	@Override
 	public String getDescription() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 }

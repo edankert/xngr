@@ -33,18 +33,18 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.TreePath;
 
-public class FolderPanel extends TreePanel {
+public class DirectoryPanel extends TreePanel {
 	private static final long serialVersionUID = 4980416851023659035L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 	private Explorer explorer = null;
 
-	public FolderPanel(Explorer explorer) {
-		super(new DefaultTreeModel(new FolderTreeNode(getRootFile())), new ExplorerNodeRenderer());
+	public DirectoryPanel(Explorer explorer) {
+		super(new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), explorer.getServiceManager().getDirectoryContext(getRootFile().toURI()))), new ExplorerNodeRenderer());
 		
 		this.explorer = explorer;
 		
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
-		addChildren((FolderTreeNode)model.getRoot());
+		addChildren((DirectoryTreeNode)model.getRoot());
 
 		getTree().addTreeWillExpandListener(new TreeWillExpandListener() {
 
@@ -52,7 +52,7 @@ public class FolderPanel extends TreePanel {
 			}
 
 			public void treeWillExpand(TreeExpansionEvent event) throws ExpandVetoException {
-				FolderTreeNode folder = (FolderTreeNode)event.getPath().getLastPathComponent();
+				DirectoryTreeNode folder = (DirectoryTreeNode)event.getPath().getLastPathComponent();
 				
 				if (folder.getChildCount() == 0) {
 					addChildren(folder);
@@ -72,11 +72,11 @@ public class FolderPanel extends TreePanel {
 				}	
 
 				if (node != null) {
-					folder = ((FolderTreeNode)node).getFile();
+					folder = ((DirectoryTreeNode)node).getFile();
 				}
 
-				FolderPanel.this.explorer.setSelectedURI(folder != null ? folder.toURI() : null);
-				FolderPanel.this.explorer.getDocumentsPanel().setFolder(folder);
+				DirectoryPanel.this.explorer.setSelectedURI(folder != null ? folder.toURI() : null);
+				DirectoryPanel.this.explorer.getDocumentsPanel().setFolder(folder);
 			}
 		});
 	}
@@ -98,13 +98,13 @@ public class FolderPanel extends TreePanel {
 	
 	public void select(File file) {
 		if (!file.isFile()) {
-			FolderTreeNode selectedNode = (FolderTreeNode)getTree().getSelectionPath().getLastPathComponent();
+			DirectoryTreeNode selectedNode = (DirectoryTreeNode)getTree().getSelectionPath().getLastPathComponent();
 			
 			if (selectedNode.getChildCount() == 0) {
 				addChildren(selectedNode);
 			}
 			
-			FolderTreeNode node = getNode(file, selectedNode);
+			DirectoryTreeNode node = getNode(file, selectedNode);
 	
 			if (node != null) {
 				getTree().setSelectionPath(new TreePath(node.getPath()));
@@ -112,9 +112,9 @@ public class FolderPanel extends TreePanel {
 		}
 	}
 	
-	public FolderTreeNode getNode(File file, FolderTreeNode node) {
+	public DirectoryTreeNode getNode(File file, DirectoryTreeNode node) {
 		for (int i = 0; i < node.getChildCount(); i++) {
-			FolderTreeNode child = (FolderTreeNode)node.getChildAt(i);
+			DirectoryTreeNode child = (DirectoryTreeNode)node.getChildAt(i);
 			File f = child.getFile();
 
 			System.out.println("file.getPath() = '"+file.getPath()+"' f.getPath() = '"+f.getPath()+"'");
@@ -127,14 +127,14 @@ public class FolderPanel extends TreePanel {
 		return null;
 	}
 
-	private void addChildren(FolderTreeNode parent) {
+	private void addChildren(DirectoryTreeNode parent) {
 		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
 		File[] files = FILE_SYSTEM_VIEW.getFiles(parent.getFile(), false);
 		Arrays.sort(files, new FileComparator());
 		
 		for (File f : files) {
 			if (f.isDirectory()) {
-				model.insertNodeInto(new FolderTreeNode(f), parent, parent.getChildCount());
+				model.insertNodeInto(new DirectoryTreeNode(f, explorer.getServiceManager().getDirectoryContext(f.toURI())), parent, parent.getChildCount());
 			}
 		}
 	}
