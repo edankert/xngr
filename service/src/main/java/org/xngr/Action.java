@@ -25,8 +25,13 @@ import java.util.Map;
 import javax.swing.Icon;
 
 /**
- * The representation of an action in the system. Action implementations should
- * extend this class and implement the relevant methods for this class.
+ * The representation of an action in the system. An action stores the
+ * parameters used to execute the service. Actions can be provided by the
+ * service provider but other tools should also be able to provide actions for
+ * different services.
+ * 
+ * Action implementations should extend this class and implement the relevant
+ * methods for this class.
  * 
  * @version $Revision: 43 $, $Date: 2009-03-19 21:42:46 +0000 (Thu, 19 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
@@ -71,36 +76,12 @@ public interface Action {
 	 */
 	public Map<String, String> getArguments();
 
-//	/**
-//	 * 
-//	 * @return a list of groups, where the first group specifies the super group
-//	 *         and any other specify sub-groups.
-//	 */
-//	public Group getGroup();
-//	
-//	public interface Group { 
-//		/**
-//		 * @return the identifier for the group.
-//		 */
-//		public String getIdentifier();
-//	}
-//
-//	public interface SubGroup extends Group { 
-//		/**
-//		 * The name is normally used to identify the group.
-//		 * 
-//		 * @return a name for the group.
-//		 */
-//		public String getName();
-//
-//		/**
-//		 * The description is normally used to provide more information for the
-//		 * action or the nature of the action, this information is generally not
-//		 * readily available but will appear after a user-action, like moving the
-//		 * mouse over a representation of the document, for instance as a tool-tip
-//		 * 
-//		 * @return the description for the action.
-//		 */
-//		public String getDescription();
-//	}
+	/**
+	 * Categories can be used to group actions logically together. Different
+	 * implementations will more than likely specify different
+	 * action-categories.
+	 * 
+	 * @return a category identifier that the action belongs to.
+	 */
+	public String getCategory();
 }

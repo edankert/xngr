@@ -39,7 +39,10 @@ public interface NodeService extends Service {
 	/**
 	 * Return the document root element name, this is used to quickly identify
 	 * XML documents which can potentially have nodes which can be used as input
-	 * for this service, this method is not allowed to return null.
+	 * for this service, this method is allowed to return null in which case
+	 * this service is associated with every node found using other service's
+	 * XPathExpressions in every XML document. The XPathExpression for this
+	 * service is ignored when this method returns null.
 	 * 
 	 * Note: only the namespace-URI and local name of the QName are used for
 	 * comparison, the prefix is always ignored.
@@ -98,7 +101,10 @@ public interface NodeService extends Service {
 
 	/**
 	 * Return a XPath expression which associates the Service with the specific
-	 * XML Node(s). This method is not allowed to return null.
+	 * XML Node(s). This method is allowed to return null, in which case the
+	 * service is associated with every node found using other service's
+	 * XPathExpressions for any XML Document with a root-element-name that
+	 * matches the values returned by the getRootElementNames method.
 	 * 
 	 * Note: the return-type for the XPath Expression is always considered to be
 	 * of type XPathConstants.NODESET.
