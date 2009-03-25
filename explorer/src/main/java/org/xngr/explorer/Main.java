@@ -30,8 +30,6 @@ import javax.swing.ImageIcon;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
-import org.osgi.util.tracker.ServiceTracker;
-import org.xngr.NodeService;
 import org.xngr.explorer.dialog.Splash;
 import org.xngr.registry.ServiceManager;
 
@@ -44,17 +42,17 @@ import org.xngr.registry.ServiceManager;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
-	ServiceManager serviceManager = null;
+	ServiceManager manager = null;
 	private BundleContext context = null;
 
 	public void init() {
 		if (context != null) {
-			serviceManager = new ServiceManager(context);
+			manager = new ServiceManager(context);
 		} else {
-			serviceManager = new ServiceManager();
+			manager = new ServiceManager();
 		}
 	
-		explorer = new Explorer(serviceManager);
+		explorer = new Explorer(manager);
 
 		// Start the splash screen...
 		Splash splash = new Splash(explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
@@ -80,17 +78,13 @@ public class Main implements BundleActivator {
 
 	private void finish() {
 		explorer.close();
-
-		serviceManager.close();
+		manager.close();
 	}
 	
 	public void start(BundleContext context) throws Exception {
 		this.context = context;
 
 		init();
-		
-		ServiceTracker tracker = new ServiceTracker(context, NodeService.class.getName(), serviceManager);
-		tracker.open();	
 	}
 
 	public void stop(BundleContext context) throws Exception {

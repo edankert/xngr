@@ -35,14 +35,25 @@ import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileSystemView;
 
+import org.xngr.DirectoryService;
+import org.xngr.DocumentService;
+import org.xngr.FileService;
+import org.xngr.NodeService;
+import org.xngr.explorer.action.DefaultAction;
 import org.xngr.explorer.action.ExitAction;
+import org.xngr.explorer.action.ServiceAction;
 import org.xngr.explorer.action.ShowAboutDialogAction;
+import org.xngr.registry.DirectoryContext;
+import org.xngr.registry.DocumentContext;
+import org.xngr.registry.FileContext;
+import org.xngr.registry.NodeContext;
 import org.xngr.registry.ServiceManager;
 import org.xngr.utils.ui.View;
 
@@ -63,6 +74,7 @@ public class Explorer extends View {
 	private JProgressBar progress = null;
 	private WaitGlassPane waitPane = null;
 	private ServiceManager manager = null;
+	private DefaultAction defaultServiceAction = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -201,6 +213,14 @@ public class Explorer extends View {
 		progress.setValue(current);
 	}
 
+	public DefaultAction getDefaultServiceAction() {
+		if (defaultServiceAction == null) {
+			defaultServiceAction = new DefaultAction();
+		}
+
+		return defaultServiceAction;
+	}
+
 	/**
 	 * Sets the wait cursor on the explorer frame.
 	 * 
@@ -242,11 +262,110 @@ public class Explorer extends View {
 		JToolBar toolbar = new JToolBar();
 		toolbar.setFloatable(false);
 
-		toolbar.add(documents.getDefaultServiceAction());
+		toolbar.add(getDefaultServiceAction());
 		toolbar.addSeparator();
 		toolbar.add(new ShowAboutDialogAction(this));
 
 		return toolbar;
+	}
+
+	void fillPopup(JPopupMenu menu, DirectoryTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getDirectoryContext()));
+	}
+
+	/**
+	 * Fills a popupmenu with all element specific actions.
+	 * 
+	 * @param documentsPanel TODO
+	 * @param menu
+	 *            the popup menu.
+	 * @param node
+	 *            the element node.
+	 */
+	void fillPopup(JPopupMenu menu, NodeTreeNode node) {
+		NodeContext context = node.getNodeContext();
+	
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(context));
+	}
+
+	void fillPopup(JPopupMenu menu, DocumentTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getDocumentContext()));
+	}
+
+	void fillPopup(JPopupMenu menu, FileTreeNode document) {
+		menu.add(createOpenMenu());
+		menu.add(createOpenWithMenu(document.getFileContext()));
+	}
+
+	JMenuItem createOpenMenu() {
+		return new JMenuItem(getDefaultServiceAction());
+	}
+
+	JMenuItem createOpenWithMenu(NodeContext context) {
+		JMenu menu = new JMenu("Open with");
+	
+		if (context != null) {
+			for (NodeService service : context.getNodeServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+	
+		return menu;
+	}
+
+	JMenuItem createOpenWithMenu(DocumentContext context) {
+		JMenu menu = new JMenu("Open with");
+	
+		if (context != null) {
+			for (DocumentService service : context.getDocumentServices()) {
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+			
+			if (context.getFileServices().size() > 0 && context.getDocumentServices().size() > 0) {
+				menu.addSeparator();
+			}
+			
+			for (FileService service : context.getFileServices()) {
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+	
+		return menu;
+	}
+
+	JMenuItem createOpenWithMenu(FileContext context) {
+		JMenu menu = new JMenu("Open with");
+	
+		if (context != null) {
+			for (FileService service : context.getFileServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+	
+		return menu;
+	}
+
+	JMenuItem createOpenWithMenu(DirectoryContext context) {
+		JMenu menu = new JMenu("Open with");
+	
+		if (context != null) {
+			for (DirectoryService service : context.getDirectoryServices()) {
+				// ED: Cache the actions and the menu items!
+				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
+				menu.add(item);
+			}
+		}
+	
+		return menu;
 	}
 
 	private class WaitGlassPane extends JPanel {
