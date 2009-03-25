@@ -51,10 +51,10 @@ public class TestMain {
 		Main main = new Main();
 		main.init();
 		
-		main.serviceManager.add(new DocumentServiceImpl());
-		main.serviceManager.add(new SchemaDocumentServiceImpl());
-		main.serviceManager.add(new SchemaElementServiceImpl());
-		main.serviceManager.add(new SchemaAttributeServiceImpl());
+		main.manager.add(new DocumentServiceImpl());
+		main.manager.add(new SchemaDocumentServiceImpl());
+		main.manager.add(new SchemaElementServiceImpl());
+		main.manager.add(new SchemaAttributeServiceImpl());
 	}
 
 	private static class DocumentServiceImpl implements DocumentService {
