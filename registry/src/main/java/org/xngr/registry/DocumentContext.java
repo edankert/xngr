@@ -95,11 +95,23 @@ public class DocumentContext extends FileContext {
 	public List<NodeContext> getNodeContexts() {
 		if (contexts == null) {
 			contexts = new ArrayList<NodeContext>();
+			
 			for (NodeService service : nodeServices) {
-				try {
-					generateContexts(contexts, service);
-				} catch (XPathExpressionException e) {
-					e.printStackTrace();
+				if (service.getXPathExpression() != null) {
+					try {
+						generateContexts(contexts, service);
+					} catch (XPathExpressionException e) {
+						e.printStackTrace();
+					}
+				}
+			}
+			
+			for (NodeContext context: contexts) {
+				for (NodeService service : nodeServices) {
+					// add all the generic services
+					if (service.getXPathExpression() == null) {
+						context.getNodeServices().add(service);
+					}
 				}
 			}
 

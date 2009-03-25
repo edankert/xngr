@@ -42,8 +42,6 @@ import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 import org.xml.sax.Attributes;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.EntityResolver;
@@ -53,6 +51,7 @@ import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
+import org.xngr.Action;
 import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
@@ -60,17 +59,20 @@ import org.xngr.NodeService;
 import org.xngr.Service;
 
 /**
- * Manages the services in the system, allows for adding, removing and
- * associating services.
+ * Manages the services and actions in the system, allows for adding, removing
+ * and associating services and actions. It also has some handy functionality to
+ * generate contexts for the services.
  * 
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ServiceManager implements ServiceTrackerCustomizer {
+public class ServiceManager {
 	private BundleContext context = null;
 	private List<Service> services = null;
+	private List<Action> actions = null;
 	private SAXParserFactory factory = null;
-	private ServiceTracker tracker = null;
+	private ServiceTracker serviceTracker = null;
+	private ServiceTracker actionTracker = null;
 
 	/**
 	 * Initialises the service manager.
@@ -80,12 +82,21 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 		this.context = context;
 
-		tracker = new ServiceTracker(context, Service.class.getName(), this);
+		serviceTracker = new ServiceTracker(context, Service.class.getName(), new ServiceServiceTrackerCustomizer());
 
-		if (tracker.getServices() != null) {
+		if (serviceTracker.getServices() != null) {
 			// set the initial services
-			for (Object service : tracker.getServices()) {
-				add((Service) service);
+			for (Object service : serviceTracker.getServices()) {
+				add((Service)service);
+			}
+		}
+
+		actionTracker = new ServiceTracker(context, Action.class.getName(), new ActionServiceTrackerCustomizer());
+
+		if (actionTracker.getServices() != null) {
+			// set the initial services
+			for (Object service : actionTracker.getServices()) {
+				add((Action)service);
 			}
 		}
 	}
@@ -96,154 +107,65 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		factory.setNamespaceAware(true);
 
 		services = new ArrayList<Service>();
+		actions = new ArrayList<Action>();
 	}
 
 	/**
-	 * Returns a vector of all the available services.
+	 * Returns the actions for the provided service.
 	 * 
-	 * @return the services.
+	 * @param service
+	 *            the service to get actions for.
+	 * 
+	 * @return List of actions found for the service.
 	 */
-	public List<Service> getServices() {
-		return services;
+	public List<Action> getActions(Service service) {
+		List<Action> serviceActions = new ArrayList<Action>();
+
+		for (Action action : actions) {
+			if (action.getService() == service) {
+				serviceActions.add(action);
+			}
+		}
+
+		return serviceActions;
 	}
 
 	/**
-	 * Returns the services for this node.
-	 * 
-	 * @param node
-	 *            the node to get service for.
-	 * 
-	 * @return List of services found for the node.
-	 */
-	public List<Service> getServices(Node node) {
-		return services;
-	}
-
-	/**
-	 * Returns the default service for this node.
-	 * 
-	 * @param node
-	 *            the node to get service for.
-	 * 
-	 * @return the default service found for the node.
-	 */
-	public Service getDefaultService(Node node) {
-		return services.get(0);
-	}
-
-	/**
-	 * Returns the default service for this node.
-	 * 
-	 * @param node
-	 *            the node to get service for.
-	 * 
-	 * @return the default service found for the node.
-	 */
-	public void setDefaultService(Node node, Service service) {
-	}
-
-	/**
-	 * Adds a service to the application.
+	 * Adds a service to the manager.
 	 * 
 	 * @param service
 	 *            the to be added service.
 	 */
 	public void add(Service service) {
-		// Check the service, if duplicate location don't add...
 		services.add(service);
-
-		// Add all actions from this service to all already
-		// existing element-types handlers.
-		// addActions(service);
-
-		// List<ElementTypeProperties> elementTypes =
-		// service.getElementTypeProperties();
-		//		
-		// if ( elementTypes != null) {
-		// for ( int i = 0; i < elementTypes.size(); i++) {
-		// ElementTypeProperties props = elementTypes.get(i);
-		// QName qname = new QName(props.getLocalname(), props.getNamespace());
-		//
-		// ElementTypeHandler handler = handlers.get(qname);
-		//
-		// // Element-type is not yet supported.
-		// if ( handler == null) {
-		// // Create a new element-type handler.
-		// handler = new ElementTypeHandler(props.getLocalname(),
-		// props.getNamespace());
-		//
-		// // Add the new element-type handler to the list.
-		// handlers.put(qname, handler);
-		//					
-		// // Add the service to the element-type handler!
-		// // Before the event is fired.
-		// handler.addService(service);
-		//					
-		// // Get all actions from all services for this element-type.
-		// setActions(handler);
-		//					
-		// // Inform listeners that the element-type has been added
-		// // and is supported from now on!
-		// fireElementTypeAdded(props.getLocalname(), props.getNamespace()); //
-		// Allows for an update of the documents etc...
-		// } else {
-		// // Add the service to the element-type handler.
-		// handler.addService(service);
-		// }
-		// }
-		// }
 	}
 
-	// /**
-	// * Notifies the listeners about a removal of an element-type.
-	// *
-	// * @param type the removed element-type.
-	// */
-	// protected void fireElementTypeRemoved(String name, String namespaceURI) {
-	// // Guaranteed to return a non-null array
-	// Object[] list = listeners.getListenerList();
-	//		
-	// // Process the listeners last to first, notifying
-	// // those that are interested in this event
-	// for ( int i = list.length-2; i >= 0; i -= 2) {
-	// if ( list[i] == ElementTypeListener.class) {
-	// ((ElementTypeListener)list[i+1]).elementTypeRemoved(name, namespaceURI);
-	// }
-	// }
-	// }
-
 	/**
-	 * Notifies the listeners about an addition of an element-type.
+	 * Adds an action to the manager.
 	 * 
-	 * @param type
-	 *            the added element-type.
+	 * @param action
+	 *            the to be added action.
 	 */
-	// protected void fireElementTypeAdded(String name, String namespaceURI) {
-	// // Guaranteed to return a non-null array
-	// Object[] list = listeners.getListenerList();
-	//		
-	// // Process the listeners last to first, notifying
-	// // those that are interested in this event
-	// for ( int i = list.length-2; i >= 0; i -= 2) {
-	// if ( list[i] == ElementTypeListener.class) {
-	// ((ElementTypeListener)list[i+1]).elementTypeAdded(name, namespaceURI);
-	// }
-	// }
-	// }
+	public void add(Action action) {
+		actions.add(action);
+	}
+
 	/**
 	 * Sends a close event to all the services.
 	 */
 	public void close() {
-		for (int i = 0; i < services.size(); i++) {
-			services.get(i).close();
+		for (Service service : services) {
+			service.close();
 		}
 	}
 
 	/**
-	 * Removes a service from the application.
+	 * Calls close on the service and removes it from the manager. Only use this
+	 * to remove services which have not been registered using the OSGI
+	 * bundle-context.
 	 * 
 	 * @param service
-	 *            the to be removed service.
+	 *            the service to be removed from the manager.
 	 */
 	public void remove(Service service) {
 		// Inform the service that it should close ...
@@ -251,79 +173,26 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 		// Remove the service from the list.
 		services.remove(service);
-
-		// Remove the actions for this service from all element-type handlers.
-		// removeActions(service);
-
-		// // Remove the service from the associated list of services...
-		// List<ElementTypeProperties> elementTypes =
-		// service.getElementTypeProperties();
-		//
-		// for (ElementTypeProperties props : elementTypes) {
-		// QName qname = new QName(props.getLocalname(), props.getNamespace());
-		//
-		// ElementTypeHandler handler = handlers.get(qname);
-		// handler.removeService( service);
-		//
-		// if ( handler.getServices().size() == 0) {
-		// handlers.remove(qname);
-		// // Element type has been removed, is no longer supported!
-		// fireElementTypeRemoved(props.getLocalname(), props.getNamespace());
-		// // Allow for updating the documents, etc...
-		// }
-		// }
 	}
 
 	/**
-	 * Checks wether the element type is supported by any of the services.
+	 * Calls close on the service and removes it from the manager. Only use this
+	 * to remove services which have not been registered using the OSGI
+	 * bundle-context.
 	 * 
-	 * @param type
-	 *            the type of the element.
-	 * 
-	 * @return true, when a service has been found that supports the element
-	 *         type.
+	 * @param service
+	 *            the service to be removed from the manager.
 	 */
-	public boolean isSupported(Node node) {
-		return true;
-	}
-
-	// Get all the actions fromm all available services for this
-	// element-type and set them in the handler.
-	// private void setActions(ElementTypeHandler handler) {
-	// for ( int i = 0; i < services.size(); i++) {
-	// XService service = services.get(i);
-	// List<XAction> actions = service.getActions();
-	//			
-	// if (actions != null) {
-	// for (XAction action : actions) {
-	// handler.addAction(action);
-	// }
-	// }
-	// }
-	// }
-
-	public Object addingService(ServiceReference reference) {
-		Service service = (Service)context.getService(reference);
-		System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
-		add(service);
-		return service;
-	}
-
-	public void modifiedService(ServiceReference reference, Object service) {
-		System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((Service) service);
-		add((Service) service);
-	}
-
-	public void removedService(ServiceReference reference, Object service) {
-		System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-		remove((Service) service);
+	public void remove(Action action) {
+		// Remove the service from the list.
+		actions.remove(action);
 	}
 
 	/**
-	 * @param document
-	 *            the document to find the services for.
-	 * @return a list with nor services mappings for the document.
+	 * @param uri
+	 *            the uri to find the document-context for.
+	 * @return a document-context providing the services mapped for the XML
+	 *         Document.
 	 */
 	public DocumentContext getDocumentContext(URI uri) {
 		QName rootElementName = null;
@@ -337,10 +206,10 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 			DocumentContext context = new DocumentContext(uri);
 
 			for (Service service : services) {
-				if (service instanceof DocumentService && isServiceDocument((DocumentService)service, rootElementName)) {
-					context.getDocumentServices().add((DocumentService)service);
-				} else if (service instanceof NodeService && isServiceDocument((NodeService)service, rootElementName)) {
-					context.getNodeServices().add((NodeService)service);
+				if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
+					context.getDocumentServices().add((DocumentService) service);
+				} else if (service instanceof NodeService && isServiceDocument((NodeService) service, rootElementName)) {
+					context.getNodeServices().add((NodeService) service);
 				}
 			}
 
@@ -355,8 +224,8 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 	private FileContext addFileServices(URI uri, DocumentContext context) {
 		for (Service service : services) {
-			if (service instanceof FileService && isServiceFile((FileService)service, uri)) {
-				context.getFileServices().add((FileService)service);
+			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
+				context.getFileServices().add((FileService) service);
 			}
 		}
 
@@ -367,8 +236,8 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		FileContext context = new FileContext(uri);
 
 		for (Service service : services) {
-			if (service instanceof FileService && isServiceFile((FileService)service, uri)) {
-				context.getFileServices().add((FileService)service);
+			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
+				context.getFileServices().add((FileService) service);
 			}
 		}
 
@@ -384,7 +253,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 
 		for (Service service : services) {
 			if (service instanceof DirectoryContext) {
-				context.getDirectoryServices().add((DirectoryService)service);
+				context.getDirectoryServices().add((DirectoryService) service);
 			}
 		}
 
@@ -395,33 +264,12 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		return null;
 	}
 
-	//	private Document getDocument(URI uri) {
-//		Document document = null;
-//		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-//		factory.setValidating(false);
-//		factory.setNamespaceAware(true);
-//
-//		try {
-//			DocumentBuilder builder = factory.newDocumentBuilder();
-//			document = builder.parse(new InputSource(uri.toString()));
-//		} catch (SAXException e) {
-//			e.printStackTrace();
-//		} catch (IOException e) {
-//			e.printStackTrace();
-//		} catch (ParserConfigurationException e) {
-//			e.printStackTrace();
-//		}
-//
-//		return document;
-//	}
-//
-	
 	private boolean isServiceDocument(DocumentService service, QName name) {
-		return isServiceDocument(((DocumentService)service).getRootElementNames(), name);
+		return isServiceDocument(((DocumentService) service).getRootElementNames(), name);
 	}
 
 	private boolean isServiceDocument(NodeService service, QName name) {
-		return isServiceDocument(((NodeService)service).getRootElementNames(), name);
+		return isServiceDocument(((NodeService) service).getRootElementNames(), name);
 	}
 
 	private boolean isServiceDocument(List<QName> qnames, QName name) {
@@ -431,7 +279,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 					return true;
 				}
 			}
-			
+
 			return false;
 		}
 
@@ -439,7 +287,7 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 	}
 
 	private boolean isServiceFile(FileService service, URI uri) {
-		return isServiceFile(((FileService)service).getExtensions(), uri);
+		return isServiceFile(((FileService) service).getExtensions(), uri);
 	}
 
 	private boolean isServiceFile(List<String> extensions, URI uri) {
@@ -450,14 +298,6 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		}
 
 		return true;
-	}
-
-	public static String getName(Element element) {
-		if (element.getLocalName() == null) {
-			return element.getTagName();
-		}
-
-		return element.getLocalName();
 	}
 
 	public static boolean equals(String value1, String value2) {
@@ -510,7 +350,47 @@ public class ServiceManager implements ServiceTrackerCustomizer {
 		return ((char) ch) == '<';
 	}
 
-	class RootElementNameContentHandler implements ContentHandler {
+	private class ServiceServiceTrackerCustomizer implements ServiceTrackerCustomizer {
+		public Object addingService(ServiceReference reference) {
+			Service service = (Service) context.getService(reference);
+			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
+			add(service);
+			return service;
+		}
+	
+		public void modifiedService(ServiceReference reference, Object service) {
+			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
+			remove((Service) service);
+			add((Service) service);
+		}
+	
+		public void removedService(ServiceReference reference, Object service) {
+			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
+			remove((Service) service);
+		}
+	}
+
+	private class ActionServiceTrackerCustomizer implements ServiceTrackerCustomizer {
+		public Object addingService(ServiceReference reference) {
+			Action action = (Action)context.getService(reference);
+			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + action.getClass().getName() + "]");
+			add(action);
+			return action;
+		}
+	
+		public void modifiedService(ServiceReference reference, Object action) {
+			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
+			remove((Action) action);
+			add((Action) action);
+		}
+	
+		public void removedService(ServiceReference reference, Object action) {
+			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
+			remove((Action) action);
+		}
+	}
+
+	private class RootElementNameContentHandler implements ContentHandler {
 		private QName rootElementName = null;
 
 		public void characters(char[] ch, int start, int length) throws SAXException {
