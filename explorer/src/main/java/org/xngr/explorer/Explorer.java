@@ -46,15 +46,15 @@ import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
 import org.xngr.NodeService;
+import org.xngr.context.DirectoryContext;
+import org.xngr.context.DocumentContext;
+import org.xngr.context.FileContext;
+import org.xngr.context.NodeContext;
+import org.xngr.context.ServiceContextManager;
 import org.xngr.explorer.action.DefaultAction;
 import org.xngr.explorer.action.ExitAction;
 import org.xngr.explorer.action.ServiceAction;
 import org.xngr.explorer.action.ShowAboutDialogAction;
-import org.xngr.registry.DirectoryContext;
-import org.xngr.registry.DocumentContext;
-import org.xngr.registry.FileContext;
-import org.xngr.registry.NodeContext;
-import org.xngr.registry.ServiceManager;
 import org.xngr.utils.ui.View;
 
 /**
@@ -73,7 +73,7 @@ public class Explorer extends View {
 	private JLabel status = null;
 	private JProgressBar progress = null;
 	private WaitGlassPane waitPane = null;
-	private ServiceManager manager = null;
+	private ServiceContextManager manager = null;
 	private DefaultAction defaultServiceAction = null;
 
 	/**
@@ -86,7 +86,7 @@ public class Explorer extends View {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Explorer(ServiceManager manager) {
+	public Explorer(ServiceContextManager manager) {
 		super();
 
 		setTitle("Explorer");
@@ -189,7 +189,7 @@ public class Explorer extends View {
 	/**
 	 * @return the service manager.
 	 */
-	public ServiceManager getServiceManager() {
+	public ServiceContextManager getServiceManager() {
 		return manager;
 	}
 

@@ -5,7 +5,7 @@ package org.xngr.explorer;
 
 import java.io.File;
 
-import org.xngr.registry.DirectoryContext;
+import org.xngr.context.DirectoryContext;
 
 class DirectoryTreeNode extends AbstractFileTreeNode {
 	private static final long serialVersionUID = 2624162421220747412L;

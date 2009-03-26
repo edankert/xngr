@@ -30,8 +30,8 @@ import javax.swing.ImageIcon;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
+import org.xngr.context.ServiceContextManager;
 import org.xngr.explorer.dialog.Splash;
-import org.xngr.registry.ServiceManager;
 
 /**
  * The main class, used to start the browser application.
@@ -42,14 +42,14 @@ import org.xngr.registry.ServiceManager;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
-	ServiceManager manager = null;
+	ServiceContextManager manager = null;
 	private BundleContext context = null;
 
 	public void init() {
 		if (context != null) {
-			manager = new ServiceManager(context);
+			manager = new ServiceContextManager(context);
 		} else {
-			manager = new ServiceManager();
+			manager = new ServiceContextManager();
 		}
 	
 		explorer = new Explorer(manager);

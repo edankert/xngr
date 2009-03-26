@@ -19,7 +19,7 @@
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
 
-package org.xngr.registry;
+package org.xngr.context;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -66,7 +66,7 @@ import org.xngr.Service;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class ServiceManager {
+public class ServiceContextManager {
 	private BundleContext context = null;
 	private List<Service> services = null;
 	private List<Action> actions = null;
@@ -77,7 +77,7 @@ public class ServiceManager {
 	/**
 	 * Initialises the service manager.
 	 */
-	public ServiceManager(BundleContext context) {
+	public ServiceContextManager(BundleContext context) {
 		this();
 
 		this.context = context;
@@ -101,7 +101,7 @@ public class ServiceManager {
 		}
 	}
 
-	public ServiceManager() {
+	public ServiceContextManager() {
 		factory = SAXParserFactory.newInstance();
 		factory.setValidating(false);
 		factory.setNamespaceAware(true);

@@ -15,7 +15,7 @@
   <inceptionYear>2002</inceptionYear>
   <modules>
     <module>service</module>
-    <module>registry</module>
+    <module>context</module>
     <module>explorer</module>
     <module>services</module>
     <module>utils</module>

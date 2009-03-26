@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.registry;
+package org.xngr.context;
 
 import java.net.URI;
 import java.util.ArrayList;

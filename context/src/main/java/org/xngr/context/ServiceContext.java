@@ -18,7 +18,7 @@
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
-package org.xngr.registry;
+package org.xngr.context;
 
 
 /**

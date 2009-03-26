@@ -25,8 +25,8 @@ import java.io.File;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
+import org.xngr.context.DocumentContext;
 import org.xngr.explorer.action.DefaultAction;
-import org.xngr.registry.DocumentContext;
 
 /**
  * The default node for a root node for documents.

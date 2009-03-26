@@ -6,7 +6,7 @@
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.utils"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.registry"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.context"/>
 	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/bounce/bounce/0.11/bounce-0.11.jar"/>
 	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/org/osgi/org.osgi.core/1.2.0/org.osgi.core-1.2.0.jar"/>
 	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/org/osgi/org.osgi.compendium/1.2.0/org.osgi.compendium-1.2.0.jar"/>

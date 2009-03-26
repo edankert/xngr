@@ -26,8 +26,8 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xngr.NodeService;
+import org.xngr.context.NodeContext;
 import org.xngr.explorer.action.DefaultAction;
-import org.xngr.registry.NodeContext;
 
 /**
  * The default node for an element in a document.

@@ -48,12 +48,12 @@ import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xngr.Service;
+import org.xngr.context.DirectoryContext;
+import org.xngr.context.DocumentContext;
+import org.xngr.context.FileContext;
+import org.xngr.context.NodeContext;
+import org.xngr.context.ServiceContext;
 import org.xngr.explorer.action.DefaultAction;
-import org.xngr.registry.DirectoryContext;
-import org.xngr.registry.DocumentContext;
-import org.xngr.registry.FileContext;
-import org.xngr.registry.NodeContext;
-import org.xngr.registry.ServiceContext;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also

@@ -29,11 +29,11 @@ import org.xngr.DocumentService;
 import org.xngr.FileService;
 import org.xngr.NodeService;
 import org.xngr.Service;
-import org.xngr.registry.DirectoryContext;
-import org.xngr.registry.DocumentContext;
-import org.xngr.registry.FileContext;
-import org.xngr.registry.NodeContext;
-import org.xngr.registry.ServiceContext;
+import org.xngr.context.DirectoryContext;
+import org.xngr.context.DocumentContext;
+import org.xngr.context.FileContext;
+import org.xngr.context.NodeContext;
+import org.xngr.context.ServiceContext;
 
 /**
  * The wrapper that transforms an XAction into a real swing action.

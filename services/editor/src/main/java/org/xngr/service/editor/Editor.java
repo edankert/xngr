@@ -94,7 +94,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXParseException;
-import org.xngr.XService;
+import org.xngr.NodeService;
 import org.xngr.service.editor.properties.EditorProperties;
 import org.xngr.utils.CommonEntities;
 import org.xngr.utils.DocumentUtilities;
@@ -1221,8 +1221,8 @@ public class Editor extends JFrame implements BundleActivator, CaretListener, Un
 
 	public void start(BundleContext context) throws Exception {
 		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-		XService service = new XServiceImpl();
-		ServiceRegistration registration = context.registerService(XService.class.getName(), service, new Hashtable());
+		NodeService service = new ServiceImpl();
+		ServiceRegistration registration = context.registerService(NodeService.class.getName(), service, new Hashtable());
 	    System.out.println("Service registered: Editor Service");
 	}
 
@@ -1231,7 +1231,7 @@ public class Editor extends JFrame implements BundleActivator, CaretListener, Un
 		
 	}
 	
-	private class XServiceImpl implements XService {
+	private class ServiceImpl implements NodeService {
 
 		public boolean close() {
 			// TODO Auto-generated method stub
@@ -1239,8 +1239,7 @@ public class Editor extends JFrame implements BundleActivator, CaretListener, Un
 		}
 
 		public String getDescription(Node node) {
-			// TODO Auto-generated method stub
-			return null;
+			return "XML Document Editor";
 		}
 
 		public ImageIcon getIcon(Node node) {
@@ -1249,27 +1248,22 @@ public class Editor extends JFrame implements BundleActivator, CaretListener, Un
 		}
 
 		public String getIdentifier() {
-			// TODO Auto-generated method stub
-			return null;
+			return "org.xngr.service.editor.Editor";
 		}
 
 		public String getName(Node node) {
-			// TODO Auto-generated method stub
-			return null;
+			return "Editor";
 		}
 
 		public void open(Node node) {
 			// TODO Auto-generated method stub
-			
 		}
 
 		public QName getRootElementName() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public XPathExpression getXPathExpression() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 	}

@@ -150,7 +150,7 @@
     </dependency>    
     <dependency>
       <groupId>org.xngr</groupId>
-      <artifactId>registry</artifactId>
+      <artifactId>context</artifactId>
       <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
