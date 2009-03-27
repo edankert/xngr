@@ -36,8 +36,11 @@ import javax.xml.xpath.XPathFactory;
 import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.xngr.Action;
 import org.xngr.DocumentService;
 import org.xngr.NodeService;
+import org.xngr.Service;
+import org.xngr.context.ServiceContextManager;
 
 /**
  * The main class, used to start the browser application.
@@ -48,13 +51,15 @@ import org.xngr.NodeService;
 public class TestMain {
 	
 	public static void main( String[] args) throws Exception {
-		Main main = new Main();
-		main.init();
+		DummyServiceContextManager manager = new DummyServiceContextManager();
 		
-		main.manager.add(new DocumentServiceImpl());
-		main.manager.add(new SchemaDocumentServiceImpl());
-		main.manager.add(new SchemaElementServiceImpl());
-		main.manager.add(new SchemaAttributeServiceImpl());
+		Main main = new Main();
+		main.init(manager);
+		
+		manager.add(new DocumentServiceImpl());
+		manager.add(new SchemaDocumentServiceImpl());
+		manager.add(new SchemaElementServiceImpl());
+		manager.add(new SchemaAttributeServiceImpl());
 	}
 
 	private static class DocumentServiceImpl implements DocumentService {
@@ -301,6 +306,16 @@ public class TestMain {
 
 		public void open(Node object, Map<String, String> arguments) {
 			System.out.println("SchemaAttributeServiceImpl.open("+object+")");
+		}
+	}
+	
+	public static class DummyServiceContextManager extends ServiceContextManager {
+		public void add(Service service) {
+			super.add(service);
+
+		}
+		public void add(Action action) {
+			super.add(action);
 		}
 	}
 } 

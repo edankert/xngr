@@ -59,15 +59,14 @@ import org.xngr.NodeService;
 import org.xngr.Service;
 
 /**
- * Manages the services and actions in the system, allows for adding, removing
- * and associating services and actions. It also has some handy functionality to
- * generate contexts for the services.
+ * Manages the association of services and actions with URIs and Nodes.
  * 
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ServiceContextManager {
 	private BundleContext context = null;
+	private List<ServiceContextListener> listeners = null;
 	private List<Service> services = null;
 	private List<Action> actions = null;
 	private SAXParserFactory factory = null;
@@ -87,7 +86,7 @@ public class ServiceContextManager {
 		if (serviceTracker.getServices() != null) {
 			// set the initial services
 			for (Object service : serviceTracker.getServices()) {
-				add((Service)service);
+				add((Service) service);
 			}
 		}
 
@@ -96,7 +95,7 @@ public class ServiceContextManager {
 		if (actionTracker.getServices() != null) {
 			// set the initial services
 			for (Object service : actionTracker.getServices()) {
-				add((Action)service);
+				add((Action) service);
 			}
 		}
 	}
@@ -108,6 +107,7 @@ public class ServiceContextManager {
 
 		services = new ArrayList<Service>();
 		actions = new ArrayList<Action>();
+		listeners = new ArrayList<ServiceContextListener>();
 	}
 
 	/**
@@ -118,7 +118,7 @@ public class ServiceContextManager {
 	 * 
 	 * @return List of actions found for the service.
 	 */
-	public List<Action> getActions(Service service) {
+	List<Action> getActions(Service service) {
 		List<Action> serviceActions = new ArrayList<Action>();
 
 		for (Action action : actions) {
@@ -131,13 +131,34 @@ public class ServiceContextManager {
 	}
 
 	/**
+	 * Adds a service-context-listener to the manager.
+	 * 
+	 * @param listener
+	 *            the to be added listener.
+	 */
+	public void addListener(ServiceContextListener listener) {
+		listeners.add(listener);
+	}
+
+	/**
+	 * Removes a service-context-listener from the manager.
+	 * 
+	 * @param listener
+	 *            the to be removed listener.
+	 */
+	public void removeListener(ServiceContextListener listener) {
+		listeners.remove(listener);
+	}
+
+	/**
 	 * Adds a service to the manager.
 	 * 
 	 * @param service
 	 *            the to be added service.
 	 */
-	public void add(Service service) {
+	protected void add(Service service) {
 		services.add(service);
+		fireContextsChanged(service, ServiceContextEvent.SERVICE_ADDED);
 	}
 
 	/**
@@ -146,17 +167,9 @@ public class ServiceContextManager {
 	 * @param action
 	 *            the to be added action.
 	 */
-	public void add(Action action) {
+	protected void add(Action action) {
 		actions.add(action);
-	}
-
-	/**
-	 * Sends a close event to all the services.
-	 */
-	public void close() {
-		for (Service service : services) {
-			service.close();
-		}
+		fireContextsChanged(action, ServiceContextEvent.ACTION_ADDED);
 	}
 
 	/**
@@ -167,12 +180,13 @@ public class ServiceContextManager {
 	 * @param service
 	 *            the service to be removed from the manager.
 	 */
-	public void remove(Service service) {
+	protected void remove(Service service) {
 		// Inform the service that it should close ...
 		service.close();
 
 		// Remove the service from the list.
 		services.remove(service);
+		fireContextsChanged(service, ServiceContextEvent.SERVICE_REMOVED);
 	}
 
 	/**
@@ -183,9 +197,35 @@ public class ServiceContextManager {
 	 * @param service
 	 *            the service to be removed from the manager.
 	 */
-	public void remove(Action action) {
+	protected void remove(Action action) {
 		// Remove the service from the list.
 		actions.remove(action);
+		fireContextsChanged(action, ServiceContextEvent.ACTION_REMOVED);
+	}
+
+	/**
+	 * @param uri
+	 *            the uri to find the service-context for.
+	 * @return a service-context providing the services mapped for the URI.
+	 */
+	public ServiceContext getContext(URI uri) {
+		if (uri.getPath().endsWith("/")) {
+			return getDirectoryContext(uri);
+		} else {
+			QName rootElementName = null;
+
+			try {
+				rootElementName = getRootElementName(uri);
+			} catch (IOException e) {
+				// the document is not an xml document
+			}
+
+			if (rootElementName != null) {
+				return getDocumentContext(uri);
+			}
+		}
+
+		return getFileContext(uri);
 	}
 
 	/**
@@ -194,7 +234,7 @@ public class ServiceContextManager {
 	 * @return a document-context providing the services mapped for the XML
 	 *         Document.
 	 */
-	public DocumentContext getDocumentContext(URI uri) {
+	private DocumentContext getDocumentContext(URI uri) {
 		QName rootElementName = null;
 
 		try {
@@ -203,7 +243,7 @@ public class ServiceContextManager {
 		}
 
 		if (rootElementName != null) {
-			DocumentContext context = new DocumentContext(uri);
+			DocumentContext context = new DocumentContext(this, uri);
 
 			for (Service service : services) {
 				if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
@@ -226,18 +266,20 @@ public class ServiceContextManager {
 		for (Service service : services) {
 			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
 				context.getFileServices().add((FileService) service);
+				context.getActions().addAll(getActions(service));
 			}
 		}
 
 		return context;
 	}
 
-	public FileContext getFileContext(URI uri) {
-		FileContext context = new FileContext(uri);
+	private FileContext getFileContext(URI uri) {
+		FileContext context = new FileContext(this, uri);
 
 		for (Service service : services) {
 			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
 				context.getFileServices().add((FileService) service);
+				context.getActions().addAll(getActions(service));
 			}
 		}
 
@@ -248,12 +290,13 @@ public class ServiceContextManager {
 		return null;
 	}
 
-	public DirectoryContext getDirectoryContext(URI uri) {
-		DirectoryContext context = new DirectoryContext(uri);
+	private DirectoryContext getDirectoryContext(URI uri) {
+		DirectoryContext context = new DirectoryContext(this, uri);
 
 		for (Service service : services) {
 			if (service instanceof DirectoryContext) {
 				context.getDirectoryServices().add((DirectoryService) service);
+				context.getActions().addAll(getActions(service));
 			}
 		}
 
@@ -350,6 +393,16 @@ public class ServiceContextManager {
 		return ((char) ch) == '<';
 	}
 
+	/**
+	 * Called when information on the page has changed and buttons need to be
+	 * enabled or disabled accordingly.
+	 */
+	protected void fireContextsChanged(Object source, int type) {
+		for (ServiceContextListener listener : listeners) {
+			listener.serviceContextsChanged(new ServiceContextEvent(source, type));
+		}
+	}
+
 	private class ServiceServiceTrackerCustomizer implements ServiceTrackerCustomizer {
 		public Object addingService(ServiceReference reference) {
 			Service service = (Service) context.getService(reference);
@@ -357,13 +410,13 @@ public class ServiceContextManager {
 			add(service);
 			return service;
 		}
-	
+
 		public void modifiedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
 			remove((Service) service);
 			add((Service) service);
 		}
-	
+
 		public void removedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
 			remove((Service) service);
@@ -372,18 +425,18 @@ public class ServiceContextManager {
 
 	private class ActionServiceTrackerCustomizer implements ServiceTrackerCustomizer {
 		public Object addingService(ServiceReference reference) {
-			Action action = (Action)context.getService(reference);
+			Action action = (Action) context.getService(reference);
 			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + action.getClass().getName() + "]");
 			add(action);
 			return action;
 		}
-	
+
 		public void modifiedService(ServiceReference reference, Object action) {
 			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
 			remove((Action) action);
 			add((Action) action);
 		}
-	
+
 		public void removedService(ServiceReference reference, Object action) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
 			remove((Action) action);

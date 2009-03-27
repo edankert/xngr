@@ -39,6 +39,7 @@ import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.TreePath;
 
 import org.bounce.event.PopupListener;
+import org.xngr.context.DirectoryContext;
 import org.xngr.explorer.action.DefaultAction;
 
 public class DirectoryPanel extends TreePanel {
@@ -48,7 +49,7 @@ public class DirectoryPanel extends TreePanel {
 	private JPopupMenu popup = null;
 
 	public DirectoryPanel(Explorer explorer) {
-		super(new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), explorer.getServiceManager().getDirectoryContext(getRootFile().toURI()))), new ExplorerNodeRenderer());
+		super(new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), (DirectoryContext)explorer.getServiceManager().getContext(getRootFile().toURI()))), new ExplorerNodeRenderer());
 		
 		this.explorer = explorer;
 		popup = new JPopupMenu();
@@ -176,7 +177,7 @@ public class DirectoryPanel extends TreePanel {
 		
 		for (File f : files) {
 			if (f.isDirectory()) {
-				model.insertNodeInto(new DirectoryTreeNode(f, explorer.getServiceManager().getDirectoryContext(f.toURI())), parent, parent.getChildCount());
+				model.insertNodeInto(new DirectoryTreeNode(f, (DirectoryContext)explorer.getServiceManager().getContext(f.toURI())), parent, parent.getChildCount());
 			}
 		}
 	}

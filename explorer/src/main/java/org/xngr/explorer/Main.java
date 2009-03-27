@@ -42,16 +42,8 @@ import org.xngr.explorer.dialog.Splash;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
-	ServiceContextManager manager = null;
-	private BundleContext context = null;
 
-	public void init() {
-		if (context != null) {
-			manager = new ServiceContextManager(context);
-		} else {
-			manager = new ServiceContextManager();
-		}
-	
+	public void init(ServiceContextManager manager) {
 		explorer = new Explorer(manager);
 
 		// Start the splash screen...
@@ -78,13 +70,10 @@ public class Main implements BundleActivator {
 
 	private void finish() {
 		explorer.close();
-		manager.close();
 	}
 	
 	public void start(BundleContext context) throws Exception {
-		this.context = context;
-
-		init();
+		init(new ServiceContextManager(context));
 	}
 
 	public void stop(BundleContext context) throws Exception {

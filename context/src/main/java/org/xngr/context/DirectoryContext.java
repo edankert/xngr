@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.xngr.DirectoryService;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -33,7 +34,7 @@ import org.xngr.DirectoryService;
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DirectoryContext implements ServiceContext {
+public class DirectoryContext extends ServiceContext {
 	private URI uri = null;
 
 	private List<DirectoryService> services = null;
@@ -44,7 +45,9 @@ public class DirectoryContext implements ServiceContext {
 	 * @param node
 	 *            the associated node.
 	 */
-	public DirectoryContext(URI uri) {
+	DirectoryContext(ServiceContextManager manager, URI uri) {
+		super(manager);
+		
 		this.uri = uri;
 
 		services = new ArrayList<DirectoryService>();
@@ -55,6 +58,19 @@ public class DirectoryContext implements ServiceContext {
 	 */
 	public URI getURI() {
 		return uri;
+	}
+
+	/**
+	 * @return a list of services.
+	 */
+	public List<Service> getServices() {
+		List<Service> services = new ArrayList<Service>();
+
+		for (DirectoryService service : getDirectoryServices()) {
+			services.add(service);
+		}
+
+		return services;
 	}
 
 	/**

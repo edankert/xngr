@@ -39,7 +39,9 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xngr.DocumentService;
+import org.xngr.FileService;
 import org.xngr.NodeService;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -60,8 +62,8 @@ public class DocumentContext extends FileContext {
 	 * @param node
 	 *            the associated node.
 	 */
-	public DocumentContext(URI uri) {
-		super(uri);
+	DocumentContext(ServiceContextManager manager, URI uri) {
+		super(manager, uri);
 		
 		services = new ArrayList<DocumentService>();
 		nodeServices = new ArrayList<NodeService>();
@@ -72,6 +74,23 @@ public class DocumentContext extends FileContext {
 	 *         the list of services.
 	 */
 	public List<DocumentService> getDocumentServices() {
+		return services;
+	}
+
+	/**
+	 * @return a list of services.
+	 */
+	public List<Service> getServices() {
+		List<Service> services = new ArrayList<Service>();
+
+		for (DocumentService service : getDocumentServices()) {
+			services.add(service);
+		}
+
+		for (FileService service : getFileServices()) {
+			services.add(service);
+		}
+
 		return services;
 	}
 
@@ -128,7 +147,7 @@ public class DocumentContext extends FileContext {
 			NodeContext context = getContext(contexts, list.item(i));
 
 			if (context == null) {
-				context = new NodeContext(this, list.item(i));
+				context = new NodeContext(getServiceContextManager(), this, list.item(i));
 				contexts.add(context);
 			}
 

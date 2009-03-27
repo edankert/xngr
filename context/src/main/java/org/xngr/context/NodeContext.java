@@ -33,6 +33,7 @@ import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.NodeService;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -40,21 +41,23 @@ import org.xngr.NodeService;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class NodeContext implements ServiceContext {
+public class NodeContext extends ServiceContext {
 	private Node node = null;
 	private DocumentContext context = null;
-	private List<NodeService> services = null;
+	private List<NodeService> nodeServices = null;
 	
 	/**
 	 * Create a node-context object with a node.
 	 * 
 	 * @param node the associated node.
 	 */
-	public NodeContext(DocumentContext context, Node node) {
+	NodeContext(ServiceContextManager manager, DocumentContext context, Node node) {
+		super(manager);
+
 		this.context = context;
 		this.node = node;
 		
-		services = new ArrayList<NodeService>();
+		nodeServices = new ArrayList<NodeService>();
 	}
 	
 	/**
@@ -68,6 +71,19 @@ public class NodeContext implements ServiceContext {
 	 * @return a live-list of services, modifications to the list will modify the list of services.
 	 */
 	public List<NodeService> getNodeServices() {
+		return nodeServices;
+	}
+
+	/**
+	 * @return a list of services.
+	 */
+	public List<Service> getServices() {
+		List<Service> services = new ArrayList<Service>();
+		
+		for (NodeService service : this.nodeServices) {
+			services.add(service);
+		}
+		
 		return services;
 	}
 

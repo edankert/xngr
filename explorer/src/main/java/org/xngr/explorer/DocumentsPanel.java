@@ -249,19 +249,15 @@ public class DocumentsPanel extends TreePanel {
 				});
 
 				for (File file : files) {
+					ServiceContext context = explorer.getServiceManager().getContext(file.toURI());
 					AbstractFileTreeNode node = null;
-
-					if (file.isFile()) {
-						DocumentContext context = explorer.getServiceManager().getDocumentContext(file.toURI());
-
-						if (context != null) {
-							node = new DocumentTreeNode(file, context);
-						} else {
-							FileContext fileContext = explorer.getServiceManager().getFileContext(file.toURI());
-							node = new FileTreeNode(file, fileContext);
-						}
+					
+					if (context instanceof DocumentContext) {
+						node = new DocumentTreeNode(file, (DocumentContext)context);
+					} else if (context instanceof FileContext) {
+						node = new FileTreeNode(file, (FileContext)context);
 					} else {
-						node = new LeafDirectoryTreeNode(file, explorer.getServiceManager().getDirectoryContext(file.toURI()));
+						node = new LeafDirectoryTreeNode(file, (DirectoryContext)context);
 					}
 
 					addNode(node);

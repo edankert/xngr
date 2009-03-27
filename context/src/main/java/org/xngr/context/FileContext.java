@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.xngr.FileService;
+import org.xngr.Service;
 
 /**
  * The context for a node object, containing all the services.
@@ -33,10 +34,10 @@ import org.xngr.FileService;
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class FileContext implements ServiceContext {
+public class FileContext extends ServiceContext {
 	private URI uri = null;
 
-	private List<FileService> services = null;
+	private List<FileService> fileServices = null;
 
 	/**
 	 * Create a node-context object with a node.
@@ -44,10 +45,12 @@ public class FileContext implements ServiceContext {
 	 * @param node
 	 *            the associated node.
 	 */
-	public FileContext(URI uri) {
+	FileContext(ServiceContextManager manager, URI uri) {
+		super(manager);
+		
 		this.uri = uri;
 
-		services = new ArrayList<FileService>();
+		fileServices = new ArrayList<FileService>();
 	}
 
 	/**
@@ -62,6 +65,19 @@ public class FileContext implements ServiceContext {
 	 *         the list of services.
 	 */
 	public List<FileService> getFileServices() {
+		return fileServices;
+	}
+
+	/**
+	 * @return a list of services.
+	 */
+	public List<Service> getServices() {
+		List<Service> services = new ArrayList<Service>();
+
+		for (FileService service : this.fileServices) {
+			services.add(service);
+		}
+
 		return services;
 	}
 
