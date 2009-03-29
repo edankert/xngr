@@ -35,7 +35,6 @@ public class ServicesChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
 	public enum Type {
-    	UNKNOWN,
     	SERVICE_ADDED,
     	SERVICE_REMOVED,
     	SERVICE_CHANGED

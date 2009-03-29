@@ -34,10 +34,8 @@ public class NodeContextsChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
 	public enum Type {
-    	UNKNOWN,
     	NODE_CONTEXT_ADDED,
     	NODE_CONTEXT_REMOVED,
-    	NODE_CONTEXT_CHANGED
     }
     
     private Type type = null;
