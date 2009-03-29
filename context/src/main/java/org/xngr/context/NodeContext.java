@@ -34,6 +34,7 @@ import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a node object, containing all the services.
@@ -225,5 +226,10 @@ public class NodeContext extends ServiceContext {
 		}
 		
 		return path;
+	}
+
+	@Override
+	void servicesChanged(Service service, Type type) {
+		fireServicesChanged(service, type);
 	}
 }

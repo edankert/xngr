@@ -32,24 +32,15 @@ import java.util.EventObject;
 
 public class ServiceContextEvent extends EventObject {
     private static final long serialVersionUID = -1056388753127820732L;
+    private ServiceContext context = null;
     
-    public static final int UNKNOWN = -1;
-    public static final int SERVICE_ADDED = 0;
-    public static final int SERVICE_REMOVED = 1;
-    public static final int SERVICE_CHANGED = 2;
-    public static final int ACTION_ADDED = 3;
-    public static final int ACTION_REMOVED = 4;
-    public static final int ACTION_CHANGED = 5;
-    
-    private int type = -1;
-
-    public ServiceContextEvent(Object source, int type) {
+    ServiceContextEvent(ServiceContext context, Object source) {
         super(source);
         
-        this.type = type;
+        this.context = context;
     }
 
-    public int getType() {
-    	return type;
+    public ServiceContext getContext() {
+    	return context;
     }
 }

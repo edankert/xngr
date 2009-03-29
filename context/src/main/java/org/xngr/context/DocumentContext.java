@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
+import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -38,10 +39,12 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xngr.Action;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
 import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a node object, containing all the services.
@@ -51,6 +54,8 @@ import org.xngr.Service;
  */
 public class DocumentContext extends FileContext {
 	private Document document = null;
+	
+	private QName name = null;
 	
 	private List<DocumentService> services = null;
 	private List<NodeService> nodeServices = null;
@@ -62,11 +67,13 @@ public class DocumentContext extends FileContext {
 	 * @param node
 	 *            the associated node.
 	 */
-	DocumentContext(ServiceContextManager manager, URI uri) {
+	DocumentContext(ServiceContextManager manager, URI uri, QName name) {
 		super(manager, uri);
 		
 		services = new ArrayList<DocumentService>();
 		nodeServices = new ArrayList<NodeService>();
+		
+		this.name = name;
 	}
 
 	/**
@@ -140,6 +147,27 @@ public class DocumentContext extends FileContext {
 		return contexts;
 	}
 
+	/**
+	 * Adds a service context listener, duplicate listeners will only be added
+	 * once.
+	 * 
+	 * @param listener
+	 *            the listener to add to the listener list.
+	 */
+	public void addDocumentContextListener(DocumentContextListener listener) {
+		super.addServiceContextListener(listener);
+	}
+
+	/**
+	 * Remove the service context listener.
+	 * 
+	 * @param listener
+	 *            the listener to be removed from the listener list.
+	 */
+	public void removeDocumentContextListener(DocumentContextListener listener) {
+		super.removeServiceContextListener(listener);
+	}
+
 	private void generateContexts(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
 		NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
 
@@ -152,6 +180,55 @@ public class DocumentContext extends FileContext {
 			}
 
 			context.getNodeServices().add(service);
+		}
+	}
+
+	private void addService(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
+		NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
+
+		for (int i = 0; i < list.getLength(); i++) {
+			NodeContext context = getContext(contexts, list.item(i));
+
+			if (context == null) {
+				context = new NodeContext(getServiceContextManager(), this, list.item(i));
+				
+				contexts.add(context);
+				context.getNodeServices().add(service);
+
+				fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
+			} else {
+				context.getNodeServices().add(service);
+				context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+			}
+		}
+	}
+
+	private void removeService(List<NodeContext> contexts, NodeService service) {
+		for (NodeContext context : contexts) {
+			if (context.getNodeServices().remove(service)) {
+				if (context.getNodeServices().size() == 0) {
+					contexts.remove(context);
+					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_REMOVED);
+				} else {
+					context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_REMOVED);
+				}
+			}
+		}
+	}
+
+	private void serviceChanged(List<NodeContext> contexts, NodeService service) {
+		for (NodeContext context : contexts) {
+			if (context.getNodeServices().contains(service)) {
+				context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_CHANGED);
+			}
+		}
+	}
+
+	private void fireActionsChanged(List<NodeContext> contexts, Action action, ActionsChangedEvent.Type type) {
+		for (NodeContext context : contexts) {
+			if (context.getNodeServices().contains(action.getService())) {
+				context.actionsChanged(action, type);
+			}
 		}
 	}
 
@@ -171,6 +248,14 @@ public class DocumentContext extends FileContext {
 		}
 
 		return document;
+	}
+
+	protected synchronized void fireNodeContextsChanged(NodeContext source, NodeContextsChangedEvent.Type type) {
+		for (ServiceContextListener listener : listeners) {
+			if (listener instanceof DocumentContextListener) {
+				((DocumentContextListener)listener).nodeContextsChanged(new NodeContextsChangedEvent(this, source, type));
+			}
+		}
 	}
 
 	/**
@@ -194,5 +279,63 @@ public class DocumentContext extends FileContext {
 		}
 
 		return document;
+	}
+	
+	@Override
+	void servicesChanged(Service service, Type type) {
+		if (service instanceof FileService) {
+			super.servicesChanged(service, type);
+		} else if (service instanceof DocumentService) {
+			if (ServiceContextManager.isServiceDocument((DocumentService)service, name)) {
+				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
+					getDocumentServices().add((DocumentService)service);
+				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
+					getDocumentServices().remove(service);
+				}
+
+				fireServicesChanged(service, type);
+			}
+		} else if (service instanceof NodeService) {
+			if (ServiceContextManager.isServiceDocument((NodeService)service, name)) {
+				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
+					getNodeServices().add((NodeService)service);
+
+					try {
+						if (contexts != null) {
+							addService(getNodeContexts(), (NodeService)service);
+						}
+					} catch (XPathExpressionException e) {
+						e.printStackTrace();
+					}
+				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
+					getNodeServices().remove(service);
+					if (contexts != null) {
+						removeService(getNodeContexts(), (NodeService)service);
+					}
+				} else {
+					if (contexts != null) {
+						serviceChanged(getNodeContexts(), (NodeService)service);
+					}
+				}
+
+				fireServicesChanged(service, type);
+			}
+		}
+	}
+	
+	/**
+	 * Fires an event when an action has been added/removed or changed which is
+	 * associated with a service associated with this context.
+	 * 
+	 * @param event the ActionsChangedEvent
+	 */
+	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
+		super.actionsChanged(action, type);
+		
+		if (action.getService() instanceof NodeService) {
+			if (contexts != null) {
+				fireActionsChanged(getNodeContexts(), action, type);
+			}
+		}
 	}
 }

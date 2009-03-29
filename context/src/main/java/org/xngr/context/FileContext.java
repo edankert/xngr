@@ -27,6 +27,7 @@ import java.util.List;
 
 import org.xngr.FileService;
 import org.xngr.Service;
+import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a node object, containing all the services.
@@ -34,9 +35,7 @@ import org.xngr.Service;
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class FileContext extends ServiceContext {
-	private URI uri = null;
-
+public class FileContext extends URIServiceContext {
 	private List<FileService> fileServices = null;
 
 	/**
@@ -46,18 +45,9 @@ public class FileContext extends ServiceContext {
 	 *            the associated node.
 	 */
 	FileContext(ServiceContextManager manager, URI uri) {
-		super(manager);
+		super(manager, uri);
 		
-		this.uri = uri;
-
 		fileServices = new ArrayList<FileService>();
-	}
-
-	/**
-	 * @return the uri of the document.
-	 */
-	public URI getURI() {
-		return uri;
 	}
 
 	/**
@@ -83,5 +73,20 @@ public class FileContext extends ServiceContext {
 
 	public void open(FileService service) {
 		service.open(getURI(), new HashMap<String, String>());
+	}
+
+	@Override
+	void servicesChanged(Service service, Type type) {
+		if (service instanceof FileService) {
+			if (ServiceContextManager.isServiceFile((FileService)service, getURI())) {
+				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
+					getFileServices().add((FileService)service);
+				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
+					getFileServices().remove(service);
+				}
+				
+				fireServicesChanged(service, type);
+			}
+		}
 	}
 }

@@ -29,7 +29,10 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import javax.xml.namespace.QName;
 import javax.xml.parsers.ParserConfigurationException;
@@ -65,8 +68,10 @@ import org.xngr.Service;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ServiceContextManager {
-	private BundleContext context = null;
-	private List<ServiceContextListener> listeners = null;
+    private static final Object DUMMY = new Object();
+    
+    private BundleContext context = null;
+	private Map<ServiceContext, Object> contexts = null;
 	private List<Service> services = null;
 	private List<Action> actions = null;
 	private SAXParserFactory factory = null;
@@ -107,7 +112,7 @@ public class ServiceContextManager {
 
 		services = new ArrayList<Service>();
 		actions = new ArrayList<Action>();
-		listeners = new ArrayList<ServiceContextListener>();
+		contexts = Collections.synchronizedMap(new WeakHashMap<ServiceContext, Object>());;
 	}
 
 	/**
@@ -131,23 +136,23 @@ public class ServiceContextManager {
 	}
 
 	/**
-	 * Adds a service-context-listener to the manager.
+	 * Adds a service-context to the manager.
 	 * 
-	 * @param listener
-	 *            the to be added listener.
+	 * @param context
+	 *            the to be added context.
 	 */
-	public void addListener(ServiceContextListener listener) {
-		listeners.add(listener);
+	void addContext(ServiceContext context) {
+		contexts.put(context, DUMMY);
 	}
 
 	/**
-	 * Removes a service-context-listener from the manager.
+	 * Removes a service-context from the manager.
 	 * 
-	 * @param listener
-	 *            the to be removed listener.
+	 * @param context
+	 *            the to be removed contexts.
 	 */
-	public void removeListener(ServiceContextListener listener) {
-		listeners.remove(listener);
+	void removeContext(ServiceContext context) {
+		contexts.remove(context);
 	}
 
 	/**
@@ -158,7 +163,8 @@ public class ServiceContextManager {
 	 */
 	protected void add(Service service) {
 		services.add(service);
-		fireContextsChanged(service, ServiceContextEvent.SERVICE_ADDED);
+		
+		fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
 	}
 
 	/**
@@ -169,7 +175,8 @@ public class ServiceContextManager {
 	 */
 	protected void add(Action action) {
 		actions.add(action);
-		fireContextsChanged(action, ServiceContextEvent.ACTION_ADDED);
+
+		fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
 	}
 
 	/**
@@ -186,7 +193,8 @@ public class ServiceContextManager {
 
 		// Remove the service from the list.
 		services.remove(service);
-		fireContextsChanged(service, ServiceContextEvent.SERVICE_REMOVED);
+
+		fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_REMOVED);
 	}
 
 	/**
@@ -200,7 +208,8 @@ public class ServiceContextManager {
 	protected void remove(Action action) {
 		// Remove the service from the list.
 		actions.remove(action);
-		fireContextsChanged(action, ServiceContextEvent.ACTION_REMOVED);
+
+		fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_REMOVED);
 	}
 
 	/**
@@ -243,7 +252,7 @@ public class ServiceContextManager {
 		}
 
 		if (rootElementName != null) {
-			DocumentContext context = new DocumentContext(this, uri);
+			DocumentContext context = new DocumentContext(this, uri, rootElementName);
 
 			for (Service service : services) {
 				if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
@@ -307,15 +316,15 @@ public class ServiceContextManager {
 		return null;
 	}
 
-	private boolean isServiceDocument(DocumentService service, QName name) {
+	static boolean isServiceDocument(DocumentService service, QName name) {
 		return isServiceDocument(((DocumentService) service).getRootElementNames(), name);
 	}
 
-	private boolean isServiceDocument(NodeService service, QName name) {
+	static boolean isServiceDocument(NodeService service, QName name) {
 		return isServiceDocument(((NodeService) service).getRootElementNames(), name);
 	}
 
-	private boolean isServiceDocument(List<QName> qnames, QName name) {
+	private static boolean isServiceDocument(List<QName> qnames, QName name) {
 		if (qnames != null) {
 			for (QName rootName : qnames) {
 				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
@@ -329,11 +338,11 @@ public class ServiceContextManager {
 		return true;
 	}
 
-	private boolean isServiceFile(FileService service, URI uri) {
+	static boolean isServiceFile(FileService service, URI uri) {
 		return isServiceFile(((FileService) service).getExtensions(), uri);
 	}
 
-	private boolean isServiceFile(List<String> extensions, URI uri) {
+	private static boolean isServiceFile(List<String> extensions, URI uri) {
 		if (extensions != null) {
 			WildcardFileFilter filter = new WildcardFileFilter(extensions);
 
@@ -397,9 +406,15 @@ public class ServiceContextManager {
 	 * Called when information on the page has changed and buttons need to be
 	 * enabled or disabled accordingly.
 	 */
-	protected void fireContextsChanged(Object source, int type) {
-		for (ServiceContextListener listener : listeners) {
-			listener.serviceContextsChanged(new ServiceContextEvent(source, type));
+	protected synchronized void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
+		for (ServiceContext context : contexts.keySet()) {
+			context.servicesChanged(source, type);
+		}
+	}
+
+	protected synchronized void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
+		 for (ServiceContext context : contexts.keySet()) {
+			context.actionsChanged(source, type);
 		}
 	}
 
@@ -407,39 +422,48 @@ public class ServiceContextManager {
 		public Object addingService(ServiceReference reference) {
 			Service service = (Service) context.getService(reference);
 			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
-			add(service);
+			services.add(service);
+			
+			fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+
 			return service;
 		}
 
 		public void modifiedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-			remove((Service) service);
-			add((Service) service);
+
+			fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-			remove((Service) service);
+			((Service)service).close();
+			services.remove((Service) service);
+
+			fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_REMOVED);
 		}
 	}
 
 	private class ActionServiceTrackerCustomizer implements ServiceTrackerCustomizer {
 		public Object addingService(ServiceReference reference) {
 			Action action = (Action) context.getService(reference);
+
 			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + action.getClass().getName() + "]");
-			add(action);
+			actions.add(action);
+			
+			fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
+			
 			return action;
 		}
 
 		public void modifiedService(ServiceReference reference, Object action) {
-			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
-			remove((Action) action);
-			add((Action) action);
+			fireActionsChanged((Action)action, ActionsChangedEvent.Type.ACTION_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object action) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
 			remove((Action) action);
+			fireActionsChanged((Action)action, ActionsChangedEvent.Type.ACTION_REMOVED);
 		}
 	}
 

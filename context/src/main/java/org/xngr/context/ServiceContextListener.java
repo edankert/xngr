@@ -31,5 +31,6 @@ package org.xngr.context;
 import java.util.EventListener;
 
 public interface ServiceContextListener extends EventListener {
-    void serviceContextsChanged(ServiceContextEvent event);
+    void servicesChanged(ServicesChangedEvent event);
+    void actionsChanged(ActionsChangedEvent event);
 }

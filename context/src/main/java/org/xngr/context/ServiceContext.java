@@ -26,39 +26,100 @@ import java.util.List;
 import org.xngr.Action;
 import org.xngr.Service;
 
-
 /**
- * The context for an object, containing all the associated services and actions.
+ * The context for an object, containing all the associated services and
+ * actions.
  * 
  * @version $Revision: 40 $, $Date: 2009-03-17 21:44:32 +0000 (Tue, 17 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public abstract class ServiceContext {
 	private ServiceContextManager manager = null;
-	
+	List<ServiceContextListener> listeners = null;
+
 	ServiceContext(ServiceContextManager manager) {
 		this.manager = manager;
+
+		listeners = new ArrayList<ServiceContextListener>();
 	}
-	
+
 	/**
-	 * @return the latest list of actions for all the services specified for the context.
+	 * @return the latest list of actions for all the services specified for the
+	 *         context.
 	 */
 	public List<Action> getActions() {
 		List<Action> actions = new ArrayList<Action>();
-		
+
 		for (Service service : getServices()) {
 			actions.addAll(manager.getActions(service));
 		}
-		
+
 		return actions;
 	}
-	
+
 	/**
 	 * @return the list of all the services.
 	 */
 	public abstract List<Service> getServices();
-	
+
 	ServiceContextManager getServiceContextManager() {
 		return manager;
 	}
+
+	/**
+	 * Adds a service context listener, duplicate listeners will only be added
+	 * once.
+	 * 
+	 * @param listener
+	 *            the listener to add to the listener list.
+	 */
+	public void addServiceContextListener(ServiceContextListener listener) {
+		if (!listeners.contains(listener)) {
+			listeners.add(listener);
+		}
+	}
+
+	/**
+	 * Remove the service context listener.
+	 * 
+	 * @param listener
+	 *            the listener to be removed from the listener list.
+	 */
+	public void removeServiceContextListener(ServiceContextListener listener) {
+		listeners.remove(listener);
+	}
+
+	protected synchronized void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
+		for (ServiceContextListener listener : listeners) {
+			listener.servicesChanged(new ServicesChangedEvent(this, source, type));
+		}
+	}
+
+	protected synchronized void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
+		for (ServiceContextListener listener : listeners) {
+			listener.actionsChanged(new ActionsChangedEvent(this, source, type));
+		}
+	}
+
+	/**
+	 * Fires an event when an action has been added/removed or changed which is
+	 * associated with a service associated with this context.
+	 * 
+	 * @param event the ActionsChangedEvent
+	 */
+	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
+		// TODO Filter the actions and only fire an event when an action has
+		// been added, removed or changed which is associated with this context
+		// (which is when it is associated with any service).
+		for (Service service : getServices()) {
+			if (action.getService() == service) {
+				fireActionsChanged(action, type);
+				return;
+			}
+		}
+	}
+
+	// TODO Filter the services and only fire an event when a service has
+	// been added, removed or changed which is associated with this context.
+	abstract void servicesChanged(Service service, ServicesChangedEvent.Type type);
 }

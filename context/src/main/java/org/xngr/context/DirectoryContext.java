@@ -27,6 +27,7 @@ import java.util.List;
 
 import org.xngr.DirectoryService;
 import org.xngr.Service;
+import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a node object, containing all the services.
@@ -34,9 +35,7 @@ import org.xngr.Service;
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DirectoryContext extends ServiceContext {
-	private URI uri = null;
-
+public class DirectoryContext extends URIServiceContext {
 	private List<DirectoryService> services = null;
 
 	/**
@@ -46,18 +45,9 @@ public class DirectoryContext extends ServiceContext {
 	 *            the associated node.
 	 */
 	DirectoryContext(ServiceContextManager manager, URI uri) {
-		super(manager);
+		super(manager, uri);
 		
-		this.uri = uri;
-
 		services = new ArrayList<DirectoryService>();
-	}
-
-	/**
-	 * @return the uri of the document.
-	 */
-	public URI getURI() {
-		return uri;
 	}
 
 	/**
@@ -83,5 +73,12 @@ public class DirectoryContext extends ServiceContext {
 
 	public void open(DirectoryService service) {
 		service.open(getURI(), new HashMap<String, String>());
+	}
+
+	@Override
+	void servicesChanged(Service service, Type type) {
+		if (service instanceof DirectoryService) {
+			fireServicesChanged(service, type);
+		}
 	}
 }
