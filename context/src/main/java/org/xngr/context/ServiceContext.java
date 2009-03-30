@@ -89,8 +89,10 @@ public abstract class ServiceContext {
 	/**
 	 * Fire an event when a service has been changed, added or removed.
 	 * 
-	 * @param service the changed, added or removed service.
-	 * @param type the event-type.
+	 * @param service
+	 *            the changed, added or removed service.
+	 * @param type
+	 *            the event-type.
 	 */
 	protected synchronized void fireServicesChanged(Service service, ServicesChangedEvent.Type type) {
 		for (ServiceContextListener listener : listeners) {
@@ -101,8 +103,10 @@ public abstract class ServiceContext {
 	/**
 	 * Fire an event when an action has been changed, added or removed.
 	 * 
-	 * @param action the changed, added or removed action.
-	 * @param type the event-type.
+	 * @param action
+	 *            the changed, added or removed action.
+	 * @param type
+	 *            the event-type.
 	 */
 	protected synchronized void fireActionsChanged(Action action, ActionsChangedEvent.Type type) {
 		for (ServiceContextListener listener : listeners) {
@@ -132,4 +136,12 @@ public abstract class ServiceContext {
 	 * associated with this context.
 	 */
 	abstract void servicesChanged(Service service, ServicesChangedEvent.Type type);
+
+	/**
+	 * Removes all listeners and the reference to the manager.
+	 */
+	public void dispose() {
+		listeners.clear();
+		manager = null;
+	}
 }

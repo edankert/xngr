@@ -70,6 +70,16 @@ public class DocumentContext extends FileContext {
 		nodeServices = new ArrayList<NodeService>();
 
 		this.name = name;
+
+		for (Service service : manager.getServices()) {
+			if (service instanceof DocumentService && isServiceDocument((DocumentService) service, name)) {
+				services.add((DocumentService) service);
+			} else if (service instanceof NodeService && isServiceDocument((NodeService) service, name)) {
+				nodeServices.add((NodeService) service);
+			}
+		}
+		//
+		// addFileServices(uri, context);
 	}
 
 	/**
@@ -111,7 +121,8 @@ public class DocumentContext extends FileContext {
 	 * Opens the supplied service using the Context's URI and an empty HashMap
 	 * as arguments.
 	 * 
-	 * @param service the document-service to open.
+	 * @param service
+	 *            the document-service to open.
 	 */
 	public void open(DocumentService service) {
 		service.open(getURI(), new HashMap<String, String>());
@@ -173,8 +184,10 @@ public class DocumentContext extends FileContext {
 	/**
 	 * Fire an event when a node-context has either been added or removed.
 	 * 
-	 * @param context the node-context
-	 * @param type the event-type.
+	 * @param context
+	 *            the node-context
+	 * @param type
+	 *            the event-type.
 	 */
 	protected synchronized void fireNodeContextsChanged(NodeContext context, NodeContextsChangedEvent.Type type) {
 		for (ServiceContextListener listener : listeners) {
@@ -202,16 +215,16 @@ public class DocumentContext extends FileContext {
 	private void addService(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
 		if (contexts != null) {
 			NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
-	
+
 			for (int i = 0; i < list.getLength(); i++) {
 				NodeContext context = getContext(contexts, list.item(i));
-	
+
 				if (context == null) {
 					context = new NodeContext(getServiceContextManager(), this, list.item(i));
-	
+
 					contexts.add(context);
 					context.getNodeServices().add(service);
-	
+
 					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
 				} else {
 					context.getNodeServices().add(service);
@@ -304,7 +317,7 @@ public class DocumentContext extends FileContext {
 		if (service instanceof FileService) {
 			super.servicesChanged(service, type);
 		} else if (service instanceof DocumentService) {
-			if (ServiceContextManager.isServiceDocument((DocumentService) service, name)) {
+			if (isServiceDocument((DocumentService) service, name)) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
 					getDocumentServices().add((DocumentService) service);
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
@@ -314,7 +327,7 @@ public class DocumentContext extends FileContext {
 				fireServicesChanged(service, type);
 			}
 		} else if (service instanceof NodeService) {
-			if (ServiceContextManager.isServiceDocument((NodeService) service, name)) {
+			if (isServiceDocument((NodeService) service, name)) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
 					getNodeServices().add((NodeService) service);
 
@@ -335,6 +348,28 @@ public class DocumentContext extends FileContext {
 		}
 	}
 
+	private static boolean isServiceDocument(DocumentService service, QName name) {
+		return isServiceDocument(((DocumentService) service).getRootElementNames(), name);
+	}
+
+	private static boolean isServiceDocument(NodeService service, QName name) {
+		return isServiceDocument(((NodeService) service).getRootElementNames(), name);
+	}
+
+	private static boolean isServiceDocument(List<QName> qnames, QName name) {
+		if (qnames != null) {
+			for (QName rootName : qnames) {
+				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return true;
+	}
+
 	/**
 	 * Fires an event when an action has been added/removed or changed which is
 	 * associated with a service associated with this context.
@@ -347,6 +382,30 @@ public class DocumentContext extends FileContext {
 
 		if (action.getService() instanceof NodeService) {
 			fireActionsChanged(contexts, action, type);
+		}
+	}
+
+	private static boolean equals(String value1, String value2) {
+		if (value1 == null && value2 == null) {
+			return true;
+		} else if (value1 == null || value2 == null) {
+			return false;
+		}
+
+		return value1.equals(value2);
+
+	}
+
+	/**
+	 * Removes all listeners and the reference to the manager, removes the
+	 * context from the list of contexts maintained by the context-manager and
+	 * also removes all links to the node-contexts.
+	 */
+	public void dispose() {
+		super.dispose();
+		
+		if (contexts != null) {
+			contexts.clear();
 		}
 	}
 }

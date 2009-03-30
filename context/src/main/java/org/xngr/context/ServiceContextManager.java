@@ -22,12 +22,12 @@
 package org.xngr.context;
 
 import java.io.BufferedInputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URI;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -37,8 +37,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
-import org.apache.commons.io.filefilter.WildcardFileFilter;
-import org.bounce.util.URIUtils;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
@@ -53,10 +51,6 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xngr.Action;
-import org.xngr.DirectoryService;
-import org.xngr.DocumentService;
-import org.xngr.FileService;
-import org.xngr.NodeService;
 import org.xngr.Service;
 
 /**
@@ -103,25 +97,16 @@ public class ServiceContextManager {
 		}
 	}
 
-	public ServiceContextManager() {
+	protected ServiceContextManager() {
 		factory = SAXParserFactory.newInstance();
 		factory.setValidating(false);
 		factory.setNamespaceAware(true);
 
 		services = new ArrayList<Service>();
 		actions = new ArrayList<Action>();
-		contexts = Collections.synchronizedMap(new WeakHashMap<ServiceContext, Object>());
-		;
+		contexts = new WeakHashMap<ServiceContext, Object>();
 	}
 
-	/**
-	 * Returns the actions for the provided service.
-	 * 
-	 * @param service
-	 *            the service to get actions for.
-	 * 
-	 * @return List of actions found for the service.
-	 */
 	List<Action> getActions(Service service) {
 		List<Action> serviceActions = new ArrayList<Action>();
 
@@ -134,22 +119,14 @@ public class ServiceContextManager {
 		return serviceActions;
 	}
 
-	/**
-	 * Adds a service-context to the manager.
-	 * 
-	 * @param context
-	 *            the to be added context.
-	 */
+	List<Service> getServices() {
+		return services;
+	}
+
 	void addContext(ServiceContext context) {
 		contexts.put(context, DUMMY);
 	}
 
-	/**
-	 * Removes a service-context from the manager.
-	 * 
-	 * @param context
-	 *            the to be removed contexts.
-	 */
 	void removeContext(ServiceContext context) {
 		contexts.remove(context);
 	}
@@ -212,25 +189,27 @@ public class ServiceContextManager {
 	}
 
 	/**
-	 * @param stream
-	 *            the input stream to get the service-context for, can be null
-	 *            only when the uri represents a directory.
 	 * @param uri
 	 *            the uri to find the service-context for, cannot be null.
 	 * @return a service-context (directory-context, document-context,
 	 *         file-context) providing the services and actions mapped for the
 	 *         URI and stream.
+	 * @throws IOException
+	 *             when no stream can be opened (or closed) for the URI.
 	 */
-	public ServiceContext getContext(InputStream stream, URI uri) {
-		if (uri.getPath().endsWith("/")) {
+	public ServiceContext getContext(URI uri) throws IOException {
+		if (isDirectory(uri)) {
 			return getDirectoryContext(uri);
 		} else {
+			InputStream stream = getInputStream(uri);
 			QName rootElementName = null;
 
 			try {
 				rootElementName = getRootElementName(stream, uri);
 			} catch (IOException e) {
 				// the document is not an xml document
+			} finally {
+				stream.close();
 			}
 
 			if (rootElementName != null) {
@@ -242,107 +221,23 @@ public class ServiceContextManager {
 	}
 
 	private DocumentContext getDocumentContext(URI uri, QName rootElementName) {
-		DocumentContext context = new DocumentContext(this, uri, rootElementName);
-
-		for (Service service : services) {
-			if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
-				context.getDocumentServices().add((DocumentService) service);
-			} else if (service instanceof NodeService && isServiceDocument((NodeService) service, rootElementName)) {
-				context.getNodeServices().add((NodeService) service);
-			}
-		}
-
-		addFileServices(uri, context);
-
-		return context;
-	}
-
-	private FileContext addFileServices(URI uri, DocumentContext context) {
-		for (Service service : services) {
-			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
-				context.getFileServices().add((FileService) service);
-				context.getActions().addAll(getActions(service));
-			}
-		}
-
-		return context;
+		return new DocumentContext(this, uri, rootElementName);
 	}
 
 	private FileContext getFileContext(URI uri) {
-		FileContext context = new FileContext(this, uri);
-
-		for (Service service : services) {
-			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
-				context.getFileServices().add((FileService) service);
-				context.getActions().addAll(getActions(service));
-			}
-		}
-
-		return context;
+		return new FileContext(this, uri);
 	}
 
 	private DirectoryContext getDirectoryContext(URI uri) {
-		DirectoryContext context = new DirectoryContext(this, uri);
-
-		for (Service service : services) {
-			if (service instanceof DirectoryContext) {
-				context.getDirectoryServices().add((DirectoryService) service);
-				context.getActions().addAll(getActions(service));
-			}
-		}
-
-		return context;
-	}
-
-	static boolean isServiceDocument(DocumentService service, QName name) {
-		return isServiceDocument(((DocumentService) service).getRootElementNames(), name);
-	}
-
-	static boolean isServiceDocument(NodeService service, QName name) {
-		return isServiceDocument(((NodeService) service).getRootElementNames(), name);
-	}
-
-	private static boolean isServiceDocument(List<QName> qnames, QName name) {
-		if (qnames != null) {
-			for (QName rootName : qnames) {
-				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		return true;
-	}
-
-	static boolean isServiceFile(FileService service, URI uri) {
-		return isServiceFile(((FileService) service).getExtensions(), uri);
-	}
-
-	private static boolean isServiceFile(List<String> extensions, URI uri) {
-		if (extensions != null) {
-			WildcardFileFilter filter = new WildcardFileFilter(extensions);
-
-			return filter.accept(URIUtils.toFile(uri));
-		}
-
-		return true;
-	}
-
-	public static boolean equals(String value1, String value2) {
-		if (value1 == null && value2 == null) {
-			return true;
-		} else if (value1 == null || value2 == null) {
-			return false;
-		}
-
-		return value1.equals(value2);
-
+		return new DirectoryContext(this, uri);
 	}
 
 	private QName getRootElementName(InputStream stream, URI uri) throws IOException {
-		if (isXML(stream)) {
+		BufferedInputStream bufferedStream = new BufferedInputStream(stream);
+		bufferedStream.mark(32);
+
+		if (isXML(bufferedStream)) {
+			bufferedStream.reset();
 			RootElementNameContentHandler handler = new RootElementNameContentHandler();
 
 			try {
@@ -357,7 +252,7 @@ public class ServiceContextManager {
 				});
 				reader.setErrorHandler(new SimpleErrorHandler());
 
-				InputSource source = new InputSource(stream);
+				InputSource source = new InputSource(bufferedStream);
 				source.setSystemId(uri.toString());
 
 				reader.parse(source);
@@ -372,33 +267,44 @@ public class ServiceContextManager {
 		return null;
 	}
 
-	private boolean isXML(InputStream input) throws IOException {
-		BufferedInputStream stream = new BufferedInputStream(input);
-
-		stream.mark(32);
-
+	private boolean isXML(InputStream stream) throws IOException {
 		int ch = stream.read();
 
 		while (Character.isWhitespace(ch)) {
 			ch = (char) stream.read();
 		}
 
-		stream.reset();
-
 		return ((char) ch) == '<';
+	}
+
+	private static boolean isDirectory(URI uri) {
+		return uri.getPath().endsWith("/");
+//		if (!uri.getScheme().equals(PROTOCOL_FILE)) {
+//			return false;
+//		}
+//
+//		return new File(uri.getPath()).isDirectory();
+	}
+
+	private static InputStream getInputStream(URI uri) throws IOException {
+		if (uri.getScheme().equals("file")) {
+			return new FileInputStream(uri.getPath());
+		}
+		
+		return uri.toURL().openStream();
 	}
 
 	/**
 	 * Called when information on the page has changed and buttons need to be
 	 * enabled or disabled accordingly.
 	 */
-	protected synchronized void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
+	protected void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
 		for (ServiceContext context : contexts.keySet()) {
 			context.servicesChanged(source, type);
 		}
 	}
 
-	protected synchronized void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
+	protected void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
 		for (ServiceContext context : contexts.keySet()) {
 			context.actionsChanged(source, type);
 		}

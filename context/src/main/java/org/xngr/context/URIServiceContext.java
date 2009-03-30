@@ -46,4 +46,13 @@ public abstract class URIServiceContext extends ServiceContext {
 	public URI getURI() {
 		return uri;
 	}
+
+	/**
+	 * Removes all listeners and the reference to the manager, also removes the
+	 * context from the list of contexts maintained by the context-manager.
+	 */
+	public void dispose() {
+		super.dispose();
+		getServiceContextManager().removeContext(this);
+	}
 }

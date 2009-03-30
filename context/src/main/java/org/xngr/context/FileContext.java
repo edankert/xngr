@@ -25,6 +25,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.apache.commons.io.filefilter.WildcardFileFilter;
+import org.bounce.util.URIUtils;
 import org.xngr.FileService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -43,6 +45,12 @@ public class FileContext extends URIServiceContext {
 		super(manager, uri);
 
 		fileServices = new ArrayList<FileService>();
+
+		for (Service service : manager.getServices()) {
+			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
+				fileServices.add((FileService) service);
+			}
+		}
 	}
 
 	/**
@@ -75,7 +83,7 @@ public class FileContext extends URIServiceContext {
 	@Override
 	void servicesChanged(Service service, Type type) {
 		if (service instanceof FileService) {
-			if (ServiceContextManager.isServiceFile((FileService) service, getURI())) {
+			if (isServiceFile((FileService) service, getURI())) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
 					getFileServices().add((FileService) service);
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
@@ -85,5 +93,15 @@ public class FileContext extends URIServiceContext {
 				fireServicesChanged(service, type);
 			}
 		}
+	}
+
+	private static boolean isServiceFile(FileService service, URI uri) {
+		if (((FileService) service).getExtensions() != null) {
+			WildcardFileFilter filter = new WildcardFileFilter(((FileService) service).getExtensions());
+
+			return filter.accept(URIUtils.toFile(uri));
+		}
+
+		return true;
 	}
 }

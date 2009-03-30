@@ -43,6 +43,13 @@ public class DirectoryContext extends URIServiceContext {
 		super(manager, uri);
 
 		services = new ArrayList<DirectoryService>();
+		
+		for (Service service : manager.getServices()) {
+			if (service instanceof DirectoryContext) {
+				services.add((DirectoryService) service);
+				getActions().addAll(manager.getActions(service));
+			}
+		}
 	}
 
 	/**
