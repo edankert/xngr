@@ -47,7 +47,6 @@ public class DirectoryContext extends URIServiceContext {
 		for (Service service : manager.getServices()) {
 			if (service instanceof DirectoryContext) {
 				services.add((DirectoryService) service);
-				getActions().addAll(manager.getActions(service));
 			}
 		}
 	}
@@ -58,13 +57,7 @@ public class DirectoryContext extends URIServiceContext {
 	 */
 	@Override
 	public List<Service> getServices() {
-		List<Service> services = new ArrayList<Service>();
-
-		for (DirectoryService service : getDirectoryServices()) {
-			services.add(service);
-		}
-
-		return services;
+		return new ArrayList<Service>(getDirectoryServices());
 	}
 
 	/**
@@ -88,6 +81,14 @@ public class DirectoryContext extends URIServiceContext {
 	@Override
 	void servicesChanged(Service service, Type type) {
 		if (service instanceof DirectoryService) {
+			if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
+				getDirectoryServices().add((DirectoryService) service);
+				getActions().addAll(getServiceContextManager().getActions(service));
+			} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
+				getDirectoryServices().remove(service);
+				getActions().removeAll(getServiceContextManager().getActions(service));
+			}
+
 			fireServicesChanged(service, type);
 		}
 	}

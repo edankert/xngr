@@ -224,10 +224,13 @@ public class DocumentContext extends FileContext {
 
 					contexts.add(context);
 					context.getNodeServices().add(service);
+					context.getActions().addAll(getServiceContextManager().getActions(service));
 
 					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
 				} else {
 					context.getNodeServices().add(service);
+					context.getActions().addAll(getServiceContextManager().getActions(service));
+
 					context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
 				}
 			}
@@ -242,6 +245,9 @@ public class DocumentContext extends FileContext {
 						contexts.remove(context);
 						fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_REMOVED);
 					} else {
+						context.getNodeServices().remove(service);
+						context.getActions().removeAll(getServiceContextManager().getActions(service));
+
 						context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_REMOVED);
 					}
 				}
@@ -320,8 +326,10 @@ public class DocumentContext extends FileContext {
 			if (isServiceDocument((DocumentService) service, name)) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
 					getDocumentServices().add((DocumentService) service);
+					getActions().addAll(getServiceContextManager().getActions(service));
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getDocumentServices().remove(service);
+					getActions().removeAll(getServiceContextManager().getActions(service));
 				}
 
 				fireServicesChanged(service, type);

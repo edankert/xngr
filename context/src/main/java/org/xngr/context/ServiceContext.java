@@ -34,6 +34,7 @@ import org.xngr.Service;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public abstract class ServiceContext {
+	private List<Action> actions = null;
 	private ServiceContextManager manager = null;
 	List<ServiceContextListener> listeners = null;
 
@@ -48,10 +49,12 @@ public abstract class ServiceContext {
 	 *         context.
 	 */
 	public List<Action> getActions() {
-		List<Action> actions = new ArrayList<Action>();
-
-		for (Service service : getServices()) {
-			actions.addAll(manager.getActions(service));
+		if (actions == null) {
+			actions = new ArrayList<Action>();
+	
+			for (Service service : getServices()) {
+				actions.addAll(manager.getActions(service));
+			}
 		}
 
 		return actions;
@@ -125,6 +128,12 @@ public abstract class ServiceContext {
 	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
 		for (Service service : getServices()) {
 			if (action.getService() == service) {
+				if (type == ActionsChangedEvent.Type.ACTION_ADDED) {
+					actions.add(action);
+				} else if (type == ActionsChangedEvent.Type.ACTION_REMOVED) {
+					actions.remove(action);
+				}
+				
 				fireActionsChanged(action, type);
 				return;
 			}

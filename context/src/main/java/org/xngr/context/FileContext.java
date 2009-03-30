@@ -86,8 +86,10 @@ public class FileContext extends URIServiceContext {
 			if (isServiceFile((FileService) service, getURI())) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
 					getFileServices().add((FileService) service);
+					getActions().addAll(getServiceContextManager().getActions(service));
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getFileServices().remove(service);
+					getActions().removeAll(getServiceContextManager().getActions(service));
 				}
 
 				fireServicesChanged(service, type);
