@@ -24,7 +24,9 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.xngr.Action;
 import org.xngr.DirectoryService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -76,6 +78,31 @@ public class DirectoryContext extends URIServiceContext {
 	 */
 	public void open(DirectoryService service) {
 		service.open(getURI(), new HashMap<String, String>());
+	}
+
+	/**
+	 * Opens the supplied service using the action's service, the context's URI
+	 * and the arguments defined in the action.
+	 * 
+	 * @param action
+	 *            the action to open the service for.
+	 */
+	public void open(Action action) {
+		if (action.getService() instanceof DirectoryService) {
+			open((DirectoryService)action.getService(), action.getArguments());
+		}
+	}
+
+	/**
+	 * Opens the supplied service using the Context's URI.
+	 * 
+	 * @param service
+	 *            the document-service to open.
+	 * @param arguments
+	 *            the arguments
+	 */
+	public void open(DirectoryService service, Map<String, String> arguments) {
+		service.open(getURI(), arguments);
 	}
 
 	@Override

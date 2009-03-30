@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
@@ -125,7 +126,34 @@ public class DocumentContext extends FileContext {
 	 *            the document-service to open.
 	 */
 	public void open(DocumentService service) {
-		service.open(getURI(), new HashMap<String, String>());
+		open(service, new HashMap<String, String>());
+	}
+
+	/**
+	 * Opens the supplied service using the action's service, the context's URI
+	 * and the arguments defined in the action.
+	 * 
+	 * @param action
+	 *            the action to open the service for.
+	 */
+	public void open(Action action) {
+		if (action.getService() instanceof DocumentService) {
+			open((DocumentService)action.getService(), action.getArguments());
+		} else {
+			super.open(action);
+		}
+	}
+
+	/**
+	 * Opens the supplied service using the Context's URI.
+	 * 
+	 * @param service
+	 *            the document-service to open.
+	 * @param arguments
+	 *            the arguments
+	 */
+	public void open(DocumentService service, Map<String, String> arguments) {
+		service.open(getURI(), arguments);
 	}
 
 	/**
@@ -411,7 +439,7 @@ public class DocumentContext extends FileContext {
 	 */
 	public void dispose() {
 		super.dispose();
-		
+
 		if (contexts != null) {
 			contexts.clear();
 		}

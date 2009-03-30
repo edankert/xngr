@@ -23,6 +23,7 @@ package org.xngr.context;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
@@ -32,6 +33,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
+import org.xngr.Action;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -89,6 +91,31 @@ public class NodeContext extends ServiceContext {
 	 */
 	public void open(NodeService service) {
 		service.open(getNode(context.newDocument(), node), new HashMap<String, String>());
+	}
+
+	/**
+	 * Opens the supplied service using the action's service, the context's Node
+	 * and the arguments defined in the action.
+	 * 
+	 * @param action
+	 *            the action to open the service for.
+	 */
+	public void open(Action action) {
+		if (action.getService() instanceof NodeService) {
+			open((NodeService) action.getService(), action.getArguments());
+		}
+	}
+
+	/**
+	 * Opens the supplied service using the Context's Node.
+	 * 
+	 * @param service
+	 *            the document-service to open.
+	 * @param arguments
+	 *            the arguments
+	 */
+	public void open(NodeService service, Map<String, String> arguments) {
+		service.open(getNode(), arguments);
 	}
 
 	private static Node getNode(Document document, Node node) {
