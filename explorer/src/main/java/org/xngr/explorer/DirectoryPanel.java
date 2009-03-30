@@ -25,6 +25,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 
 import javax.swing.JPopupMenu;
@@ -49,14 +50,20 @@ public class DirectoryPanel extends TreePanel {
 	private JPopupMenu popup = null;
 
 	public DirectoryPanel(Explorer explorer) {
-		super(new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), (DirectoryContext)explorer.getServiceManager().getContext(getRootFile().toURI()))), new ExplorerNodeRenderer());
+		super(new ExplorerNodeRenderer());
 		
 		this.explorer = explorer;
 		popup = new JPopupMenu();
 
-		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
-		addChildren((DirectoryTreeNode)model.getRoot());
-
+		try {
+			DefaultTreeModel model = new DefaultTreeModel(new DirectoryTreeNode(getRootFile(), (DirectoryContext)explorer.getServiceManager().getContext(getRootFile().toURI())));
+			getTree().setModel(model);
+			addChildren((DirectoryTreeNode)model.getRoot());
+		} catch (IOException e1) {
+			// should never happen
+			e1.printStackTrace();
+		}
+		
 		getTree().addTreeWillExpandListener(new TreeWillExpandListener() {
 
 			public void treeWillCollapse(TreeExpansionEvent event) throws ExpandVetoException {
@@ -176,8 +183,13 @@ public class DirectoryPanel extends TreePanel {
 		Arrays.sort(files, new FileComparator());
 		
 		for (File f : files) {
-			if (f.isDirectory()) {
-				model.insertNodeInto(new DirectoryTreeNode(f, (DirectoryContext)explorer.getServiceManager().getContext(f.toURI())), parent, parent.getChildCount());
+			if (f.getAbsoluteFile().isDirectory()) {
+				try {
+					model.insertNodeInto(new DirectoryTreeNode(f, (DirectoryContext)explorer.getServiceManager().getContext(f.toURI())), parent, parent.getChildCount());
+				} catch (IOException e) {
+					// should never happen
+					e.printStackTrace();
+				}
 			}
 		}
 	}

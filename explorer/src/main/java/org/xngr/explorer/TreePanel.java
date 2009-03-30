@@ -56,14 +56,15 @@ public class TreePanel extends JPanel {
 	 * @param root
 	 *            the root node.
 	 */
-	public TreePanel(DefaultTreeModel model, DefaultTreeCellRenderer renderer) {
+	public TreePanel(DefaultTreeCellRenderer renderer) {
 		super(new BorderLayout());
 
 		QPanel treePanel = new QPanel(new BorderLayout());
 		treePanel.setBackground(Color.white);
 		treePanel.setBorder(new EmptyBorder(2, 2, 2, 2));
 
-		tree = new QTree(model);
+		tree = new QTree();
+		tree.setModel(new DefaultTreeModel(null));
 		tree.putClientProperty("JTree.lineStyle", "None");
 		tree.setCellRenderer(renderer);
 

@@ -25,6 +25,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -81,7 +82,7 @@ public class DocumentsPanel extends TreePanel {
 	 *            the explorer properties.
 	 */
 	public DocumentsPanel(Explorer explorer) {
-		super(new DefaultTreeModel(null), new ExplorerNodeRenderer());
+		super(new ExplorerNodeRenderer());
 
 		this.explorer = explorer;
 		popup = new JPopupMenu();
@@ -249,18 +250,23 @@ public class DocumentsPanel extends TreePanel {
 				});
 
 				for (File file : files) {
-					ServiceContext context = explorer.getServiceManager().getContext(file.toURI());
-					AbstractFileTreeNode node = null;
-					
-					if (context instanceof DocumentContext) {
-						node = new DocumentTreeNode(file, (DocumentContext)context);
-					} else if (context instanceof FileContext) {
-						node = new FileTreeNode(file, (FileContext)context);
-					} else {
-						node = new LeafDirectoryTreeNode(file, (DirectoryContext)context);
+					ServiceContext context;
+					try {
+						context = explorer.getServiceManager().getContext(file.toURI());
+						AbstractFileTreeNode node = null;
+						
+						if (context instanceof DocumentContext) {
+							node = new DocumentTreeNode(file, (DocumentContext)context);
+						} else if (context instanceof FileContext) {
+							node = new FileTreeNode(file, (FileContext)context);
+						} else {
+							node = new LeafDirectoryTreeNode(file, (DirectoryContext)context);
+						}
+	
+						addNode(node);
+					} catch (IOException e) {
+						e.printStackTrace();
 					}
-
-					addNode(node);
 
 					final int i = progress;
 

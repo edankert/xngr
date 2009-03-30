@@ -84,7 +84,7 @@ public class DefaultAction extends ServiceAction {
 	 * Temporary way of getting the default service ...
 	 */
 	public static NodeService getService(NodeContext context) {
-		if (context != null) {
+		if (context != null && context.getNodeServices().size() > 0) {
 			return context.getNodeServices().get(0);
 		}
 		
@@ -95,7 +95,7 @@ public class DefaultAction extends ServiceAction {
 		if (context != null) {
 			if (context.getDocumentServices().size() > 0) {
 				return context.getDocumentServices().get(0);
-			} else {
+			} else if (context.getFileServices().size() > 0) {
 				return context.getFileServices().get(0);
 			}
 		}
@@ -104,7 +104,7 @@ public class DefaultAction extends ServiceAction {
 	}
 
 	public static FileService getService(FileContext context) {
-		if (context != null) {
+		if (context != null && context.getFileServices().size() > 0) {
 			return context.getFileServices().get(0);
 		}
 		
@@ -112,7 +112,7 @@ public class DefaultAction extends ServiceAction {
 	}
 
 	public static DirectoryService getService(DirectoryContext context) {
-		if (context != null) {
+		if (context != null && context.getDirectoryServices().size() > 0) {
 			return context.getDirectoryServices().get(0);
 		}
 		
