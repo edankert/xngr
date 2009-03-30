@@ -22,8 +22,6 @@
 package org.xngr.context;
 
 import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
@@ -68,9 +66,9 @@ import org.xngr.Service;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ServiceContextManager {
-    private static final Object DUMMY = new Object();
-    
-    private BundleContext context = null;
+	private static final Object DUMMY = new Object();
+
+	private BundleContext context = null;
 	private Map<ServiceContext, Object> contexts = null;
 	private List<Service> services = null;
 	private List<Action> actions = null;
@@ -112,7 +110,8 @@ public class ServiceContextManager {
 
 		services = new ArrayList<Service>();
 		actions = new ArrayList<Action>();
-		contexts = Collections.synchronizedMap(new WeakHashMap<ServiceContext, Object>());;
+		contexts = Collections.synchronizedMap(new WeakHashMap<ServiceContext, Object>());
+		;
 	}
 
 	/**
@@ -163,7 +162,7 @@ public class ServiceContextManager {
 	 */
 	protected void add(Service service) {
 		services.add(service);
-		
+
 		fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
 	}
 
@@ -194,7 +193,7 @@ public class ServiceContextManager {
 		// Remove the service from the list.
 		services.remove(service);
 
-		fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_REMOVED);
+		fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_REMOVED);
 	}
 
 	/**
@@ -213,62 +212,49 @@ public class ServiceContextManager {
 	}
 
 	/**
+	 * @param stream
+	 *            the input stream to get the service-context for, can be null
+	 *            only when the uri represents a directory.
 	 * @param uri
-	 *            the uri to find the service-context for.
-	 * @return a service-context providing the services mapped for the URI.
+	 *            the uri to find the service-context for, cannot be null.
+	 * @return a service-context (directory-context, document-context,
+	 *         file-context) providing the services and actions mapped for the
+	 *         URI and stream.
 	 */
-	public ServiceContext getContext(URI uri) {
+	public ServiceContext getContext(InputStream stream, URI uri) {
 		if (uri.getPath().endsWith("/")) {
 			return getDirectoryContext(uri);
 		} else {
 			QName rootElementName = null;
 
 			try {
-				rootElementName = getRootElementName(uri);
+				rootElementName = getRootElementName(stream, uri);
 			} catch (IOException e) {
 				// the document is not an xml document
 			}
 
 			if (rootElementName != null) {
-				return getDocumentContext(uri);
+				return getDocumentContext(uri, rootElementName);
 			}
 		}
 
 		return getFileContext(uri);
 	}
 
-	/**
-	 * @param uri
-	 *            the uri to find the document-context for.
-	 * @return a document-context providing the services mapped for the XML
-	 *         Document.
-	 */
-	private DocumentContext getDocumentContext(URI uri) {
-		QName rootElementName = null;
+	private DocumentContext getDocumentContext(URI uri, QName rootElementName) {
+		DocumentContext context = new DocumentContext(this, uri, rootElementName);
 
-		try {
-			rootElementName = getRootElementName(uri);
-		} catch (IOException e) {
-		}
-
-		if (rootElementName != null) {
-			DocumentContext context = new DocumentContext(this, uri, rootElementName);
-
-			for (Service service : services) {
-				if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
-					context.getDocumentServices().add((DocumentService) service);
-				} else if (service instanceof NodeService && isServiceDocument((NodeService) service, rootElementName)) {
-					context.getNodeServices().add((NodeService) service);
-				}
-			}
-
-			if (context.getDocumentServices().size() > 0 || context.getNodeServices().size() > 0) {
-				addFileServices(uri, context);
-				return context;
+		for (Service service : services) {
+			if (service instanceof DocumentService && isServiceDocument((DocumentService) service, rootElementName)) {
+				context.getDocumentServices().add((DocumentService) service);
+			} else if (service instanceof NodeService && isServiceDocument((NodeService) service, rootElementName)) {
+				context.getNodeServices().add((NodeService) service);
 			}
 		}
 
-		return null;
+		addFileServices(uri, context);
+
+		return context;
 	}
 
 	private FileContext addFileServices(URI uri, DocumentContext context) {
@@ -292,11 +278,7 @@ public class ServiceContextManager {
 			}
 		}
 
-		if (context.getFileServices().size() > 0 || context.getFileServices().size() > 0) {
-			return context;
-		}
-
-		return null;
+		return context;
 	}
 
 	private DirectoryContext getDirectoryContext(URI uri) {
@@ -309,11 +291,7 @@ public class ServiceContextManager {
 			}
 		}
 
-		if (context.getDirectoryServices().size() > 0 || context.getDirectoryServices().size() > 0) {
-			return context;
-		}
-
-		return null;
+		return context;
 	}
 
 	static boolean isServiceDocument(DocumentService service, QName name) {
@@ -363,8 +341,8 @@ public class ServiceContextManager {
 
 	}
 
-	private QName getRootElementName(URI uri) throws IOException {
-		if (isXML(uri)) {
+	private QName getRootElementName(InputStream stream, URI uri) throws IOException {
+		if (isXML(stream)) {
 			RootElementNameContentHandler handler = new RootElementNameContentHandler();
 
 			try {
@@ -378,7 +356,11 @@ public class ServiceContextManager {
 					}
 				});
 				reader.setErrorHandler(new SimpleErrorHandler());
-				reader.parse(new InputSource(uri.toString()));
+
+				InputSource source = new InputSource(stream);
+				source.setSystemId(uri.toString());
+
+				reader.parse(source);
 			} catch (RootElementFoundException e) {
 				return handler.getRootElementName();
 			} catch (ParserConfigurationException e) {
@@ -390,14 +372,18 @@ public class ServiceContextManager {
 		return null;
 	}
 
-	private boolean isXML(URI uri) throws IOException {
-		InputStream stream = new BufferedInputStream(new FileInputStream(new File(uri)));
+	private boolean isXML(InputStream input) throws IOException {
+		BufferedInputStream stream = new BufferedInputStream(input);
+
+		stream.mark(32);
 
 		int ch = stream.read();
 
 		while (Character.isWhitespace(ch)) {
 			ch = (char) stream.read();
 		}
+
+		stream.reset();
 
 		return ((char) ch) == '<';
 	}
@@ -413,7 +399,7 @@ public class ServiceContextManager {
 	}
 
 	protected synchronized void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
-		 for (ServiceContext context : contexts.keySet()) {
+		for (ServiceContext context : contexts.keySet()) {
 			context.actionsChanged(source, type);
 		}
 	}
@@ -423,7 +409,7 @@ public class ServiceContextManager {
 			Service service = (Service) context.getService(reference);
 			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
 			services.add(service);
-			
+
 			fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
 
 			return service;
@@ -432,15 +418,15 @@ public class ServiceContextManager {
 		public void modifiedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
 
-			fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_CHANGED);
+			fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
-			((Service)service).close();
+			((Service) service).close();
 			services.remove((Service) service);
 
-			fireServicesChanged((Service)service, ServicesChangedEvent.Type.SERVICE_REMOVED);
+			fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_REMOVED);
 		}
 	}
 
@@ -450,20 +436,20 @@ public class ServiceContextManager {
 
 			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + action.getClass().getName() + "]");
 			actions.add(action);
-			
+
 			fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
-			
+
 			return action;
 		}
 
 		public void modifiedService(ServiceReference reference, Object action) {
-			fireActionsChanged((Action)action, ActionsChangedEvent.Type.ACTION_CHANGED);
+			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object action) {
 			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
 			remove((Action) action);
-			fireActionsChanged((Action)action, ActionsChangedEvent.Type.ACTION_REMOVED);
+			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_REMOVED);
 		}
 	}
 

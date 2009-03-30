@@ -58,13 +58,10 @@ public abstract class ServiceContext {
 	}
 
 	/**
-	 * @return the list of all the services.
+	 * @return a list of all the services associated with the context, this is
+	 *         not a 'live' list.
 	 */
 	public abstract List<Service> getServices();
-
-	ServiceContextManager getServiceContextManager() {
-		return manager;
-	}
 
 	/**
 	 * Adds a service context listener, duplicate listeners will only be added
@@ -89,28 +86,39 @@ public abstract class ServiceContext {
 		listeners.remove(listener);
 	}
 
-	protected synchronized void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
+	/**
+	 * Fire an event when a service has been changed, added or removed.
+	 * 
+	 * @param service the changed, added or removed service.
+	 * @param type the event-type.
+	 */
+	protected synchronized void fireServicesChanged(Service service, ServicesChangedEvent.Type type) {
 		for (ServiceContextListener listener : listeners) {
-			listener.servicesChanged(new ServicesChangedEvent(this, source, type));
-		}
-	}
-
-	protected synchronized void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
-		for (ServiceContextListener listener : listeners) {
-			listener.actionsChanged(new ActionsChangedEvent(this, source, type));
+			listener.servicesChanged(new ServicesChangedEvent(this, service, type));
 		}
 	}
 
 	/**
+	 * Fire an event when an action has been changed, added or removed.
+	 * 
+	 * @param action the changed, added or removed action.
+	 * @param type the event-type.
+	 */
+	protected synchronized void fireActionsChanged(Action action, ActionsChangedEvent.Type type) {
+		for (ServiceContextListener listener : listeners) {
+			listener.actionsChanged(new ActionsChangedEvent(this, action, type));
+		}
+	}
+
+	ServiceContextManager getServiceContextManager() {
+		return manager;
+	}
+
+	/*
 	 * Fires an event when an action has been added/removed or changed which is
 	 * associated with a service associated with this context.
-	 * 
-	 * @param event the ActionsChangedEvent
 	 */
 	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
-		// TODO Filter the actions and only fire an event when an action has
-		// been added, removed or changed which is associated with this context
-		// (which is when it is associated with any service).
 		for (Service service : getServices()) {
 			if (action.getService() == service) {
 				fireActionsChanged(action, type);
@@ -119,7 +127,9 @@ public abstract class ServiceContext {
 		}
 	}
 
-	// TODO Filter the services and only fire an event when a service has
-	// been added, removed or changed which is associated with this context.
+	/*
+	 * Fires an event when a service has been added/removed or changed which is
+	 * associated with this context.
+	 */
 	abstract void servicesChanged(Service service, ServicesChangedEvent.Type type);
 }

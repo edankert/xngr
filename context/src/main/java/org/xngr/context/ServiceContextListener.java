@@ -30,7 +30,32 @@ package org.xngr.context;
 
 import java.util.EventListener;
 
+/**
+ * A listener interface for context specific events. An implementation of this
+ * interface will be informed about changes to the service and action lists.
+ * 
+ * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
+ * @author Edwin Dankert <edankert@gmail.com>
+ */
 public interface ServiceContextListener extends EventListener {
-    void servicesChanged(ServicesChangedEvent event);
-    void actionsChanged(ActionsChangedEvent event);
+	/**
+	 * Implementations of this method will be informed about changes to the
+	 * service list.
+	 * 
+	 * @param event
+	 *            the event describing what has changed and the type of the
+	 *            change.
+	 * 
+	 */
+	void servicesChanged(ServicesChangedEvent event);
+
+	/**
+	 * Implementations of this method will be informed about changes to the
+	 * action list.
+	 * 
+	 * @param event
+	 *            the event describing what has changed and the type of the
+	 *            change.
+	 */
+	void actionsChanged(ActionsChangedEvent event);
 }

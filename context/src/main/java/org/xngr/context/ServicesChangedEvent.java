@@ -30,10 +30,19 @@ package org.xngr.context;
 
 import org.xngr.Service;
 
-
+/**
+ * Event which indications that a service has been changed or added or removed
+ * to/from a list of services.
+ * 
+ * @version $Revision$, $Date$
+ * @author Edwin Dankert <edankert@gmail.com>
+ */
 public class ServicesChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
+	/**
+	 * The event type. 
+	 */
 	public enum Type {
     	SERVICE_ADDED,
     	SERVICE_REMOVED,
@@ -48,10 +57,17 @@ public class ServicesChangedEvent extends ServiceContextEvent {
         this.type = type;
     }
 
+	/**
+	 * @return the type of the event, can be either SERVICE_ADDED, SERVICE_REMOVED
+	 *         or SERVICE_CHANGED.
+	 */
     public Type getType() {
     	return type;
     }
 
+	/**
+	 * @return the service described by this event.
+	 */
     public Service getService() {
     	return (Service)getSource();
     }

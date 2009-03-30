@@ -30,7 +30,13 @@ package org.xngr.context;
 
 import java.util.EventObject;
 
-public class ServiceContextEvent extends EventObject {
+/**
+ * Event which is extended by the different Context events.
+ * 
+ * @version $Revision$, $Date$
+ * @author Edwin Dankert <edankert@gmail.com>
+ */
+public abstract class ServiceContextEvent extends EventObject {
     private static final long serialVersionUID = -1056388753127820732L;
     private ServiceContext context = null;
     
@@ -40,6 +46,9 @@ public class ServiceContextEvent extends EventObject {
         this.context = context;
     }
 
+    /**
+     * @return the context the event happened on.
+     */
     public ServiceContext getContext() {
     	return context;
     }

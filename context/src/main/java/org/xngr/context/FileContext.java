@@ -30,7 +30,8 @@ import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
- * The context for a node object, containing all the services.
+ * The context for a File/URI object, containing the file-services and actions
+ * for the file-services.
  * 
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
@@ -38,39 +39,35 @@ import org.xngr.context.ServicesChangedEvent.Type;
 public class FileContext extends URIServiceContext {
 	private List<FileService> fileServices = null;
 
-	/**
-	 * Create a node-context object with a node.
-	 * 
-	 * @param node
-	 *            the associated node.
-	 */
 	FileContext(ServiceContextManager manager, URI uri) {
 		super(manager, uri);
-		
+
 		fileServices = new ArrayList<FileService>();
 	}
 
 	/**
-	 * @return a live-list of services, modifications to the list will modify
-	 *         the list of services.
+	 * @return a live-list of file-services, modifications to the list will
+	 *         modify the list of file-services.
 	 */
 	public List<FileService> getFileServices() {
 		return fileServices;
 	}
 
 	/**
-	 * @return a list of services.
+	 * @return a list of all the services associated with the file context, this
+	 *         is not a 'live' list.
 	 */
 	public List<Service> getServices() {
-		List<Service> services = new ArrayList<Service>();
-
-		for (FileService service : this.fileServices) {
-			services.add(service);
-		}
-
-		return services;
+		return new ArrayList<Service>(fileServices);
 	}
 
+	/**
+	 * Opens the supplied service using the Context's URI and an empty HashMap
+	 * as arguments.
+	 * 
+	 * @param service
+	 *            the file-service to open.
+	 */
 	public void open(FileService service) {
 		service.open(getURI(), new HashMap<String, String>());
 	}
@@ -78,13 +75,13 @@ public class FileContext extends URIServiceContext {
 	@Override
 	void servicesChanged(Service service, Type type) {
 		if (service instanceof FileService) {
-			if (ServiceContextManager.isServiceFile((FileService)service, getURI())) {
+			if (ServiceContextManager.isServiceFile((FileService) service, getURI())) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
-					getFileServices().add((FileService)service);
+					getFileServices().add((FileService) service);
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getFileServices().remove(service);
 				}
-				
+
 				fireServicesChanged(service, type);
 			}
 		}

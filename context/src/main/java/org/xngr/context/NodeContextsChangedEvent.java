@@ -28,29 +28,43 @@
  */
 package org.xngr.context;
 
-
-
+/**
+ * Event which indications that a node-context has been added or removed to/from
+ * the list.
+ * 
+ * @version $Revision$, $Date$
+ * @author Edwin Dankert <edankert@gmail.com>
+ */
 public class NodeContextsChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
+	/**
+	 * The event type.
+	 */
 	public enum Type {
-    	NODE_CONTEXT_ADDED,
-    	NODE_CONTEXT_REMOVED,
-    }
-    
-    private Type type = null;
+		NODE_CONTEXT_ADDED, NODE_CONTEXT_REMOVED
+	}
 
-    NodeContextsChangedEvent(DocumentContext context, NodeContext source, Type type) {
-        super(context, source);
-        
-        this.type = type;
-    }
+	private Type type = null;
 
-    public Type getType() {
-    	return type;
-    }
+	NodeContextsChangedEvent(DocumentContext context, NodeContext source, Type type) {
+		super(context, source);
 
-    public NodeContext getNodeContext() {
-    	return (NodeContext)getSource();
-    }
+		this.type = type;
+	}
+
+	/**
+	 * @return the type of the event, can be either NODE_CONTEXT_ADDED,
+	 *         NODE_CONTEXT_REMOVED.
+	 */
+	public Type getType() {
+		return type;
+	}
+
+	/**
+	 * @return the node-context described by this event.
+	 */
+	public NodeContext getNodeContext() {
+		return (NodeContext) getSource();
+	}
 }

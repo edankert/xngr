@@ -30,7 +30,8 @@ import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
- * The context for a node object, containing all the services.
+ * The context for a directory object, containing the directory services and
+ * actions.
  * 
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
@@ -38,21 +39,17 @@ import org.xngr.context.ServicesChangedEvent.Type;
 public class DirectoryContext extends URIServiceContext {
 	private List<DirectoryService> services = null;
 
-	/**
-	 * Create a node-context object with a node.
-	 * 
-	 * @param node
-	 *            the associated node.
-	 */
 	DirectoryContext(ServiceContextManager manager, URI uri) {
 		super(manager, uri);
-		
+
 		services = new ArrayList<DirectoryService>();
 	}
 
 	/**
-	 * @return a list of services.
+	 * @return a list of all the services associated with the directory context,
+	 *         this is not a 'live' list.
 	 */
+	@Override
 	public List<Service> getServices() {
 		List<Service> services = new ArrayList<Service>();
 
@@ -64,13 +61,19 @@ public class DirectoryContext extends URIServiceContext {
 	}
 
 	/**
-	 * @return a live-list of services, modifications to the list will modify
-	 *         the list of services.
+	 * @return a live-list of services for the directory-context, modifications
+	 *         to the list will modify the list of directory-services.
 	 */
 	public List<DirectoryService> getDirectoryServices() {
 		return services;
 	}
 
+	/**
+	 * Opens the supplied service using the Context's URI and an empty HashMap
+	 * as arguments.
+	 * 
+	 * @param service the directory-service to open.
+	 */
 	public void open(DirectoryService service) {
 		service.open(getURI(), new HashMap<String, String>());
 	}
