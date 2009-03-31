@@ -55,6 +55,8 @@ public class DefaultAction extends ServiceAction {
 		putValue(MNEMONIC_KEY, new Integer('O'));
 		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Open16.gif")));
 		putValue(SHORT_DESCRIPTION, "Open");
+
+		setEnabled(false);
  	}
 
 	public void setProperties(ServiceContext context, Service service) {

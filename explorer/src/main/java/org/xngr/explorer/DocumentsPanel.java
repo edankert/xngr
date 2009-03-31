@@ -48,13 +48,11 @@ import org.bounce.event.PopupListener;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
-import org.xngr.Service;
 import org.xngr.context.DirectoryContext;
 import org.xngr.context.DocumentContext;
 import org.xngr.context.FileContext;
 import org.xngr.context.NodeContext;
 import org.xngr.context.ServiceContext;
-import org.xngr.explorer.action.DefaultAction;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -165,20 +163,18 @@ public class DocumentsPanel extends TreePanel {
 
 					if (node instanceof DocumentTreeNode) {
 						DocumentsPanel.this.explorer.setSelectedFile(((DocumentTreeNode) node).getFile());
-
-						DocumentsPanel.this.explorer.getDefaultServiceAction().setProperties(((DocumentTreeNode) node).getDocumentContext(), DefaultAction.getService(((DocumentTreeNode) node).getDocumentContext()));
+						DocumentsPanel.this.explorer.setContext(((DocumentTreeNode) node).getDocumentContext());
 					} else if (node instanceof NodeTreeNode) {
-						DocumentsPanel.this.explorer.getDefaultServiceAction().setProperties(((NodeTreeNode) node).getNodeContext(), DefaultAction.getService(((NodeTreeNode) node).getNodeContext()));
+						DocumentsPanel.this.explorer.setContext(((NodeTreeNode) node).getNodeContext());
 					} else if (node instanceof DirectoryTreeNode) {
 						DocumentsPanel.this.explorer.setSelectedFile(((DirectoryTreeNode) node).getFile());
-						DocumentsPanel.this.explorer.getDefaultServiceAction().setProperties(((DirectoryTreeNode) node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode) node).getDirectoryContext()));
+						DocumentsPanel.this.explorer.setContext(((DirectoryTreeNode) node).getDirectoryContext());
 					} else {
 						DocumentsPanel.this.explorer.setSelectedFile(((FileTreeNode) node).getFile());
-
-						DocumentsPanel.this.explorer.getDefaultServiceAction().setProperties(((FileTreeNode) node).getFileContext(), DefaultAction.getService(((FileTreeNode) node).getFileContext()));
+						DocumentsPanel.this.explorer.setContext(((FileTreeNode) node).getFileContext());
 					}
 				} else {
-					DocumentsPanel.this.explorer.getDefaultServiceAction().setProperties((ServiceContext) null, (Service) null);
+					DocumentsPanel.this.explorer.setContext(null);
 				}
 			}
 		});

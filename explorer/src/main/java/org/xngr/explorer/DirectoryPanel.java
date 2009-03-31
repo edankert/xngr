@@ -41,7 +41,6 @@ import javax.swing.tree.TreePath;
 
 import org.bounce.event.PopupListener;
 import org.xngr.context.DirectoryContext;
-import org.xngr.explorer.action.DefaultAction;
 
 public class DirectoryPanel extends TreePanel {
 	private static final long serialVersionUID = 4980416851023659035L;
@@ -91,7 +90,7 @@ public class DirectoryPanel extends TreePanel {
 
 				if (node != null) {
 					folder = ((DirectoryTreeNode)node).getFile();
-					DirectoryPanel.this.explorer.getDefaultServiceAction().setProperties(((DirectoryTreeNode)node).getDirectoryContext(), DefaultAction.getService(((DirectoryTreeNode)node).getDirectoryContext()));
+					DirectoryPanel.this.explorer.setContext(((DirectoryTreeNode)node).getDirectoryContext());
 				}
 
 				DirectoryPanel.this.explorer.setSelectedFile(folder);

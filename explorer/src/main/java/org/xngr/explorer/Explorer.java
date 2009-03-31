@@ -20,7 +20,6 @@
  */
 package org.xngr.explorer;
 
-
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -28,8 +27,13 @@ import java.awt.Toolkit;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.swing.ImageIcon;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -37,11 +41,16 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
+import javax.swing.JSeparator;
 import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import javax.swing.filechooser.FileSystemView;
 
+import org.bounce.MenuUtilities;
+import org.xngr.Action;
 import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
@@ -50,7 +59,9 @@ import org.xngr.context.DirectoryContext;
 import org.xngr.context.DocumentContext;
 import org.xngr.context.FileContext;
 import org.xngr.context.NodeContext;
+import org.xngr.context.ServiceContext;
 import org.xngr.context.ServiceContextManager;
+import org.xngr.explorer.action.ActionAction;
 import org.xngr.explorer.action.DefaultAction;
 import org.xngr.explorer.action.ExitAction;
 import org.xngr.explorer.action.ServiceAction;
@@ -68,6 +79,12 @@ public class Explorer extends View {
 
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
+	private ExitAction exitAction = null;
+	private JMenu fileMenu = null;
+	private JMenu editMenu = null;
+	private JMenu toolsMenu = null;
+	private JMenu helpMenu = null;
+
 	private DirectoryPanel folders = null;
 	private DocumentsPanel documents = null;
 	private JLabel status = null;
@@ -75,6 +92,7 @@ public class Explorer extends View {
 	private WaitGlassPane waitPane = null;
 	private ServiceContextManager manager = null;
 	private DefaultAction defaultServiceAction = null;
+	private ServiceContext context = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -106,7 +124,7 @@ public class Explorer extends View {
 
 		status = new JLabel();
 		statusBar.add(status, BorderLayout.CENTER);
-		
+
 		progress = new JProgressBar();
 		progress.setStringPainted(true);
 		progress.setBorderPainted(true);
@@ -116,7 +134,7 @@ public class Explorer extends View {
 		progressPanel.add(progress, BorderLayout.CENTER);
 
 		statusBar.add(progressPanel, BorderLayout.EAST);
-		
+
 		statusBar.setBorder(new EmptyBorder(0, 2, 0, 0));
 
 		setJMenuBar(createMenuBar());
@@ -235,27 +253,159 @@ public class Explorer extends View {
 		JMenuBar bar = new JMenuBar();
 
 		bar.add(createFileMenu());
-		bar.add(createHelpMenu());
+		bar.add(getEditMenu());
+		bar.add(getToolsMenu());
+		bar.add(getHelpMenu());
 
 		return bar;
 	}
 
-	private JMenu createHelpMenu() {
-		JMenu help = new JMenu("Help");
-		help.setMnemonic('H');
+	private JMenu getHelpMenu() {
+		if (helpMenu == null) {
+			helpMenu = new JMenu("Help");
+			helpMenu.setMnemonic('H');
 
-		help.add(new ShowAboutDialogAction(this));
+			helpMenu.add(new ShowAboutDialogAction(this));
 
-		return help;
+			MenuUtilities.alignMenu(helpMenu);
+		}
+
+		return helpMenu;
 	}
 
 	private JMenu createFileMenu() {
-		JMenu fileMenu = new JMenu("File");
-		fileMenu.setMnemonic('F');
+		if (fileMenu == null) {
+			fileMenu = new JMenu("File");
+			fileMenu.setMnemonic('F');
 
-		fileMenu.add(new JMenuItem(new ExitAction(this)));
+			fileMenu.addMenuListener(new MenuListener() {
+				public void menuCanceled(MenuEvent e) {
+				}
+
+				public void menuSelected(MenuEvent e) {
+					updateFileMenu();
+				}
+
+				public void menuDeselected(MenuEvent e) {
+				}
+			});
+		}
 
 		return fileMenu;
+	}
+	
+	private JMenu getEditMenu() {
+		if (editMenu == null) {
+			editMenu = new JMenu("Edit");
+			editMenu.setMnemonic('E');
+
+			editMenu.addMenuListener(new MenuListener() {
+				public void menuCanceled(MenuEvent e) {
+				}
+
+				public void menuSelected(MenuEvent e) {
+					updateEditMenu();
+				}
+
+				public void menuDeselected(MenuEvent e) {
+				}
+			});
+		}
+
+		return editMenu;
+	}
+
+	private JMenu getToolsMenu() {
+		if (toolsMenu == null) {
+			toolsMenu = new JMenu("Tools");
+			toolsMenu.setMnemonic('T');
+			
+			JMenuItem item = new JMenuItem("Preferences", 'P');
+			item.setEnabled(false);
+			
+			toolsMenu.add(item);
+			
+			MenuUtilities.alignMenu(toolsMenu);
+		}
+
+		return toolsMenu;
+	}
+
+	void setContext(ServiceContext context) {
+		this.context = context;
+		
+		if (context instanceof DocumentContext) {
+			getDefaultServiceAction().setProperties((DocumentContext)context, DefaultAction.getService((DocumentContext)context));
+		} else if (context instanceof NodeContext) {
+			getDefaultServiceAction().setProperties((NodeContext)context, DefaultAction.getService((NodeContext)context));
+		} else if (context instanceof DirectoryContext) {
+			getDefaultServiceAction().setProperties((DirectoryContext)context, DefaultAction.getService((DirectoryContext)context));
+		} else if (context instanceof FileContext){
+			getDefaultServiceAction().setProperties((FileContext)context, DefaultAction.getService((FileContext)context));
+		} else {
+			getDefaultServiceAction().setProperties((FileContext)null, null);
+		}
+	}
+		
+	private void updateFileMenu() {
+		if (fileMenu.getItemCount() > 0) {
+			fileMenu.removeAll();
+		}
+
+		JMenu newMenu = new JMenu("New");
+		newMenu.setMnemonic('N');
+		List<Action> actions = null;
+		
+		if (context != null) {
+			actions = context.getActions();
+		} else {
+			actions = new ArrayList<Action>();
+		}
+
+		if (context != null) {
+			List<JMenuItem> newMenuItems = 
+				createMenuItems(context, getActions(actions, "org.xngr.explorer.action.category.file.new"));
+			for (JMenuItem item : newMenuItems) {
+				newMenu.add(item);
+			}
+		} 
+		
+		if (newMenu.getMenuComponentCount() == 0) {
+			newMenu.setEnabled(false);
+		}
+		
+		fileMenu.add(newMenu);
+		fileMenu.add(createOpenMenu());
+		fileMenu.add(createOpenWithMenu(context));
+		fileMenu.addSeparator();
+		fileMenu.add(createPropertiesMenu(context, actions));
+		fileMenu.addSeparator();
+		fileMenu.add(getExitAction());
+
+		MenuUtilities.alignMenu(fileMenu);
+	}
+
+	private void updateEditMenu() {
+		if (editMenu.getItemCount() > 0) {
+			editMenu.removeAll();
+		}
+		
+		List<Action> actions = null;
+		
+		if (context != null) {
+			actions = context.getActions();
+		} else {
+			actions = new ArrayList<Action>();
+		}
+
+		editMenu.add(createCutMenu(context, actions));
+		editMenu.add(createCopyMenu(context, actions));
+		editMenu.add(createPasteMenu(context, actions));
+		editMenu.add(createDeleteMenu(context, actions));
+		editMenu.addSeparator();
+		editMenu.add(createFindMenu(context, actions));
+
+		MenuUtilities.alignMenu(editMenu);
 	}
 
 	private JToolBar createToolBar() {
@@ -269,103 +419,302 @@ public class Explorer extends View {
 		return toolbar;
 	}
 
-	void fillPopup(JPopupMenu menu, DirectoryTreeNode document) {
-		menu.add(createOpenMenu());
-		menu.add(createOpenWithMenu(document.getDirectoryContext()));
+	void fillPopup(JPopupMenu menu, DirectoryTreeNode node) {
+		DirectoryContext context = node.getDirectoryContext();
+
+		fillPopup(menu, context, createOpenWithMenu(context));
 	}
 
-	/**
-	 * Fills a popupmenu with all element specific actions.
-	 * 
-	 * @param documentsPanel TODO
-	 * @param menu
-	 *            the popup menu.
-	 * @param node
-	 *            the element node.
-	 */
 	void fillPopup(JPopupMenu menu, NodeTreeNode node) {
 		NodeContext context = node.getNodeContext();
-	
-		menu.add(createOpenMenu());
-		menu.add(createOpenWithMenu(context));
+
+		fillPopup(menu, context, createOpenWithMenu(context));
 	}
 
-	void fillPopup(JPopupMenu menu, DocumentTreeNode document) {
-		menu.add(createOpenMenu());
-		menu.add(createOpenWithMenu(document.getDocumentContext()));
+	void fillPopup(JPopupMenu menu, DocumentTreeNode node) {
+		DocumentContext context = node.getDocumentContext();
+
+		fillPopup(menu, context, createOpenWithMenu(context));
 	}
 
-	void fillPopup(JPopupMenu menu, FileTreeNode document) {
-		menu.add(createOpenMenu());
-		menu.add(createOpenWithMenu(document.getFileContext()));
+	void fillPopup(JPopupMenu menu, FileTreeNode node) {
+		FileContext context = node.getFileContext();
+
+		fillPopup(menu, context, createOpenWithMenu(context));
 	}
 
-	JMenuItem createOpenMenu() {
+	private  void fillPopup(JPopupMenu menu, ServiceContext context, JMenuItem openWithMenu) {
+		List<Action> actions = context.getActions();
+
+		JMenuItem newMenu = createNewMenu(context, actions);
+		JMenuItem propertiesMenu = createPropertiesMenu(context, actions);
+		JMenuItem cutMenu = createCutMenu(context, actions);
+		JMenuItem copyMenu = createCopyMenu(context, actions);
+		JMenuItem pasteMenu = createPasteMenu(context, actions);
+		JMenuItem deleteMenu = createDeleteMenu(context, actions);
+		JMenuItem findMenu = createFindMenu(context, actions);
+
+		menu.add(newMenu);
+		menu.add(createOpenMenu());
+		menu.add(openWithMenu);
+		menu.addSeparator();
+
+		for (List<Action> actionList : sortLists(sortActions(actions))) {
+			for (Action action : actionList) {
+				menu.add(new ActionAction(context, action));
+			}
+
+			menu.addSeparator();
+		}
+
+		menu.add(cutMenu);
+		menu.add(copyMenu);
+		menu.add(pasteMenu);
+		menu.add(deleteMenu);
+		menu.addSeparator();
+		menu.add(findMenu);
+		menu.addSeparator();
+		menu.add(propertiesMenu);
+	}
+
+	private JMenuItem createOpenMenu() {
 		return new JMenuItem(getDefaultServiceAction());
 	}
 
-	JMenuItem createOpenWithMenu(NodeContext context) {
+	private JMenuItem createCutMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.cut", "Cut");
+	}
+
+	private JMenuItem createCopyMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.copy", "Copy");
+	}
+
+	private JMenuItem createPasteMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.paste", "Paste");
+	}
+
+	private JMenuItem createDeleteMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.delete", "Delete");
+	}
+
+//	private JMenuItem createSelectAllMenu(ServiceContext context, List<Action> actions) {
+//		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.select-all", "Select All");
+//	}
+
+	private JMenuItem createFindMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.edit.find", "Find");
+	}
+
+	private JMenuItem createNewMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.file.new", "New");
+	}
+
+	private JMenuItem createPropertiesMenu(ServiceContext context, List<Action> actions) {
+		return createMenu(context, actions, "org.xngr.explorer.action.category.file.properties", "Properties");
+	}
+
+	private JMenuItem createMenu(ServiceContext context, List<Action> actions, String category, String name) {
+		List<Action> categoryActions = getActions(actions, category);
+		actions.removeAll(categoryActions);
+
+		return createMenu(context, categoryActions, name);
+	}
+
+	private JMenuItem createMenu(ServiceContext context, List<Action> actions, String name) {
+		JMenuItem menu = null;
+
+		List<JMenuItem> items = createMenuItems(context, actions);
+		
+		if (items.size() > 1) {
+			menu = new JMenu(name);
+
+			for (JMenuItem item : items) {
+				menu.add(item);
+			}
+		} else if (actions.size() == 1) {
+			menu = items.get(0);
+			menu.setName(name);
+		} else {
+			menu = new JMenuItem(name);
+			menu.setEnabled(false);
+		}
+
+		return menu;
+	}
+
+	private List<JMenuItem> createMenuItems(ServiceContext context, List<Action> actions) {
+		List<JMenuItem> menuItems = new ArrayList<JMenuItem>();
+
+		for (Action action : actions) {
+			menuItems.add(new JMenuItem(new ActionAction(context, action)));
+		}
+
+		return menuItems;
+	}
+
+	private List<List<Action>> sortLists(List<List<Action>> lists) {
+		List<List<Action>> sortedLists = new ArrayList<List<Action>>();
+
+		for (List<Action> list : lists) {
+			list.size();
+
+			for (List<Action> sortedList : sortedLists) {
+				if (sortedList.size() < list.size()) {
+					sortedLists.add(sortedLists.indexOf(sortedList), list);
+					break;
+				}
+
+				if (sortedLists.indexOf(sortedList) == sortedList.size() - 1) {
+					sortedLists.add(list);
+				}
+			}
+		}
+
+		return sortedLists;
+	}
+
+	private List<List<Action>> sortActions(List<Action> actions) {
+		List<List<Action>> sortedActions = new ArrayList<List<Action>>();
+
+		for (Action action : actions) {
+			List<Action> list = findActionList(sortedActions, (String) getProperties(action).get("org.xngr.explorer.action.category"));
+
+			if (list == null) {
+				list = new ArrayList<Action>();
+				sortedActions.add(list);
+			}
+
+			list.add(action);
+		}
+
+		return sortedActions;
+	}
+
+	private List<Action> findActionList(List<List<Action>> actions, String category) {
+
+		for (List<Action> list : actions) {
+			if (category == null) {
+				if (getProperties(list.get(0)).get("org.xngr.explorer.action.category") == null) {
+					return list;
+				}
+			} else if (category.equals(getProperties(list.get(0)).get("org.xngr.explorer.action.category"))) {
+				return list;
+			}
+		}
+
+		return null;
+	}
+
+	private List<Action> getActions(List<Action> actions, String category) {
+		List<Action> categoryActions = new ArrayList<Action>();
+		for (Action action : actions) {
+			if (category.equals(getProperties(action).get("org.xngr.explorer.action.category"))) {
+				categoryActions.add(action);
+			}
+		}
+
+		return categoryActions;
+	}
+
+	private Map<String, Object> getProperties(Action action) {
+		Map<String, Object> properties = action.getProperties();
+
+		if (properties == null) {
+			properties = new HashMap<String, Object>();
+		}
+
+		return properties;
+	}
+
+	JMenuItem createOpenWithMenu(ServiceContext context) {
 		JMenu menu = new JMenu("Open with");
-	
+		List<JComponent> items = null;
+
+		if (context instanceof NodeContext) {
+			items = createOpenWithItems((NodeContext)context);
+		} else if (context instanceof DirectoryContext) {
+			items = createOpenWithItems((DirectoryContext)context);
+		} else if (context instanceof DocumentContext) {
+			items = createOpenWithItems((DocumentContext)context);
+		} else if (context instanceof FileContext) {
+			items = createOpenWithItems((FileContext)context);
+		} else {
+			items = createOpenWithItems((DocumentContext)null);
+		}
+		
+		for (JComponent item : items) {
+			menu.add(item);
+		}
+		
+		if (menu.getMenuComponentCount() == 0) {
+			menu.setEnabled(false);
+		}
+		
+		return menu;
+	}
+
+	private List<JComponent> createOpenWithItems(NodeContext context) {
+		List<JComponent> items = new ArrayList<JComponent>();
+		
 		if (context != null) {
 			for (NodeService service : context.getNodeServices()) {
-				// ED: Cache the actions and the menu items!
-				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
-				menu.add(item);
+				items.add(new JMenuItem(new ServiceAction(context, service)));
 			}
 		}
-	
-		return menu;
+
+		return items;
 	}
 
-	JMenuItem createOpenWithMenu(DocumentContext context) {
-		JMenu menu = new JMenu("Open with");
-	
+	private List<JComponent> createOpenWithItems(DocumentContext context) {
+		List<JComponent> items = new ArrayList<JComponent>();
+
 		if (context != null) {
 			for (DocumentService service : context.getDocumentServices()) {
-				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
-				menu.add(item);
+				items.add(new JMenuItem(new ServiceAction(context, service)));
 			}
-			
+
 			if (context.getFileServices().size() > 0 && context.getDocumentServices().size() > 0) {
-				menu.addSeparator();
+				items.add(new JSeparator());
 			}
-			
+
 			for (FileService service : context.getFileServices()) {
-				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
-				menu.add(item);
+				items.add(new JMenuItem(new ServiceAction(context, service)));
 			}
 		}
-	
-		return menu;
-	}
 
-	JMenuItem createOpenWithMenu(FileContext context) {
-		JMenu menu = new JMenu("Open with");
+		return items;
+	}
 	
+	private List<JComponent> createOpenWithItems(FileContext context) {
+		List<JComponent> items = new ArrayList<JComponent>();
+
 		if (context != null) {
 			for (FileService service : context.getFileServices()) {
-				// ED: Cache the actions and the menu items!
-				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
-				menu.add(item);
+				items.add(new JMenuItem(new ServiceAction(context, service)));
 			}
 		}
-	
-		return menu;
+
+		return items;
 	}
 
-	JMenuItem createOpenWithMenu(DirectoryContext context) {
-		JMenu menu = new JMenu("Open with");
-	
+	private List<JComponent> createOpenWithItems(DirectoryContext context) {
+		List<JComponent> items = new ArrayList<JComponent>();
+
 		if (context != null) {
 			for (DirectoryService service : context.getDirectoryServices()) {
-				// ED: Cache the actions and the menu items!
-				JMenuItem item = new JMenuItem(new ServiceAction(context, service));
-				menu.add(item);
+				items.add(new JMenuItem(new ServiceAction(context, service)));
 			}
 		}
-	
-		return menu;
+
+		return items;
+	}
+
+	private ExitAction getExitAction() {
+		if (exitAction == null) {
+			exitAction = new ExitAction(this);
+		}
+		
+		return exitAction;
 	}
 
 	private class WaitGlassPane extends JPanel {
