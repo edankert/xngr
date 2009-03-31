@@ -77,11 +77,13 @@ public interface Action {
 	public Map<String, String> getArguments();
 
 	/**
-	 * Categories can be used to group actions logically together. Different
-	 * implementations will more than likely specify different
-	 * action-categories.
+	 * Specify properties to associate the action with application specific
+	 * functionality. For instance an application could provide a property to
+	 * place the action at a certain place in a menu, or to provide
+	 * key-shortcuts, etc.
 	 * 
-	 * @return a category identifier that the action belongs to.
+	 * @return the properties to associate the action with application specific
+	 *         functionality.
 	 */
-	public String getCategory();
+	public Map<String, Object> getProperties();
 }
