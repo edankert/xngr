@@ -363,7 +363,7 @@ public class Explorer extends View {
 		List<Action> actions = null;
 
 		if (context != null) {
-			actions = context.getActions();
+			actions = new ArrayList<Action>(context.getActions());
 		} else {
 			actions = new ArrayList<Action>();
 		}
@@ -390,7 +390,7 @@ public class Explorer extends View {
 		List<Action> actions = null;
 
 		if (context != null) {
-			actions = context.getActions();
+			actions = new ArrayList<Action>(context.getActions());
 		} else {
 			actions = new ArrayList<Action>();
 		}

@@ -23,9 +23,11 @@ package org.xngr.explorer;
 
 import java.net.URI;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
@@ -55,8 +57,22 @@ public class TestMain {
 		
 		Main main = new Main();
 		main.init(manager);
+		DocumentServiceImpl documentService = new DocumentServiceImpl();
+		Action documentCutAction = new GenericAction(documentService, "Cut");
+		documentCutAction.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.edit.cut");
+
+		Action documentGenericAction = new GenericAction(documentService, "Generic");
+		Action documentGenericAction2 = new GenericAction(documentService, "Generic-2");
+		documentGenericAction2.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.generic");
+		Action documentGenericAction3 = new GenericAction(documentService, "Generic-3");
+		documentGenericAction3.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.generic");
 		
-		manager.add(new DocumentServiceImpl());
+		manager.add(documentService);
+		manager.add(documentGenericAction3);
+		manager.add(documentCutAction);
+		manager.add(documentGenericAction);
+		manager.add(documentGenericAction2);
+		
 		manager.add(new SchemaDocumentServiceImpl());
 		manager.add(new SchemaElementServiceImpl());
 		manager.add(new SchemaAttributeServiceImpl());
@@ -316,6 +332,56 @@ public class TestMain {
 		}
 		public void add(Action action) {
 			super.add(action);
+		}
+	}
+
+	private static class GenericAction implements Action {
+		private Service service = null;
+		private String name = null;
+		private Map<String, String> arguments = null;
+		private Map<String, Object> properties = null;
+
+		public GenericAction(Service service, String name) {
+			this.service = service;
+			this.name = name;
+			
+			arguments = new HashMap<String, String>();
+			properties = new HashMap<String, Object>();
+		}
+
+		public Map<String, String> getArguments() {
+			// TODO Auto-generated method stub
+			return arguments;
+		}
+
+		public String getDescription() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public Icon getIcon() {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		public String getIdentifier() {
+			// TODO Auto-generated method stub
+			return "org.xngr.service."+getName();
+		}
+
+		public String getName() {
+			// TODO Auto-generated method stub
+			return name;
+		}
+
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return properties;
+		}
+
+		public Service getService() {
+			// TODO Auto-generated method stub
+			return service;
 		}
 	}
 } 

@@ -43,7 +43,7 @@ public class MenuUtils {
 	}
 
 	private static void fillPopup(Explorer explorer, JPopupMenu menu, ServiceContext context, JMenuItem openWithMenu) {
-		List<Action> actions = context.getActions();
+		List<Action> actions = new ArrayList<Action>(context.getActions());
 
 		JMenuItem newMenu = createNewMenu(context, actions);
 		JMenuItem propertiesMenu = createPropertiesMenu(context, actions);
@@ -58,7 +58,7 @@ public class MenuUtils {
 		menu.add(openWithMenu);
 		menu.addSeparator();
 
-		for (List<Action> actionList : sortLists(sortActions(actions))) {
+		for (List<Action> actionList : sortListsBySize(sortActions(actions))) {
 			for (Action action : actionList) {
 				menu.add(new ActionAction(context, action));
 			}
@@ -154,25 +154,28 @@ public class MenuUtils {
 		return menuItems;
 	}
 
-	private static List<List<Action>> sortLists(List<List<Action>> lists) {
+	private static List<List<Action>> sortListsBySize(List<List<Action>> lists) {
 		List<List<Action>> sortedLists = new ArrayList<List<Action>>();
 
 		for (List<Action> list : lists) {
-			list.size();
-
-			for (List<Action> sortedList : sortedLists) {
-				if (sortedList.size() < list.size()) {
-					sortedLists.add(sortedLists.indexOf(sortedList), list);
-					break;
-				}
-
-				if (sortedLists.indexOf(sortedList) == sortedList.size() - 1) {
-					sortedLists.add(list);
-				}
-			}
+			sortedLists.add(getIndex(sortedLists, list.size()), list);
 		}
 
 		return sortedLists;
+	}
+	
+	private static int getIndex(List<List<Action>> sortedLists, int size) {
+		int index = 0;
+		
+		for (List<Action> sortedList : sortedLists) {
+			if (sortedList.size() < size) {
+				break;
+			}
+			
+			index++;
+		}
+		
+		return index;
 	}
 
 	private static List<List<Action>> sortActions(List<Action> actions) {
