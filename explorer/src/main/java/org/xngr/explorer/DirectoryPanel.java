@@ -41,6 +41,7 @@ import javax.swing.tree.TreePath;
 
 import org.bounce.event.PopupListener;
 import org.xngr.context.DirectoryContext;
+import org.xngr.explorer.utils.MenuUtils;
 
 public class DirectoryPanel extends TreePanel {
 	private static final long serialVersionUID = 4980416851023659035L;
@@ -109,7 +110,7 @@ public class DirectoryPanel extends TreePanel {
 						popup.removeAll();
 
 						if (node instanceof DirectoryTreeNode) {
-							DirectoryPanel.this.explorer.fillPopup(popup, (DirectoryTreeNode)node);
+							MenuUtils.fillPopup(DirectoryPanel.this.explorer, popup, ((DirectoryTreeNode)node).getDirectoryContext());
 						}
 
 						// Show the popup for the specific node.

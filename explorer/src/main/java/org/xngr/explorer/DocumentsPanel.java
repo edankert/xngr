@@ -53,6 +53,7 @@ import org.xngr.context.DocumentContext;
 import org.xngr.context.FileContext;
 import org.xngr.context.NodeContext;
 import org.xngr.context.ServiceContext;
+import org.xngr.explorer.utils.MenuUtils;
 
 /**
  * The documents panel, allows for adding and removing exchanger documents also
@@ -133,13 +134,13 @@ public class DocumentsPanel extends TreePanel {
 						popup.removeAll();
 
 						if (node instanceof NodeTreeNode) {
-							DocumentsPanel.this.explorer.fillPopup(popup, (NodeTreeNode) node);
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((NodeTreeNode)node).getNodeContext());
 						} else if (node instanceof DocumentTreeNode) {
-							DocumentsPanel.this.explorer.fillPopup(popup, (DocumentTreeNode) node);
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DocumentTreeNode)node).getDocumentContext());
 						} else if (node instanceof DirectoryTreeNode) {
-							DocumentsPanel.this.explorer.fillPopup(popup, (DirectoryTreeNode) node);
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DirectoryTreeNode)node).getDirectoryContext());
 						} else if (node instanceof FileTreeNode) {
-							DocumentsPanel.this.explorer.fillPopup(popup, (FileTreeNode) node);
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((FileTreeNode)node).getFileContext());
 						}
 
 						// Show the popup for the specific node.
