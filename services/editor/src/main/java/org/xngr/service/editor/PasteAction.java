@@ -55,7 +55,7 @@ import javax.swing.ImageIcon;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'P'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_V, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Paste16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Paste16.gif")));
 		putValue( SHORT_DESCRIPTION, "Paste");
 
 		this.editor = editor;

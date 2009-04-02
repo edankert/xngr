@@ -54,7 +54,7 @@ import javax.swing.ImageIcon;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'T'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_T, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Tag16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Tag16.gif")));
 		putValue( SHORT_DESCRIPTION, "Tag...");
 
 		this.editor = editor;

@@ -55,7 +55,7 @@ public class CollapseAllAction extends AbstractAction {
 
 		putValue(MNEMONIC_KEY, new Integer('C'));
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_MASK, false));
-		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/browser/icons/CollapseAll.gif")));
+		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/service/viewer/icons/CollapseAll.gif")));
 		putValue(SHORT_DESCRIPTION, "Collapses All Nodes");
 
 		this.viewer = viewer;

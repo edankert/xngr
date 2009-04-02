@@ -53,7 +53,7 @@ import javax.swing.KeyStroke;
 		
 //		putValue( MNEMONIC_KEY, new Integer( 'n'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_TAB, 0, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Indent16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Indent16.gif")));
 		putValue( SHORT_DESCRIPTION, "Indent");
 
 		this.editor = editor;

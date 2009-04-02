@@ -54,7 +54,7 @@ import javax.swing.ImageIcon;
 		
 //		putValue( MNEMONIC_KEY, new Integer( 'n'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_TAB, InputEvent.SHIFT_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Unindent16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Unindent16.gif")));
 		putValue( SHORT_DESCRIPTION, "Unindent");
 
 		this.editor = editor;

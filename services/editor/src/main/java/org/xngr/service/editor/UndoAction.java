@@ -55,7 +55,7 @@ import javax.swing.KeyStroke;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'U'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_Z, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Undo16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Undo16.gif")));
 		putValue( SHORT_DESCRIPTION, "Undo");
 
 		this.editor = editor;

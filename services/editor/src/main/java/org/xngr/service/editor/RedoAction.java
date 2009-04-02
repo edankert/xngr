@@ -55,7 +55,7 @@ import javax.swing.KeyStroke;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'R'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_Y, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Redo16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Redo16.gif")));
 		putValue( SHORT_DESCRIPTION, "Redo");
 
 		this.editor = editor;

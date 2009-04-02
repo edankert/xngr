@@ -57,7 +57,7 @@ import javax.swing.KeyStroke;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'N'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_F3, 0, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/FindAgain16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/FindAgain16.gif")));
 		putValue( SHORT_DESCRIPTION, "Find Next");
 
 		this.editor = editor;

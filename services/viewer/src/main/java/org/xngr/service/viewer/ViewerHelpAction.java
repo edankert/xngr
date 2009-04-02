@@ -52,7 +52,7 @@ import org.bounce.util.BrowserLauncher;
 
 	 	putValue(MNEMONIC_KEY, new Integer('H'));
 	 	putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0, false));
-	 	putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/browser/icons/Help16.gif")));
+	 	putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/service/viewer/icons/Help16.gif")));
 	 	putValue(SHORT_DESCRIPTION, "Help");
  	}
  	

@@ -34,6 +34,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.List;
 
 import javax.swing.Action;
@@ -66,12 +67,13 @@ import javax.xml.xpath.XPathFactory;
 
 import org.bounce.MenuUtilities;
 import org.bounce.event.DoubleClickListener;
-import org.bounce.image.ImageLoader;
 import org.bounce.util.URIUtils;
 import org.bounce.viewer.xml.DOMNodeTree;
 import org.bounce.viewer.xml.NodeTreeNode;
 import org.bounce.viewer.xml.ScannerUtils;
 import org.bounce.xml.NamespaceContextMap;
+import org.osgi.framework.BundleActivator;
+import org.osgi.framework.BundleContext;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
@@ -80,7 +82,8 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.Text;
-import org.xngr.service.viewer.properties.ViewerProperties;
+import org.xngr.DocumentService;
+import org.xngr.NodeService;
 
 /**
  * The viewer for a eXchaNGeR document. This gives a tree view of an XML
@@ -89,11 +92,11 @@ import org.xngr.service.viewer.properties.ViewerProperties;
  * @version $Revision: 1.11 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class Viewer extends JFrame {
+public class Viewer extends JFrame implements BundleActivator {
 
 	private static final long serialVersionUID = -7411798861600630936L;
 
-	private static final ImageIcon ICON = ImageLoader.get().getImage("/org/xngr/browser/icons/ViewerIcon.gif");
+	private static final ImageIcon ICON = new ImageIcon(Viewer.class.getResource("/org/xngr/service/viewer/icons/ViewerIcon.gif"));
 	private DOMNodeTree tree = null;
 
 	private JTextField universalNameField = null;
@@ -107,8 +110,8 @@ public class Viewer extends JFrame {
 	private JCheckBoxMenuItem showValuesItem = null;
 	private JCheckBoxMenuItem showCommentsItem = null;
 
-	private Document document = null;
-	private ViewerProperties properties = null;
+	private Node node = null;
+//	private ViewerProperties properties = null;
 
 	private JComboBox xpath = null;
 
@@ -118,13 +121,12 @@ public class Viewer extends JFrame {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Viewer(ViewerProperties props, Document document) {
+	public Viewer(Node node) {
 
 		setIconImage(ICON.getImage());
-		setTitle("eXchaNGeR - " + URIUtils.getName(URIUtils.createURI(document.getDocumentURI())));
+		setTitle("eXchaNGeR - " + URIUtils.getName(URIUtils.createURI(node.getBaseURI())));
 
-		this.document = document;
-		this.properties = props;
+		this.node = node;
 
 		JMenuBar menu = new JMenuBar();
 
@@ -158,12 +160,12 @@ public class Viewer extends JFrame {
 		showMenu.setMnemonic('S');
 		viewMenu.add(showMenu);
 
-		showAttributesItem = new JCheckBoxMenuItem("Attributes", properties.isShowAttributes());
+		showAttributesItem = new JCheckBoxMenuItem("Attributes", true);
 		showMenu.add(showAttributesItem);
 		showAttributesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-				properties.showAttributes(showAttributesItem.isSelected());
+//				properties.showAttributes(showAttributesItem.isSelected());
 
 				if (showAttributesItem.isSelected()) {
 					attributesLabel.setText("ATT");
@@ -178,12 +180,12 @@ public class Viewer extends JFrame {
 			}
 		});
 
-		showNamespacesItem = new JCheckBoxMenuItem("Namespaces", properties.isShowNamespaces());
+		showNamespacesItem = new JCheckBoxMenuItem("Namespaces", true);
 		showMenu.add(showNamespacesItem);
 		showNamespacesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-				properties.showNamespaces(showNamespacesItem.isSelected());
+//				properties.showNamespaces(showNamespacesItem.isSelected());
 
 				if (showNamespacesItem.isSelected()) {
 					namespacesLabel.setText("NS");
@@ -198,12 +200,12 @@ public class Viewer extends JFrame {
 			}
 		});
 
-		showValuesItem = new JCheckBoxMenuItem("Values", properties.isShowValues());
+		showValuesItem = new JCheckBoxMenuItem("Values", true);
 		showMenu.add(showValuesItem);
 		showValuesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-				properties.showValues(showValuesItem.isSelected());
+//				properties.showValues(showValuesItem.isSelected());
 
 				if (showValuesItem.isSelected()) {
 					valuesLabel.setText("VAL");
@@ -218,12 +220,12 @@ public class Viewer extends JFrame {
 			}
 		});
 
-		showCommentsItem = new JCheckBoxMenuItem("Comments", properties.isShowComments());
+		showCommentsItem = new JCheckBoxMenuItem("Comments", true);
 		showMenu.add(showCommentsItem);
 		showCommentsItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-				properties.showComments(showCommentsItem.isSelected());
+//				properties.showComments(showCommentsItem.isSelected());
 
 				if (showCommentsItem.isSelected()) {
 					commentsLabel.setText("COM");
@@ -260,7 +262,7 @@ public class Viewer extends JFrame {
 		// <<< Help menu
 
 		try {
-			tree = new DOMNodeTree(document.getDocumentElement());
+			tree = new DOMNodeTree(node);
 		} catch (Exception e) {
 			e.printStackTrace();
 			// should not happen
@@ -361,7 +363,7 @@ public class Viewer extends JFrame {
 			}
 		});
 
-		xpath.setFont(getFont().deriveFont(Font.PLAIN, 12));
+		xpath.setFont(xpath.getFont().deriveFont(Font.PLAIN, 12));
 		// xpath.setPreferredSize(new Dimension(100, 19));
 		xpath.setEditable(true);
 		setXPaths();
@@ -407,16 +409,16 @@ public class Viewer extends JFrame {
 
 		tree.expand(3);
 
-		setSize(properties.getDimension());
-		setLocation(properties.getPosition());
+		setSize(600, 400);
+//		setLocation(properties.getPosition());
 	}
 
 	/**
 	 * Closes the Viewer frame.
 	 */
 	public void close() {
-		properties.setDimension(getSize());
-		properties.setPosition(getLocation());
+//		properties.setDimension(getSize());
+//		properties.setPosition(getLocation());
 
 		dispose();
 	}
@@ -498,7 +500,7 @@ public class Viewer extends JFrame {
 			}
 
 			tree.setSelectionPaths(paths.toArray(new TreePath[] {}));
-			properties.addXPath(xpathString);
+//			properties.addXPath(xpathString);
 
 			setXPaths();
 
@@ -513,11 +515,11 @@ public class Viewer extends JFrame {
 			xpath.removeAllItems();
 		}
 
-		List<String> xpaths = properties.getXPaths();
-
-		for (int i = 0; i < xpaths.size(); i++) {
-			xpath.addItem(xpaths.get(i));
-		}
+//		List<String> xpaths = properties.getXPaths();
+//
+//		for (int i = 0; i < xpaths.size(); i++) {
+//			xpath.addItem(xpaths.get(i));
+//		}
 	}
 
 	private static String getXPath(Node node) {
@@ -563,11 +565,11 @@ public class Viewer extends JFrame {
         XPathFactory xpathFactory = XPathFactory.newInstance("http://java.sun.com/jaxp/xpath/dom");
 
         XPath xpath = xpathFactory.newXPath();
-        xpath.setNamespaceContext(getNamespaceContext(document.getDocumentElement()));
+        xpath.setNamespaceContext(getNamespaceContext(node));
 
         XPathExpression expression = xpath.compile(path);
 
-        Object list = expression.evaluate(document, XPathConstants.NODESET);
+        Object list = expression.evaluate(node, XPathConstants.NODESET);
 
         for (int i = 0; i < ((NodeList)list).getLength(); i++) {
             nodes.add(((NodeList)list).item(i));
@@ -576,8 +578,18 @@ public class Viewer extends JFrame {
         return nodes;
  	}
  	
-	private static NamespaceContext getNamespaceContext(Element element) {
-		NamedNodeMap attributes = element.getAttributes();
+	private static NamespaceContext getNamespaceContext(Node node) {
+		Element root = null;
+		
+		if (node instanceof Document) {
+			root = ((Document)node).getDocumentElement();
+		} else {
+			if (node.getOwnerDocument() != null) {
+				root = node.getOwnerDocument().getDocumentElement();
+			}
+		}
+		
+		NamedNodeMap attributes = root.getAttributes();
 		NamespaceContextMap map = new NamespaceContextMap(); 
 
 		for (int i = 0; i < attributes.getLength(); i++) {
@@ -585,11 +597,25 @@ public class Viewer extends JFrame {
 			String prefix = attribute.getPrefix();
 
 			if (prefix != null && prefix.length() > 0 && "xmlns".equals(prefix)) {
-				System.out.println("adding: "+ScannerUtils.getName(attribute) + ", "+attribute.getValue());
 				map.put(ScannerUtils.getName(attribute), attribute.getValue());
 			}
 		}
 		
 		return map;
+	}
+	
+	public void start(BundleContext context) throws Exception {
+		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
+
+		DocumentService service = new ViewerDocumentService();
+		context.registerService(DocumentService.class.getName(), service, new Hashtable<Object, Object>());
+		
+		NodeService nodeService = new ViewerNodeService();
+		context.registerService(NodeService.class.getName(), nodeService, new Hashtable<Object, Object>());
+		
+		System.out.println("Service registered: Viewer Service");
+	}
+
+	public void stop(BundleContext arg0) throws Exception {
 	}
 }

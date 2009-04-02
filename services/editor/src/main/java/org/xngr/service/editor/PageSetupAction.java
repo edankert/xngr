@@ -46,7 +46,7 @@ import javax.swing.ImageIcon;
 		super( "Page Setup");
 		
 		putValue( MNEMONIC_KEY, new Integer( 'u'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/PageSetup16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/PageSetup16.gif")));
 		putValue( SHORT_DESCRIPTION, "Page Setup");
  	}
  	

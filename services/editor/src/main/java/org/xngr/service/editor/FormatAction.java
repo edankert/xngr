@@ -54,7 +54,7 @@ import org.xml.sax.SAXParseException;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'F'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_F4, 0, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Format16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Format16.gif")));
 		putValue( SHORT_DESCRIPTION, "Format");
 		
 		this.editor = editor;

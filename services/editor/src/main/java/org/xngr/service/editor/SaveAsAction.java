@@ -57,7 +57,7 @@ import org.bounce.util.URIUtils;
  		super( "Save As...");
 
 		putValue( MNEMONIC_KEY, new Integer( 'A'));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/SaveAs16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/SaveAs16.gif")));
 		putValue( SHORT_DESCRIPTION, "Save Document As...");
 
 		this.editor = editor;

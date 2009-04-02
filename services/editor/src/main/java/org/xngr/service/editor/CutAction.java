@@ -55,9 +55,9 @@ import javax.swing.ImageIcon;
 		
 		putValue( MNEMONIC_KEY, new Integer( 't'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_X, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Cut16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Cut16.gif")));
 		putValue( SHORT_DESCRIPTION, "Cut");
-//		putValue( ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Cut24.gif")));
+//		putValue( ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Cut24.gif")));
 
 		this.editor = editor;
  	}

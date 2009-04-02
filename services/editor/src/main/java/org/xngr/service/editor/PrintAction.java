@@ -56,7 +56,7 @@ import javax.swing.JOptionPane;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'P'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_P, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Print16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Print16.gif")));
 		putValue( SHORT_DESCRIPTION, "Print");
 		
 		this.parent = parent;

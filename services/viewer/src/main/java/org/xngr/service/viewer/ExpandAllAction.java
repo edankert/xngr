@@ -55,7 +55,7 @@ public class ExpandAllAction extends AbstractAction {
 
 		putValue(MNEMONIC_KEY, new Integer('E'));
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_MASK, false));
-		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/browser/icons/ExpandAll.gif")));
+		putValue(SMALL_ICON, new ImageIcon(getClass().getResource("/org/xngr/service/viewer/icons/ExpandAll.gif")));
 		putValue(SHORT_DESCRIPTION, "Expand All Nodes");
 
 		this.viewer = viewer;

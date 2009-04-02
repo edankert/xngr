@@ -56,7 +56,7 @@ import javax.swing.ImageIcon;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'C'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_C, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Copy16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Copy16.gif")));
 		putValue( SHORT_DESCRIPTION, "Copy");
 
 		this.editor = editor;

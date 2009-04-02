@@ -53,7 +53,7 @@ import javax.swing.ImageIcon;
 		
 		putValue( MNEMONIC_KEY, new Integer( 'm'));
 		putValue( ACCELERATOR_KEY, KeyStroke.getKeyStroke( KeyEvent.VK_K, InputEvent.CTRL_MASK, false));
-		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/browser/icons/Comment16.gif")));
+		putValue( SMALL_ICON, new ImageIcon( getClass().getResource( "/org/xngr/service/editor/icons/Comment16.gif")));
 		putValue( SHORT_DESCRIPTION, "Comment");
 
 		this.editor = editor;
