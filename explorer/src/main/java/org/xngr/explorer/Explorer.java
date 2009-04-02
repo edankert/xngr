@@ -22,11 +22,10 @@ package org.xngr.explorer;
 
 import java.awt.BorderLayout;
 import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Toolkit;
 import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.io.File;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -78,13 +77,17 @@ public class Explorer extends View {
 	private JMenu toolsMenu = null;
 	private JMenu helpMenu = null;
 
-	private DirectoryPanel folders = null;
+	private Properties properties = null;
+	private DirectoryPanel directories = null;
 	private DocumentsPanel documents = null;
 	private JLabel status = null;
 	private JProgressBar progress = null;
 	private WaitGlassPane waitPane = null;
 	private ServiceContextManager manager = null;
 	private ServiceContext context = null;
+	
+	private File selectedFile = null;
+	private JSplitPane splitPane = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -96,21 +99,22 @@ public class Explorer extends View {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Explorer(ServiceContextManager manager) {
+	public Explorer(ServiceContextManager manager, Properties properties) {
 		super();
 
 		setTitle("Explorer");
 		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
 		this.manager = manager;
+		this.properties = properties;
 
-		folders = new DirectoryPanel(this);
+		directories = new DirectoryPanel(this);
 		documents = new DocumentsPanel(this);
 
 		JPanel main = new JPanel(new BorderLayout());
 
-		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, folders, documents);
-		// splitPane.setDividerLocation( properties.getDividerLocation());
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, directories, documents);
+		splitPane.setDividerLocation(properties.getDividerLocation());
 
 		JPanel statusBar = new JPanel(new BorderLayout(2, 0));
 
@@ -140,12 +144,10 @@ public class Explorer extends View {
 		waitPane = new WaitGlassPane();
 		setGlassPane(waitPane);
 
-		setSize(600, 400);
-		Toolkit toolkit = Toolkit.getDefaultToolkit();
-		Dimension screenSize = toolkit.getScreenSize();
+		setSize(properties.getSize());
 
 		// Set the new frame location
-		setLocation((screenSize.width - getWidth()) / 2, (screenSize.height - getHeight()) / 2);
+		setLocation(properties.getLocation());
 
 		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 	}
@@ -165,7 +167,7 @@ public class Explorer extends View {
 	 * @return the categories panel
 	 */
 	public DirectoryPanel getFolderPanel() {
-		return folders;
+		return directories;
 	}
 
 	/**
@@ -175,6 +177,8 @@ public class Explorer extends View {
 	 *            the current selected file.
 	 */
 	public void setSelectedFile(File file) {
+		selectedFile = file;
+		
 		if (file != null) {
 			setTitle("Explorer - " + file);
 		} else {
@@ -188,6 +192,20 @@ public class Explorer extends View {
 	 * @return true when the close was successfull
 	 */
 	public void close() {
+		properties.setSize(getSize());
+		properties.setLocation(getLocation());
+		properties.setDividerLocation(splitPane.getDividerLocation());
+
+		try {
+			if (selectedFile != null) {
+				properties.setURI(selectedFile.toURI());
+			}
+		} catch (URISyntaxException e) {
+			e.printStackTrace();
+		}
+		
+		properties.flush();
+
 		setVisible(false);
 		dispose();
 	}
