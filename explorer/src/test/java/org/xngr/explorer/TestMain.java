@@ -43,6 +43,7 @@ import org.xngr.DocumentService;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServiceContextManager;
+import org.xngr.service.viewer.ViewerNodeService;
 
 /**
  * The main class, used to start the browser application.
@@ -56,7 +57,7 @@ public class TestMain {
 		DummyServiceContextManager manager = new DummyServiceContextManager();
 		
 		Main main = new Main();
-		main.init(manager);
+		main.init(manager, new Properties(null));
 		DocumentServiceImpl documentService = new DocumentServiceImpl();
 		Action documentCutAction = new GenericAction(documentService, "Cut");
 		documentCutAction.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.edit.cut");
@@ -67,11 +68,26 @@ public class TestMain {
 		Action documentGenericAction3 = new GenericAction(documentService, "Generic-3");
 		documentGenericAction3.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.generic");
 		
+		Service editorService = new DocumentServiceImpl();
+		Action editAction = new GenericAction(editorService, "Edit");
+
+		Service viewerDocumentService = new DocumentServiceImpl();
+		Action viewDocumentAction = new GenericAction(viewerDocumentService, "View");
+
+		Service viewerNodeService = new ViewerNodeService();
+		Action viewNodeAction = new GenericAction(viewerNodeService, "View");
+
 		manager.add(documentService);
 		manager.add(documentGenericAction3);
 		manager.add(documentCutAction);
 		manager.add(documentGenericAction);
 		manager.add(documentGenericAction2);
+		manager.add(editorService);
+		manager.add(editAction);
+		manager.add(viewerDocumentService);
+		manager.add(viewDocumentAction);
+		manager.add(viewerNodeService);
+		manager.add(viewNodeAction);
 		
 		manager.add(new SchemaDocumentServiceImpl());
 		manager.add(new SchemaElementServiceImpl());
