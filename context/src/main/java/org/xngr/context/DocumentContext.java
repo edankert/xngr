@@ -74,7 +74,7 @@ public class DocumentContext extends FileContext {
 
 		for (Service service : manager.getServices()) {
 			if (service instanceof DocumentService && isServiceDocument((DocumentService) service, name)) {
-				services.add((DocumentService) service);
+				addDocumentService((DocumentService) service);
 			} else if (service instanceof NodeService && isServiceDocument((NodeService) service, name)) {
 				nodeServices.add((NodeService) service);
 			}
@@ -179,7 +179,7 @@ public class DocumentContext extends FileContext {
 				for (NodeService service : nodeServices) {
 					// add all the generic services
 					if (service.getXPathExpression() == null) {
-						context.getNodeServices().add(service);
+						addNodeService(context, service);
 					}
 				}
 			}
@@ -236,7 +236,7 @@ public class DocumentContext extends FileContext {
 				contexts.add(context);
 			}
 
-			context.getNodeServices().add(service);
+			addNodeService(context, service);
 		}
 	}
 
@@ -256,7 +256,7 @@ public class DocumentContext extends FileContext {
 
 					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
 				} else {
-					context.getNodeServices().add(service);
+					addNodeService(context, service);
 					context.getActions().addAll(getServiceContextManager().getActions(service));
 
 					context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
@@ -353,7 +353,7 @@ public class DocumentContext extends FileContext {
 		} else if (service instanceof DocumentService) {
 			if (isServiceDocument((DocumentService) service, name)) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
-					getDocumentServices().add((DocumentService) service);
+					addDocumentService((DocumentService) service);
 					getActions().addAll(getServiceContextManager().getActions(service));
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getDocumentServices().remove(service);
@@ -381,6 +381,25 @@ public class DocumentContext extends FileContext {
 
 				fireServicesChanged(service, type);
 			}
+		}
+	}
+
+	private void addDocumentService(DocumentService service) {
+		if (((DocumentService)service).getRootElementNames() != null) {
+			// TODO maybe sort by number of root names, the less the better?
+			// add to the beginning of the list
+			getDocumentServices().add(0, (DocumentService)service);
+		} else {
+			getDocumentServices().add((DocumentService)service);
+		}
+	}
+
+	private static void addNodeService(NodeContext context, NodeService service) {
+		if (((NodeService)service).getXPathExpression() != null) {
+			// add to the beginning of the list
+			context.getNodeServices().add(0, (NodeService)service);
+		} else {
+			context.getNodeServices().add((NodeService)service);
 		}
 	}
 

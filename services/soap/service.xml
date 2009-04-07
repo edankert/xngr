@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<service-description xmlns="urn:xngr.org:service.v01">
+  <title>Soap Service</title>
+  <description>Sends SOAP messages and makes the response visible.</description>
+  <argument/>
+  <icon>/org/xngr/service/soap/icons/SOAPViewerIcon.gif</icon>
+  <author>Edwin Dankert</author>
+  <reference>www.xngr.org</reference>
+  <version>0.2</version>
+  <copyright>Copyright (c) 2002 Edwin Dankert</copyright>
+	<service>org.xngr.service.soap.SOAPService</service>
+  <element-type>
+    <localname>Envelope</localname>
+    <namespace>http://schemas.xmlsoap.org/soap/envelope/</namespace>
+  </element-type>
+  <element-type>
+    <localname>Envelope</localname>
+    <namespace>http://www.w3.org/2001/12/soap-envelope</namespace>
+  </element-type>
+	<extension>lib/soap.jar</extension>
+	<extension>lib/mail.jar</extension>
+	<extension>lib/activation.jar</extension>
+</service-description>
+

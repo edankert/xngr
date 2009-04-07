@@ -43,6 +43,10 @@ import org.xngr.DocumentService;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServiceContextManager;
+import org.xngr.service.example.address.viewer.AddressService;
+import org.xngr.service.example.email.EmailAction;
+import org.xngr.service.example.email.EmailService;
+import org.xngr.service.example.simple.SimpleService;
 import org.xngr.service.viewer.ViewerNodeService;
 
 /**
@@ -92,6 +96,15 @@ public class TestMain {
 		manager.add(new SchemaDocumentServiceImpl());
 		manager.add(new SchemaElementServiceImpl());
 		manager.add(new SchemaAttributeServiceImpl());
+		manager.add(new SimpleService());
+		
+		EmailService emailService = new EmailService();
+		manager.add(emailService);
+		manager.add(new EmailAction(emailService));
+		
+		manager.add(new AddressService());
+		manager.add(new org.xngr.service.example.address.editor.AddressService());
+		manager.add(new org.xngr.service.example.address.editor.AddressesService());
 	}
 
 	private static class DocumentServiceImpl implements DocumentService {

@@ -24,6 +24,7 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
 
+import org.bounce.image.ImageUtilities;
 import org.xngr.DirectoryService;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
@@ -62,7 +63,7 @@ public class ServiceAction extends AbstractAction {
 		this.service = service;
 		
 		putValue(NAME, service.getName());
-	 	putValue(SMALL_ICON, service.getIcon());
+	 	putValue(SMALL_ICON, ImageUtilities.resize(service.getIcon(), -1, 16));
 	 	putValue(SHORT_DESCRIPTION, service.getDescription());
  	}
 

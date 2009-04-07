@@ -50,7 +50,7 @@ public class FileContext extends URIServiceContext {
 
 		for (Service service : manager.getServices()) {
 			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
-				fileServices.add((FileService) service);
+				addFileService((FileService)service);
 			}
 		}
 	}
@@ -112,7 +112,7 @@ public class FileContext extends URIServiceContext {
 		if (service instanceof FileService) {
 			if (isServiceFile((FileService) service, getURI())) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
-					getFileServices().add((FileService) service);
+					addFileService((FileService)service);
 					getActions().addAll(getServiceContextManager().getActions(service));
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getFileServices().remove(service);
@@ -121,6 +121,16 @@ public class FileContext extends URIServiceContext {
 
 				fireServicesChanged(service, type);
 			}
+		}
+	}
+	
+	private void addFileService(FileService service) {
+		if (((FileService)service).getExtensions() != null) {
+			// TODO maybe sort by number of extensions, the less the better?
+			// add to the beginning of the list
+			getFileServices().add(0, (FileService)service);
+		} else {
+			getFileServices().add((FileService)service);
 		}
 	}
 

@@ -343,8 +343,8 @@ public class DocumentsPanel extends TreePanel {
 			NodeTreeNode parent = null;
 
 			while (node != null && parent == null) {
-				node = getParent(node);
 				parent = map.get(node);
+				node = getParent(node);
 			}
 
 			if (parent != null) {

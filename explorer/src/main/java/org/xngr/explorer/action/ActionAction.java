@@ -24,6 +24,7 @@ import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
 
+import org.bounce.image.ImageUtilities;
 import org.xngr.Action;
 import org.xngr.context.DirectoryContext;
 import org.xngr.context.DocumentContext;
@@ -54,7 +55,7 @@ public class ActionAction extends AbstractAction {
 		this.action = action;
 		
 		putValue(NAME, action.getName());
-	 	putValue(SMALL_ICON, action.getIcon());
+	 	putValue(SMALL_ICON, ImageUtilities.resize(action.getIcon(), -1, 16));
 	 	putValue(SHORT_DESCRIPTION, action.getDescription());
  	}
 

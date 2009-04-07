@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<service-description xmlns="urn:xngr.org:service.v01">
+  <title>SVG Viewer</title>
+  <description>Shows SVG files.</description>
+  <argument/>
+  <icon>/org/xngr/service/svg/icons/SVGViewerIcon.gif</icon>
+  <author>Cladonia Ltd.</author>
+  <reference>www.xngr.org</reference>
+  <version>0.3</version>
+  <copyright>Copyright (c) 2003 Cladonia Ltd.</copyright>
+	<service>org.xngr.service.svg.SVGService</service>
+  <element-type>
+    <localname>svg</localname>
+    <namespace>http://www.w3.org/2000/svg</namespace>
+  </element-type>
+	<extension>lib/batik.jar</extension>
+	<extension>lib/js.jar</extension>
+</service-description>
+

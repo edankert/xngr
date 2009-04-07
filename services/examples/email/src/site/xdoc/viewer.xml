@@ -1,0 +1,70 @@
+<document>
+
+  <properties>
+    <author email="info@xngr.org">Edwin Dankert</author>
+	  <title>Viewer</title>
+  </properties>
+
+  <head>
+		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+	  <meta http-equiv="Content-Language" content="EN"/>
+	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
+	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
+  </head>
+
+  <body>
+		<div class="adsense">
+		  	<script type="text/javascript" src="js/google.js"/>
+				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
+  	</div>
+    <section name="XML Viewer">
+      <p>
+The <b>XML Viewer</b> component can be used to browse the XML documents available in the 
+XML Documents in the XNGR XML Browser application. The user can select elements by defining XPath 
+expressions on the tool-bar. The selected elements are highlighted and expanded. The amount of 
+information visible when browsing can be changed to avoid clutter when browsing.
+</p>
+<img src="images/Viewer.gif" align="center"/>
+</section>
+
+<section name="Features">
+<subsection name="XPath Searches">
+<p>
+The user can select elements by defining a XPath expression on the tool-bar and pressing 
+the <b>Select</b> button. The selected elements are highlighted and expanded. Only elements 
+can be selected, XPath expressions that return Strings or Attributes will not return 
+any results.
+</p>
+<p>
+A XPath search for elements without a namespace could look like this:<br/>
+<code><b>/root/parentelement/childelement</b></code>
+</p>
+<p>
+A XPath search for elements with a prefix looks like this:<br/>
+<code><b>/pfx:root/pfx:parentelement/pfx:childelement</b></code>
+</p>
+<p>
+To search XML with a default Namespaces, use the following expression:<br/>
+<code><b>/*[childelement()='root']/*[childelement()='parentelement']/*[childelement()='childelement']</b></code>
+</p>
+<p>
+When browsing through the elements, the XPath for the current selected element is displayed 
+in the XPath field (this can be used to select similar elements) and the element's universal 
+name is displayed on the status bar.
+</p>
+</subsection>
+<subsection name="Hide/Show Comments, Attributes, namespaces and values">
+<p>The amount of information visible when browsing can be changed. The browser can 
+for instance only show the names of the elements without attributes, namespaces 
+or element values or the browser can show all the elements with attributes but 
+without namespaces and prefixes to avoid the clutter when browsing.
+</p>
+<p><i>
+Note: Elements that have mixed content can not be expanded, the mixed content however is displayed 
+with the same formatting, colors and font-styles as any of the 'normal' elements.
+</i></p>
+</subsection>
+</section>
+  </body>
+</document>
