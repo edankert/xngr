@@ -1,0 +1,48 @@
+<document>
+
+  <properties>
+    <author email="info@xngr.org">Edwin Dankert</author>
+	  <title>Desktop</title>
+  </properties>
+
+  <head>
+		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
+		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
+	  <meta http-equiv="Content-Language" content="EN"/>
+	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
+	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
+  </head>
+
+  <body>
+		<div class="adsense">
+		  	<script type="text/javascript" src="js/google.js"/>
+				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
+  	</div>
+    <section name="Desktop">
+<p>
+The <b>Desktop</b> window allows the user to manage the <a href="services.htm">Services</a> for the XNGR XML Browser application.
+</p>
+<blockquote><font size="2"><code>
+A <b><a href="services.htm">Service</a></b> can be seen as a <em>plugin</em> for the XNGR XML Browser application and can be 
+any Java class that extends the <a href="api/org/xngr/XService.html"><b><code>xngr.org.XService</code></b></a> class,
+see the <a href="examples.htm">Examples</a> for more information.
+</code></font>
+</blockquote>
+<img src="images/Desktop.gif" align="center"/>
+<p>
+When <b>Adding a <a href="services.htm">Service</a></b> to the Desktop, the <a href="services.htm">Service</a> 
+is (normally) associated with an <em>Element-Type</em> which makes that the XML Elements of that type are 
+identified and made visible in the <a href="#Explorer">Explorer</a> Window. After the <a href="services.htm">service</a>
+has been added to the Desktop, the <a href="services.htm">service</a> can be used to open and handle all the 
+associated Elements.
+</p>
+<p>
+<b>Removing a <a href="services.htm">Service</a></b> from the Desktop will also remove any associations made.
+</p>
+<p>
+Besides adding and removing <a href="services.htm">services</a>, the Desktop also allows for viewing and changing
+the properties for a <a href="services.htm">Service</a>.
+</p>
+</section>
+ </body>
+</document>
