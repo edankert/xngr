@@ -39,8 +39,19 @@
   <dependencies>
     <dependency>
       <groupId>org.xngr</groupId>
+      <artifactId>service</artifactId>
+      <version>2.0-beta-1</version>
+    </dependency>    
+    <dependency>
+      <groupId>org.xngr</groupId>
       <artifactId>utils</artifactId>
       <version>2.0-beta-1</version>
+    </dependency>    
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.core</artifactId>
+      <version>1.2.0</version>
+      <scope>compile</scope>
     </dependency>    
   <!--
     <dependency>
@@ -101,7 +112,7 @@
     <dependency>
       <groupId>bounce</groupId>
       <artifactId>bounce</artifactId>
-      <version>0.12</version>
+      <version>0.14</version>
       <scope>compile</scope>
     </dependency>
     <!--
@@ -129,7 +140,7 @@
     <repository>
       <id>local</id>
       <name>Local Repository</name>
-      <url>file:../../repository</url>
+      <url>../../repository</url>
       <layout>default</layout>
     </repository>
   </repositories>      

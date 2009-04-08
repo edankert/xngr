@@ -1,16 +1,16 @@
 
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>org.xngr.service</groupId>
-  <artifactId>address-editor-example</artifactId>
+  <groupId>org.xngr.service.example.address</groupId>
+  <artifactId>editor</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
   <name>Address Editor Service Example</name>
   <url>http://www.xngr.org</url>
   <description>Address Editor Service Example</description>
   <parent>
-    <groupId>org.xngr</groupId>
-    <artifactId>services</artifactId>
+    <groupId>org.xngr.service.example</groupId>
+    <artifactId>address</artifactId>
     <version>2.0-beta-1</version>
   </parent>  
   <build>

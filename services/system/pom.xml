@@ -51,13 +51,7 @@
     <dependency>
       <groupId>bounce</groupId>
       <artifactId>bounce</artifactId>
-      <version>0.12</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache</groupId>
-      <artifactId>soap</artifactId>
-      <version>0.12</version>
+      <version>0.14</version>
       <scope>compile</scope>
     </dependency>
   </dependencies> 
@@ -65,7 +59,7 @@
     <repository>
       <id>local</id>
       <name>Local Repository</name>
-      <url>file:../../../repository</url>
+      <url>../../repository</url>
       <layout>default</layout>
     </repository>
   </repositories>      

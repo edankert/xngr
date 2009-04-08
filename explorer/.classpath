@@ -17,5 +17,6 @@
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.address.viewer"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.email"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.simple"/>
+	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/bounce/bounce/0.14/bounce-0.14.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

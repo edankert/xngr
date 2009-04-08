@@ -17,6 +17,10 @@
   <modules>
     <module>viewer</module>
     <module>editor</module>
+    <module>soap</module>
+    <module>svg</module>
+    <module>system</module>
+    <module>examples</module>
   </modules>
 <!--
   <build>

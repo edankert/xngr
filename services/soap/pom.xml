@@ -30,6 +30,7 @@
         <configuration>
           <instructions>
             <Bundle-Activator>org.xngr.service.soap.SOAPBundleActivator</Bundle-Activator>
+            <Embed-Dependency>soap;scope=compile;inline=true</Embed-Dependency>
           </instructions>
         </configuration>
       </plugin>
@@ -51,13 +52,13 @@
     <dependency>
       <groupId>bounce</groupId>
       <artifactId>bounce</artifactId>
-      <version>0.12</version>
+      <version>0.14</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.apache</groupId>
       <artifactId>soap</artifactId>
-      <version>0.12</version>
+      <version>1.0</version>
       <scope>compile</scope>
     </dependency>
   </dependencies> 
@@ -65,7 +66,7 @@
     <repository>
       <id>local</id>
       <name>Local Repository</name>
-      <url>file:../../../repository</url>
+      <url>../../repository</url>
       <layout>default</layout>
     </repository>
   </repositories>      
