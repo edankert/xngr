@@ -50,7 +50,7 @@ import org.w3c.dom.Element;
  * addresses.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:57 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class ExitAddressesWindowAction extends AbstractAction {
 	private static final long serialVersionUID = -4159698389609522978L;

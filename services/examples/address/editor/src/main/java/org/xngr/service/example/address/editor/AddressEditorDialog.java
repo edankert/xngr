@@ -51,7 +51,7 @@ import org.w3c.dom.NodeList;
  * This dialog pops up when the user wants to edit an example-address.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:48 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressEditorDialog extends JDialog {
 	private static final long serialVersionUID = 5542434517236998641L;

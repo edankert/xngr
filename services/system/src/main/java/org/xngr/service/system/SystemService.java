@@ -1,7 +1,7 @@
 /*
  * $Id: SVGService.java,v 1.2 2003/10/14 08:21:43 edankert Exp $
  *
- * Copyright (c) 2002-2003, Cladonia Ltd., All rights reserved.
+ * Copyright (c) 2002-2009, Edwin Dankert, All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without 
  * modification, are permitted provided that the following conditions are met:
@@ -29,6 +29,7 @@
 package org.xngr.service.system;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -47,7 +48,7 @@ import org.xngr.FileService;
  * Applications.
  * 
  * @version $Revision: 1.2 $, $Date: 2003/10/14 08:21:43 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SystemService implements FileService {
 
@@ -90,7 +91,7 @@ public class SystemService implements FileService {
 		}
 		
 		if (uri.getScheme() == null || "file".equals(uri.getScheme())) {
-			command = command + " \"" + uri.getPath() + "\"";
+			command = command + " \"" + new File(uri).toString() + "\"";
 		} else {
 			command = command + " \"" + uri.toString() + "\"";
 		}

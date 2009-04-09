@@ -44,7 +44,7 @@ import org.xngr.NodeService;
  * prints out the arguments for the service when called.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:32 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SimpleService implements NodeService {
 	private static final Icon ICON = new ImageIcon(SimpleService.class.getResource("/org/xngr/service/example/simple/icons/SimpleIcon.gif"));

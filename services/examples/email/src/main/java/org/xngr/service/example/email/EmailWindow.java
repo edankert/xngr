@@ -57,7 +57,7 @@ import org.w3c.dom.NodeList;
  * This window shows an email editor.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:09:02 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class EmailWindow extends JFrame implements ActionListener {
 	private static final long serialVersionUID = -6696344182756231698L;

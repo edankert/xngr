@@ -94,19 +94,26 @@ public class ServiceAction extends AbstractAction {
  	 */
  	public void actionPerformed(ActionEvent e) {
  		if (isEnabled()) {
-	 		if (context instanceof DocumentContext) {
-	 			if (service instanceof FileService) {
-	 				((DocumentContext)context).open((FileService)service);
-	 			} else {
-	 				((DocumentContext)context).open((DocumentService)service);
-	 			}
-	 		} else if (context instanceof NodeContext) {
-	 	 		((NodeContext)context).open((NodeService)service);
-	 		} else if (context instanceof FileContext) {
-	 	 		((FileContext)context).open((FileService)service);
-	 		} else if (context instanceof DirectoryContext) {
-	 	 		((DirectoryContext)context).open((DirectoryService)service);
-	 		}
+ 			Runnable runner = new Runnable() {
+				public void run() {
+			 		if (context instanceof DocumentContext) {
+			 			if (service instanceof FileService) {
+			 				((DocumentContext)context).open((FileService)service);
+			 			} else {
+			 				((DocumentContext)context).open((DocumentService)service);
+			 			}
+			 		} else if (context instanceof NodeContext) {
+			 	 		((NodeContext)context).open((NodeService)service);
+			 		} else if (context instanceof FileContext) {
+			 	 		((FileContext)context).open((FileService)service);
+			 		} else if (context instanceof DirectoryContext) {
+			 	 		((DirectoryContext)context).open((DirectoryService)service);
+			 		}
+				}
+			};
+
+			Thread thread = new Thread(runner);
+	 		thread.start();
  		}
  	}
 } 

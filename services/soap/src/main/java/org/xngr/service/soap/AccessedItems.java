@@ -36,7 +36,7 @@ import java.util.List;
  * item.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/06/23 18:19:07 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AccessedItems {
 	private List<String> items = null;

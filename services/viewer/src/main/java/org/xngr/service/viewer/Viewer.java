@@ -81,6 +81,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.DocumentService;
 import org.xngr.NodeService;
@@ -529,6 +530,8 @@ public class Viewer extends JFrame implements BundleActivator {
 				builder.insert(0, "/comment()");
 			} else if (node instanceof Text) {
 				builder.insert(0, "/text()");
+			} else if (node instanceof ProcessingInstruction) {
+				builder.insert(0, "/processing-instruction()");
 			} else if (node instanceof Element) {
 				builder.insert(0, "/" + ScannerUtils.getQName((Element) node));
 			}

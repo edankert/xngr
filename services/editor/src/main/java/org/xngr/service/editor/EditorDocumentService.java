@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.Icon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -82,8 +83,16 @@ public class EditorDocumentService implements DocumentService {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-
-		Editor editor = new Editor(document);
-		editor.setVisible(true);
+		
+		run(document);
+	}
+	
+	private void run(final Document document) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				Editor editor = new Editor(document);
+				editor.setVisible(true);
+			}
+		});
 	}
 }

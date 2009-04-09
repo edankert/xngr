@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.Icon;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -154,6 +155,54 @@ public class DocumentContext extends FileContext {
 	 */
 	public void open(DocumentService service, Map<String, String> arguments) {
 		service.open(getURI(), arguments);
+	}
+
+	/**
+	 * @see FileContext#getIcon(URI) 
+	 */
+	@Override
+	public Icon getIcon() {
+		for (DocumentService service : getDocumentServices()) {
+			Icon icon = service.getIcon(getURI());
+			
+			if (icon != null) {
+				return icon;
+			}
+		}
+
+		return super.getIcon();
+	}
+
+	/**
+	 * @see FileContext#getName(String) 
+	 */
+	@Override
+	public String getName() {
+		for (DocumentService service : getDocumentServices()) {
+			String name = service.getName(getURI());
+			
+			if (name != null) {
+				return name;
+			}
+		}
+
+		return super.getName();
+	}
+
+	/**
+	 * @see FileContext#getDescription(String) 
+	 */
+	@Override
+	public String getDescription() {
+		for (DocumentService service : getDocumentServices()) {
+			String description = service.getDescription(getURI());
+			
+			if (description != null) {
+				return description;
+			}
+		}
+		
+		return super.getDescription();
 	}
 
 	/**

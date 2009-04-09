@@ -39,8 +39,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.StringReader;
+import java.io.Reader;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Hashtable;
@@ -59,26 +60,33 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.Result;
+import javax.xml.transform.Source;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 
 import org.apache.soap.Envelope;
 import org.apache.soap.SOAPException;
 import org.apache.soap.rpc.SOAPContext;
 import org.apache.soap.transport.SOAPTransport;
 import org.apache.soap.transport.http.SOAPHTTPConnection;
-import org.apache.soap.util.xml.XMLParserUtils;
 import org.bounce.FormLayout;
 import org.w3c.dom.Document;
-import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
-import org.xml.sax.SAXParseException;
 
 /**
  * This window is able to show a SOAP message and allows for sending the
  * message.
  * 
  * @version $Revision: 1.2 $, $Date: 2002/08/17 18:43:50 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SoapWindow extends JFrame implements ActionListener {
 	private static final long serialVersionUID = 379033916508343144L;
@@ -87,7 +95,7 @@ public class SoapWindow extends JFrame implements ActionListener {
 
 	private static Point lastPosition = new Point(100, 100);
 
-	private Element element = null;
+	private Document document = null;
 	private JButton closeButton = null;
 	// private JButton headersButton = null;
 	private JButton sendButton = null;
@@ -237,10 +245,10 @@ public class SoapWindow extends JFrame implements ActionListener {
 	 * @param element
 	 *            the Address element.
 	 */
-	public void setElement(Element element) {
-		this.element = element;
+	public void setDocument(Document document) {
+		this.document = document;
 
-		messageArea.setText(element.toString());
+		messageArea.setText(toString(document));
 		messageArea.setCaretPosition(0);
 	}
 
@@ -262,32 +270,7 @@ public class SoapWindow extends JFrame implements ActionListener {
 
 	private Envelope getEnvelope() {
 		if (envelope == null) {
-			// Parse the envelope element to a DOM Document..
-			StringReader reader = new StringReader(element.toString());
-			DocumentBuilder builder = XMLParserUtils.getXMLDocBuilder();
-
-			try {
-				// Create the Apache SOAP envelope
-				Document doc = builder.parse(new InputSource(reader));
-				envelope = Envelope.unmarshall(doc.getDocumentElement());
-
-			} catch (SAXParseException e) {
-				e.printStackTrace();
-				responseArea.setText("");
-
-				JOptionPane.showMessageDialog(this, "Could not Parse Message!\n" + "Parser Error on line " + e.getLineNumber() + ":\n" + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-
-			} catch (SAXException e) {
-				e.printStackTrace();
-				responseArea.setText("");
-
-				JOptionPane.showMessageDialog(this, "Could not parse Message.", "Error", JOptionPane.ERROR_MESSAGE);
-
-			} catch (IOException e) {
-				// Should not happen
-				e.printStackTrace();
-				responseArea.setText("");
-			}
+			envelope = Envelope.unmarshall(document.getDocumentElement());
 		}
 
 		return envelope;
@@ -326,8 +309,6 @@ public class SoapWindow extends JFrame implements ActionListener {
 	}
 
 	private void send(String location, String action) {
-		String rawOutput = "";
-
 		if (action != null) {
 			actions.put(action);
 		} else {
@@ -342,49 +323,19 @@ public class SoapWindow extends JFrame implements ActionListener {
 
 			getTransport().send(url, action, getHeaders(), getEnvelope(), null, getContext());
 
-			// receive the information from the transport
-			BufferedReader outputReader = transport.receive();
-
-			String line = null;
-			while ((line = outputReader.readLine()) != null) {
-				rawOutput = rawOutput + line + "\n";
-			}
-
-			// Format the information
-			// Element element = XUtilities.getFactory().createElement( new
-			// StringReader( rawOutput));
-			// output = element.toString();
-
 			responseArea.setForeground(Color.black);
-			responseArea.setText(new StringReader(rawOutput).toString());
+			// receive the information from the transport
+			responseArea.setText(format(transport.receive()));
 			responseArea.setCaretPosition(0);
 
 		} catch (MalformedURLException mue) {
 			responseArea.setText("");
 			JOptionPane.showMessageDialog(this, "Invalid URL :" + location, "Error", JOptionPane.ERROR_MESSAGE);
-
-			// } catch( SAXParseException e) {
-			// responseArea.setForeground( Color.red);
-			// responseArea.setText( rawOutput);
-			//
-			// JOptionPane.showMessageDialog( this,
-			// "Could not Parse Response!\n"+
-			// "Parser Error on line "+e.getLineNumber()+":\n"+
-			// e.getMessage(),
-			// "Error",
-			// JOptionPane.ERROR_MESSAGE);
-
 		} catch (SOAPException e) {
 			e.printStackTrace();
 			responseArea.setText("");
 
 			JOptionPane.showMessageDialog(this, "Could not Send Envelope!", "Error", JOptionPane.ERROR_MESSAGE);
-
-		} catch (IOException e) {
-			e.printStackTrace();
-			responseArea.setText("");
-
-			JOptionPane.showMessageDialog(this, "Could not Read from Input Stream!", "Error", JOptionPane.ERROR_MESSAGE);
 		}
 
 		fillCombo(actionField, actions.get());
@@ -412,5 +363,62 @@ public class SoapWindow extends JFrame implements ActionListener {
 		if (editor instanceof JTextField) {
 			((JTextField) editor).setCaretPosition(0);
 		}
+	}
+
+	private String format(Reader reader) {
+		BufferedReader buffer = new BufferedReader(reader);
+
+		Document document = null;
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setValidating(false);
+		factory.setNamespaceAware(true);
+
+		try {
+			buffer.mark(16000);
+			DocumentBuilder builder = factory.newDocumentBuilder();
+			document = builder.parse(new InputSource(buffer));
+		} catch (ParserConfigurationException e) {
+			e.printStackTrace();
+		} catch (SAXException e) {
+			e.printStackTrace();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		if (document == null) {
+			String output = "";
+
+			try {
+				String line = null;
+
+				buffer.reset();
+				while ((line = buffer.readLine()) != null) {
+					output = output + line + "\n";
+				}
+
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+
+			return output;
+		}
+
+		return toString(document);
+	}
+
+	private String toString(Node node) {
+		ByteArrayOutputStream stream = new ByteArrayOutputStream();
+
+		try {
+			TransformerFactory factory = TransformerFactory.newInstance();
+			Transformer transformer = factory.newTransformer();
+			Result result = new StreamResult(stream);
+			Source source = new DOMSource(node);
+			transformer.transform(source, result);
+		} catch (TransformerException ex) {
+			ex.printStackTrace();
+		}
+
+		return stream.toString();
 	}
 }

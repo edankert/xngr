@@ -46,7 +46,7 @@ import org.w3c.dom.NodeList;
  * A panel that shows the Address element.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:38 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressViewerPanel extends JPanel {
 	private static final long serialVersionUID = 1668871355839094113L;

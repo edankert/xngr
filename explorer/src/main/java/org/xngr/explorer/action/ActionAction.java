@@ -66,15 +66,22 @@ public class ActionAction extends AbstractAction {
  	 */
  	public void actionPerformed(ActionEvent e) {
  		if (isEnabled()) {
-	 		if (context instanceof DocumentContext) {
- 				((DocumentContext)context).open(action);
-	 		} else if (context instanceof NodeContext) {
-	 	 		((NodeContext)context).open(action);
-	 		} else if (context instanceof FileContext) {
-	 	 		((FileContext)context).open(action);
-	 		} else if (context instanceof DirectoryContext) {
-	 	 		((DirectoryContext)context).open(action);
-	 		}
+ 			Runnable runner = new Runnable() {
+				public void run() {
+			 		if (context instanceof DocumentContext) {
+		 				((DocumentContext)context).open(action);
+			 		} else if (context instanceof NodeContext) {
+			 	 		((NodeContext)context).open(action);
+			 		} else if (context instanceof FileContext) {
+			 	 		((FileContext)context).open(action);
+			 		} else if (context instanceof DirectoryContext) {
+			 	 		((DirectoryContext)context).open(action);
+			 		}
+				}
+			};
+
+			Thread thread = new Thread(runner);
+	 		thread.start();
  		}
  	}
 } 

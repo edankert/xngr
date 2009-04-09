@@ -1,7 +1,7 @@
 /*
  * $Id: AboutDialog.java,v 1.1 2003/10/14 08:20:28 edankert Exp $
  *
- * Copyright (c) 2002-2003, Cladonia Ltd., All rights reserved.
+ * Copyright (c) 2002-2003, Edwin Dankert, All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without 
  * modification, are permitted provided that the following conditions are met:
@@ -57,7 +57,7 @@ import org.bounce.util.BrowserLauncher;
  * The dialog that shows the SVG viewers identity.
  *
  * @version	$Revision: 1.1 $, $Date: 2003/10/14 08:20:28 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AboutDialog extends JDialog {
 	private static final long serialVersionUID = 5749012563989808415L;

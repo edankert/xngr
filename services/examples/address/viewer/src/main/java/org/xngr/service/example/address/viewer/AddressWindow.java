@@ -54,7 +54,7 @@ import org.w3c.dom.NodeList;
  * has a button allowing for a change of the element.
  *
  * @version	$Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:38 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressWindow extends JFrame implements ActionListener {
 	private static final long serialVersionUID = -6114361093967075710L;

@@ -62,7 +62,7 @@ abstract class AbstractFileTreeNode extends ExplorerTreeNode {
     }
 
     public int hashCode() {
-        return 31 + ((file == null) ? 0 : file.hashCode());
+        return 31 + ((file == null) ? 0 : file.toString().hashCode());
     }
     
     public boolean isLeaf() {

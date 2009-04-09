@@ -1,7 +1,7 @@
 /*
  * $Id: SVGService.java,v 1.2 2003/10/14 08:21:43 edankert Exp $
  *
- * Copyright (c) 2002-2003, Cladonia Ltd., All rights reserved.
+ * Copyright (c) 2002-2003, Edwin Dankert, All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without 
  * modification, are permitted provided that the following conditions are met:
@@ -39,6 +39,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -53,7 +54,7 @@ import org.xngr.DocumentService;
  * The SVG Service, handles the viewing of SVG Images.
  * 
  * @version $Revision: 1.2 $, $Date: 2003/10/14 08:21:43 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SVGService implements DocumentService {
 	private static final ImageIcon VIEWER_ICON = new ImageIcon(SVGService.class.getResource("/org/xngr/service/svg/icons/SVGViewerIcon.gif"));
@@ -148,23 +149,28 @@ public class SVGService implements DocumentService {
 
 		// getProperties().put( URL, element.getXUrl().getURL().toString());
 		// getProperties().put( XPATH, element.getXUrl().getXPath());
+		run(document);
+	}
+	
+	private void run(final Document document) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				SVGViewer viewer = new SVGViewer();
+				viewer.showSVGDocument(document);
 
-		SVGViewer viewer = new SVGViewer();
-		viewer.showSVGDocument(document);
+				viewer.addWindowListener(new WindowAdapter() {
+					public void windowClosing(WindowEvent e) {
+						SVGViewer viewer = (SVGViewer) e.getSource();
+						viewers.remove(viewer);
+						// setLocation( viewer.getLocation());
+					}
+				});
 
-		viewer.addWindowListener(new WindowAdapter() {
-			public void windowClosing(WindowEvent e) {
-				SVGViewer viewer = (SVGViewer) e.getSource();
-				viewers.remove(viewer);
-				// setLocation( viewer.getLocation());
+				viewers.add(viewer);
+
+				viewer.setVisible(true);
 			}
 		});
-
-		viewers.add(viewer);
-
-		// viewer.setLocation( getLocation());
-
-		viewer.setVisible(true);
 	}
 
 	@Override

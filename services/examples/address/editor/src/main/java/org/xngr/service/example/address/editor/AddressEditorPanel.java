@@ -45,7 +45,7 @@ import org.w3c.dom.NodeList;
  * The panel that allows the user to edit an example address element.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:45 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressEditorPanel extends JPanel {
 	private static final long serialVersionUID = 6820451486841087816L;

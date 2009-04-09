@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.Icon;
+
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
@@ -116,6 +118,69 @@ public class NodeContext extends ServiceContext {
 	 */
 	public void open(NodeService service, Map<String, String> arguments) {
 		service.open(getNode(), arguments);
+	}
+
+	/**
+	 * Returns the 'most appropriate' icon for the context's Node. This method iterates
+	 * through the services starting with the 'most specific' service and ending
+	 * with the least specific service, returning the first icon it finds. The
+	 * method returns null when no icon can be found.
+	 * 
+	 * @return the icon for the context's node or null when no icon can be
+	 *         found.
+	 */
+	public Icon getIcon() {
+		for (NodeService service : getNodeServices()) {
+			Icon icon = service.getIcon(node);
+
+			if (icon != null) {
+				return icon;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the 'most appropriate' name for the context's Node. This method
+	 * iterates through the services starting with the 'most specific' service
+	 * and ending with the 'least specific' service, returning the first name it
+	 * finds. The method returns null when no name can be found.
+	 * 
+	 * @return the name for the context's node or null if no name can be found.
+	 */
+	public String getName() {
+		for (NodeService service : getNodeServices()) {
+			String name = service.getName(node);
+
+			if (name != null) {
+				return name;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the 'most appropriate' description for the context's Node. This
+	 * method iterates through the services starting with the 'most specific'
+	 * service and ending with the 'least specific' service, returning the first
+	 * description it finds. The method returns null when no description can be
+	 * found.
+	 * 
+	 * @return the description for the context's node or null if no description
+	 *         can be found.
+	 */
+	public String getDescription() {
+		for (NodeService service : getNodeServices()) {
+			String description = service.getDescription(node);
+
+			if (description != null) {
+				return description;
+			}
+		}
+
+		return null;
 	}
 
 	private static Node getNode(Document document, Node node) {

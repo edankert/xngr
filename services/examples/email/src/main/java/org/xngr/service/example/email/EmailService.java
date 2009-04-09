@@ -34,6 +34,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpression;
@@ -112,9 +113,17 @@ public class EmailService implements NodeService {
 		System.out.println("Opening Email service with arguments: " + arguments);
 
 		if (node instanceof Element) {
-			EmailWindow window = new EmailWindow((Element) node);
-			window.setVisible(true);
+			run((Element) node);
 		}
+	}
+
+	private void run(final Element element) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				EmailWindow window = new EmailWindow(element);
+				window.setVisible(true);
+			}
+		});
 	}
 
 	@Override

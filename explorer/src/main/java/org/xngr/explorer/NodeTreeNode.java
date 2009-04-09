@@ -21,10 +21,18 @@
 package org.xngr.explorer;
 
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 
+import org.bounce.image.ImageUtilities;
+import org.bounce.viewer.xml.ScannerUtils;
+import org.w3c.dom.Attr;
+import org.w3c.dom.CharacterData;
+import org.w3c.dom.Comment;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.w3c.dom.ProcessingInstruction;
+import org.w3c.dom.Text;
 import org.xngr.NodeService;
 import org.xngr.context.NodeContext;
 import org.xngr.explorer.action.DefaultAction;
@@ -37,6 +45,11 @@ import org.xngr.explorer.action.DefaultAction;
  */
 public class NodeTreeNode extends ExplorerTreeNode {
 	private static final long serialVersionUID = -3783139821436856654L;
+	private static final Icon ATTRIBUTE_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/att_URI_obj.gif"));
+	private static final Icon ELEMENT_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/element.gif"));
+	private static final Icon TEXT_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/genericvariable_obj.gif"));
+	private static final Icon COMMENT_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/genericvariable_obj_disabled.gif"));
+	private static final Icon PROCESSING_INSTRUCTION_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/change_obj.gif"));
 
 	private NodeContext context = null;
 
@@ -70,7 +83,49 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the name for the element.
 	 */
 	public String getName() {
-		return getDefaultService().getName(context.getNode());
+		NodeService service = getDefaultService();
+		String name = null;
+		
+		if (service != null) {
+			name = service.getName(context.getNode());
+		}
+
+		if (name == null) {
+			name = context.getName();
+		}
+
+		if (name == null) {
+			Node node = context.getNode();
+			if (node instanceof Element) {
+				String uri = ((Element) node).getNamespaceURI();
+				if (uri != null) {
+					name = "{" + uri + "}" + ((Element) node).getLocalName();
+				} else {
+					name = ((Element) node).getLocalName();
+				}
+			} else if (node instanceof Attr) {
+				String uri = ((Attr) node).getNamespaceURI();
+				if (uri != null) {
+					name = "{" + uri + "}" + ((Attr) node).getLocalName() + "=\"" + ((Attr) node).getTextContent() + "\"";
+				} else {
+					name = ((Attr) node).getLocalName() + "=\"" + ((Attr) node).getTextContent() + "\"";
+				}
+			} else if (node instanceof ProcessingInstruction) {
+				name = ((ProcessingInstruction) node).getTarget() + " " + ((ProcessingInstruction) node).getData();
+			} else if (node instanceof CharacterData) {
+				name = ((CharacterData) node).getTextContent();
+
+				if (name != null) {
+					name = name.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ');
+				}
+			}
+		}
+
+		if (name != null && name.length() > 80) {
+			name = name.substring(0, 80) + "...";
+		}
+
+		return name;
 	}
 
 	/**
@@ -79,7 +134,40 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the description for the element.
 	 */
 	public String getDescription() {
-		return getDefaultService().getDescription(context.getNode());
+		NodeService service = getDefaultService();
+		String description = null;
+		
+		if (service != null) {
+			description = service.getName(context.getNode());
+		}
+
+		if (description == null) {
+			description = context.getName();
+		}
+
+		if (description == null) {
+			Node node = context.getNode();
+			StringBuilder builder = new StringBuilder();
+
+			while (node != null) {
+				if (node instanceof Comment) {
+					builder.insert(0, "/comment()");
+				} else if (node instanceof Text) {
+					builder.insert(0, "/text()");
+				} else if (node instanceof Element) {
+					builder.insert(0, "/" + ScannerUtils.getQName((Element) node));
+				} else if (node instanceof ProcessingInstruction) {
+					builder.insert(0, "/processing-instruction()");
+				} else if (node instanceof Attr) {
+					builder.insert(0, "/@" + ScannerUtils.getQName((Attr) node));
+				}
+				node = node.getParentNode();
+			}
+
+			description = builder.toString();
+		}
+
+		return description;
 	}
 
 	/**
@@ -97,7 +185,36 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 * @return the icon for the element.
 	 */
 	public Icon getIcon() {
-		return getDefaultService().getIcon(context.getNode());
+		NodeService service = getDefaultService();
+		Icon icon = null;
+		
+		if (service != null) {
+			icon = service.getIcon(context.getNode());
+		}
+
+		if (icon == null) {
+			icon = context.getIcon();
+		}
+
+		if (icon == null) {
+			Node node = context.getNode();
+
+			if (node instanceof Comment) {
+				icon = COMMENT_ICON;
+			} else if (node instanceof Text) {
+				icon = TEXT_ICON;
+			} else if (node instanceof Element) {
+				icon = ELEMENT_ICON;
+			} else if (node instanceof ProcessingInstruction) {
+				icon = PROCESSING_INSTRUCTION_ICON;
+			} else if (node instanceof Attr) {
+				icon = ATTRIBUTE_ICON;
+			}
+		}
+
+		icon = ImageUtilities.resize(icon, 16, 16);
+
+		return icon;
 	}
 
 	/**
@@ -122,7 +239,7 @@ public class NodeTreeNode extends ExplorerTreeNode {
 			}
 		}
 	}
-	
+
 	private NodeService getDefaultService() {
 		return DefaultAction.getService(context);
 	}

@@ -71,6 +71,8 @@ public class MenuUtils {
 		menu.add(pasteMenu);
 		menu.add(deleteMenu);
 		menu.addSeparator();
+		menu.add(explorer.getRefreshAction());
+		menu.addSeparator();
 		menu.add(findMenu);
 		menu.addSeparator();
 		menu.add(propertiesMenu);

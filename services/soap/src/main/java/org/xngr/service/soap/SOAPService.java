@@ -39,6 +39,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -53,7 +54,7 @@ import org.xngr.DocumentService;
  * The SOAP Service, handles the sending and receiving of SOAP messages.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/06/23 18:19:06 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SOAPService implements DocumentService {
 	private static final ImageIcon VIEWER_ICON = new ImageIcon(SOAPService.class.getResource("/org/xngr/service/soap/icons/SOAPViewerIcon.gif"));
@@ -157,17 +158,24 @@ public class SOAPService implements DocumentService {
 
 		// getProperties().put( URL, element.getXUrl().getURL().toString());
 		// getProperties().put( XPATH, element.getXUrl().getXPath());
+		run(document);
+	}
 
-		SoapWindow window = new SoapWindow(getTargets(), getActions());
-		window.setElement(document.getDocumentElement());
-		window.setVisible(true);
-		window.addWindowListener(new WindowAdapter() {
-			public void windowClosing(WindowEvent e) {
-				windows.remove(e.getSource());
+	private void run(final Document document) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				SoapWindow window = new SoapWindow(getTargets(), getActions());
+				window.setDocument(document);
+				window.setVisible(true);
+				window.addWindowListener(new WindowAdapter() {
+					public void windowClosing(WindowEvent e) {
+						windows.remove(e.getSource());
+					}
+				});
+
+				windows.add(window);
 			}
 		});
-
-		windows.add(window);
 	}
 
 	@Override
@@ -187,8 +195,7 @@ public class SOAPService implements DocumentService {
 
 	@Override
 	public String getName() {
-		// TODO Auto-generated method stub
-		return null;
+		return "SOAP Service";
 	}
 
 	@Override

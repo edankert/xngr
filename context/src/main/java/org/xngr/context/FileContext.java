@@ -26,7 +26,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.io.filefilter.WildcardFileFilter;
+import javax.swing.Icon;
+
 import org.bounce.util.URIUtils;
 import org.xngr.Action;
 import org.xngr.FileService;
@@ -50,7 +51,7 @@ public class FileContext extends URIServiceContext {
 
 		for (Service service : manager.getServices()) {
 			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
-				addFileService((FileService)service);
+				addFileService((FileService) service);
 			}
 		}
 	}
@@ -91,8 +92,70 @@ public class FileContext extends URIServiceContext {
 	 */
 	public void open(Action action) {
 		if (action.getService() instanceof FileService) {
-			open((FileService)action.getService(), action.getArguments());
+			open((FileService) action.getService(), action.getArguments());
 		}
+	}
+
+	/**
+	 * Returns the most appropriate icon for the context's URI. This method
+	 * iterates through the services starting with the 'most specific' service
+	 * and ending with the least specific service, returning the first icon it
+	 * finds. The method returns null when no icon can be found.
+	 * 
+	 * @return the icon for the context's uri or null when no icon can be found.
+	 */
+	public Icon getIcon() {
+		for (FileService service : getFileServices()) {
+			Icon icon = service.getIcon(getURI());
+
+			if (icon != null) {
+				return icon;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the most appropriate name for the context's URI. This method iterates
+	 * through the services starting with the 'most specific' service and ending
+	 * with the 'least specific' service, returning the first name it finds. The
+	 * method returns null when no name can be found.
+	 * 
+	 * @return the name for the context's uri or null if no name can be found.
+	 */
+	public String getName() {
+		for (FileService service : getFileServices()) {
+			String name = service.getName(getURI());
+
+			if (name != null) {
+				return name;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the most appropriate description for the context's URI. This method
+	 * iterates through the services starting with the 'most specific' service
+	 * and ending with the 'least specific' service, returning the first
+	 * description it finds. The method returns null when no description can be
+	 * found.
+	 * 
+	 * @return the description for the context's uri or null if no description
+	 *         can be found.
+	 */
+	public String getDescription() {
+		for (FileService service : getFileServices()) {
+			String description = service.getDescription(getURI());
+
+			if (description != null) {
+				return description;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -112,7 +175,7 @@ public class FileContext extends URIServiceContext {
 		if (service instanceof FileService) {
 			if (isServiceFile((FileService) service, getURI())) {
 				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
-					addFileService((FileService)service);
+					addFileService((FileService) service);
 					getActions().addAll(getServiceContextManager().getActions(service));
 				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
 					getFileServices().remove(service);
@@ -123,22 +186,26 @@ public class FileContext extends URIServiceContext {
 			}
 		}
 	}
-	
+
 	private void addFileService(FileService service) {
-		if (((FileService)service).getExtensions() != null) {
+		if (((FileService) service).getExtensions() != null) {
 			// TODO maybe sort by number of extensions, the less the better?
 			// add to the beginning of the list
-			getFileServices().add(0, (FileService)service);
+			getFileServices().add(0, (FileService) service);
 		} else {
-			getFileServices().add((FileService)service);
+			getFileServices().add((FileService) service);
 		}
 	}
 
 	private static boolean isServiceFile(FileService service, URI uri) {
 		if (((FileService) service).getExtensions() != null) {
-			WildcardFileFilter filter = new WildcardFileFilter(((FileService) service).getExtensions());
+			for (String extension : service.getExtensions()) {
+				if (extension != null && extension.equals(URIUtils.getExtension(uri))) {
+					return true;
+				}
+			}
 
-			return filter.accept(URIUtils.toFile(uri));
+			return false;
 		}
 
 		return true;

@@ -40,7 +40,7 @@ import org.w3c.dom.NodeList;
  * A Table model that allows for adding and removing address elements.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:49 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressTableModel extends AbstractTableModel {
 	private static final long serialVersionUID = 6862450469795641491L;

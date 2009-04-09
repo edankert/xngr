@@ -89,7 +89,8 @@ public interface NodeService extends Service {
 
 	/**
 	 * Opens a process using the object provided. Only objects which have been
-	 * filtered using the filtering methods are passed onto this method.
+	 * filtered using the filtering methods are passed onto this method. It is
+	 * recommended to 'open' all services initially in a new thread.
 	 * 
 	 * @param object
 	 *            the object to be opened.

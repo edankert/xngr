@@ -1,7 +1,7 @@
 /*
  * $Id: SVGViewerIdentity.java,v 1.1 2003/10/14 08:20:28 edankert Exp $
  *
- * Copyright (c) 2002-2003, Cladonia Ltd., All rights reserved.
+ * Copyright (c) 2002-2003, Edwin Dankert, All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without 
  * modification, are permitted provided that the following conditions are met:
@@ -32,7 +32,7 @@ package org.xngr.service.svg;
  * The version and name of the Schema Viewer browser service.
  *
  * @version	$Revision: 1.1 $, $Date: 2003/10/14 08:20:28 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class SVGViewerIdentity {
 	
@@ -54,14 +54,14 @@ public class SVGViewerIdentity {
 	 * Gets the vendor's name.
 	 */
 	public String getVendor() {
-		return "Cladonia Ltd";
+		return "Edwin Dankert";
 	}
 
 	/**
 	 * Gets a reference, ie. the products home page.
 	 */
 	public String getReference() {
-		return "http://www.cladonia.com/";
+		return "http://www.xngr.org/";
 	}
 	
 	/**
@@ -75,6 +75,6 @@ public class SVGViewerIdentity {
 	 * Gets the copyright information for the product.
 	 */
 	public String getCopyright() {
-		return "Copyright 2002-2003 (C) Cladonia Ltd.";
+		return "Copyright 2002-2003 (C) Edwin Dankert.";
 	}
 } 

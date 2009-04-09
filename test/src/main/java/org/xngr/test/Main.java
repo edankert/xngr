@@ -44,10 +44,15 @@ import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServiceContextManager;
 import org.xngr.explorer.Properties;
+import org.xngr.service.editor.EditorDocumentService;
 import org.xngr.service.example.address.viewer.AddressService;
 import org.xngr.service.example.email.EmailAction;
 import org.xngr.service.example.email.EmailService;
 import org.xngr.service.example.simple.SimpleService;
+import org.xngr.service.soap.SOAPService;
+import org.xngr.service.svg.SVGService;
+import org.xngr.service.system.SystemService;
+import org.xngr.service.viewer.ViewerDocumentService;
 import org.xngr.service.viewer.ViewerNodeService;
 
 /**
@@ -73,10 +78,10 @@ public class Main {
 		Action documentGenericAction3 = new GenericAction(documentService, "Generic-3");
 		documentGenericAction3.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.generic");
 		
-		Service editorService = new DocumentServiceImpl();
+		Service editorService = new EditorDocumentService();
 		Action editAction = new GenericAction(editorService, "Edit");
 
-		Service viewerDocumentService = new DocumentServiceImpl();
+		Service viewerDocumentService = new ViewerDocumentService();
 		Action viewDocumentAction = new GenericAction(viewerDocumentService, "View");
 
 		Service viewerNodeService = new ViewerNodeService();
@@ -89,10 +94,10 @@ public class Main {
 		manager.add(documentGenericAction2);
 		manager.add(editorService);
 		manager.add(editAction);
-		manager.add(viewerDocumentService);
-		manager.add(viewDocumentAction);
 		manager.add(viewerNodeService);
 		manager.add(viewNodeAction);
+		manager.add(viewerDocumentService);
+		manager.add(viewDocumentAction);
 		
 		manager.add(new SchemaDocumentServiceImpl());
 		manager.add(new SchemaElementServiceImpl());
@@ -106,6 +111,10 @@ public class Main {
 		manager.add(new AddressService());
 		manager.add(new org.xngr.service.example.address.editor.AddressService());
 		manager.add(new org.xngr.service.example.address.editor.AddressesService());
+
+		manager.add(new SVGService());
+		manager.add(new SOAPService());
+		manager.add(new SystemService());
 	}
 
 	private static class DocumentServiceImpl implements DocumentService {

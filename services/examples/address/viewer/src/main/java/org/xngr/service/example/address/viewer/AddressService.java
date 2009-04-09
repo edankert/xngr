@@ -34,6 +34,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpression;
@@ -51,7 +52,7 @@ import org.xngr.NodeService;
  * the service.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:35 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressService implements NodeService {
 	private static final Icon NODE_ICON = new ImageIcon( AddressService.class.getResource( "/org/xngr/service/example/address/viewer/icons/AddressIcon.gif"));
@@ -117,10 +118,18 @@ public class AddressService implements NodeService {
 	@Override
 	public void open(Node node, Map<String, String> arguments) {
 		if (node instanceof Element) {
-			AddressWindow window = new AddressWindow();
-			window.setElement((Element) node);
-			window.setVisible(true);
+			run((Element) node);
 		}
+	}
+
+	private void run(final Element element) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				AddressWindow window = new AddressWindow();
+				window.setElement(element);
+				window.setVisible(true);
+			}
+		});
 	}
 
 	@Override

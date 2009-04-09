@@ -39,7 +39,7 @@ import org.xngr.service.example.address.editor.AddressTableModel;
  * An action that handles the removal of addresses.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:56 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class RemoveAddressAction extends AbstractAction {
 	private static final long serialVersionUID = 7206687929354361047L;

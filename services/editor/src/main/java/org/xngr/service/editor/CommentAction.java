@@ -12,11 +12,11 @@
  *
  * The Original Code is eXchaNGeR browser code. (org.xngr.browser.*)
  *
- * The Initial Developer of the Original Code is Cladonia Ltd.. Portions created 
+ * The Initial Developer of the Original Code is Edwin Dankert. Portions created 
  * by the Initial Developer are Copyright (C) 2002 the Initial Developer. 
  * All Rights Reserved. 
  *
- * Contributor(s): Edwin Dankert <edankert@cladonia.com>
+ * Contributor(s): Edwin Dankert <edankert@gmail.com>
  */
 package org.xngr.service.editor;
 
@@ -32,7 +32,7 @@ import javax.swing.ImageIcon;
  * An action that can be used to Comment the selected text.
  *
  * @version	$Revision: 1.3 $, $Date: 2007/06/28 13:14:09 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
  public class CommentAction extends AbstractAction {
  	private static final long serialVersionUID = 1831218665110542308L;

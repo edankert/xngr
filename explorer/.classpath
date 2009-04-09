@@ -2,9 +2,7 @@
 <classpath>
 	<classpathentry excluding="**/.svn/" kind="src" path="src/main/java"/>
 	<classpathentry excluding="**/.svn/" kind="src" path="src/main/resources"/>
-	<classpathentry kind="src" path="src/test/java"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/bounce"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.utils"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.context"/>
@@ -17,6 +15,6 @@
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.address.viewer"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.email"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.example.simple"/>
-	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/bounce/bounce/0.14/bounce-0.14.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/bounce"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

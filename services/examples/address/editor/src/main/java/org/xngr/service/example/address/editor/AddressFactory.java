@@ -35,7 +35,7 @@ import org.w3c.dom.Element;
  * The address factory creates new, empty address elements.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:44 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressFactory {
 	/**

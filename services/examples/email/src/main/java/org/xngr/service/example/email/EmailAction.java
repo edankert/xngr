@@ -39,7 +39,7 @@ import org.xngr.Service;
  * The action for the email service.
  *
  * @version	$Revision: 1.1.1.1 $, $Date: 2002/02/16 16:09:00 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class EmailAction implements Action {
 	private static final ImageIcon ICON = new ImageIcon(EmailAction.class.getResource( "/org/xngr/service/example/email/icons/EmailIcon.gif"));

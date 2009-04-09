@@ -30,7 +30,7 @@ import java.util.List;
  */
 public interface FileService extends URIService {
 	/**
-	 * Return the file extensions, these extensions are used to quickly identify
+	 * Return the file extensions, these extensions are used to 'quickly' identify
 	 * files which can be used as input for this service, this method is allowed
 	 * to return null, in which case the service/action is not associated with a
 	 * specific file but with all files. An empty list will however simply not

@@ -68,7 +68,6 @@ public class DocumentsPanel extends TreePanel {
 	protected static final FileComparator FILE_COMPARATOR = new FileComparator();
 
 	// private ServiceManager manager = null;
-	private File folder = null;
 	Explorer explorer = null;
 	private JPopupMenu popup = null;
 
@@ -92,7 +91,7 @@ public class DocumentsPanel extends TreePanel {
 			@Override
 			public void doubleClicked(MouseEvent event) {
 				TreePath path = getTree().getPathForLocation(event.getX(), event.getY());
-				
+
 				if (path != null) {
 					ExplorerTreeNode node = (ExplorerTreeNode) path.getLastPathComponent();
 
@@ -104,12 +103,12 @@ public class DocumentsPanel extends TreePanel {
 				}
 			}
 		});
-		
+
 		getTree().addKeyListener(new KeyAdapter() {
 			public void keyPressed(KeyEvent e) {
 				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
 					TreePath path = getTree().getSelectionPath();
-					
+
 					if (path != null) {
 						ExplorerTreeNode node = (ExplorerTreeNode) path.getLastPathComponent();
 
@@ -119,6 +118,10 @@ public class DocumentsPanel extends TreePanel {
 							DocumentsPanel.this.explorer.getDefaultServiceAction().actionPerformed(null);
 						}
 					}
+				}
+
+				if (e.getKeyCode() == KeyEvent.VK_F5) {
+					refreshSelectedNode();
 				}
 			}
 		});
@@ -134,13 +137,13 @@ public class DocumentsPanel extends TreePanel {
 						popup.removeAll();
 
 						if (node instanceof NodeTreeNode) {
-							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((NodeTreeNode)node).getNodeContext());
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((NodeTreeNode) node).getNodeContext());
 						} else if (node instanceof DocumentTreeNode) {
-							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DocumentTreeNode)node).getDocumentContext());
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DocumentTreeNode) node).getDocumentContext());
 						} else if (node instanceof DirectoryTreeNode) {
-							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DirectoryTreeNode)node).getDirectoryContext());
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((DirectoryTreeNode) node).getDirectoryContext());
 						} else if (node instanceof FileTreeNode) {
-							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((FileTreeNode)node).getFileContext());
+							MenuUtils.fillPopup(DocumentsPanel.this.explorer, popup, ((FileTreeNode) node).getFileContext());
 						}
 
 						// Show the popup for the specific node.
@@ -161,19 +164,24 @@ public class DocumentsPanel extends TreePanel {
 					}
 
 					DocumentsPanel.this.explorer.setSelectedFile(null);
+					DocumentsPanel.this.explorer.getRefreshAction().setEnabled(true);
 
 					if (node instanceof DocumentTreeNode) {
 						DocumentsPanel.this.explorer.setSelectedFile(((DocumentTreeNode) node).getFile());
 						DocumentsPanel.this.explorer.setContext(((DocumentTreeNode) node).getDocumentContext());
 					} else if (node instanceof NodeTreeNode) {
 						DocumentsPanel.this.explorer.setContext(((NodeTreeNode) node).getNodeContext());
+						DocumentsPanel.this.explorer.getRefreshAction().setEnabled(false);
 					} else if (node instanceof DirectoryTreeNode) {
 						DocumentsPanel.this.explorer.setSelectedFile(((DirectoryTreeNode) node).getFile());
 						DocumentsPanel.this.explorer.setContext(((DirectoryTreeNode) node).getDirectoryContext());
+						DocumentsPanel.this.explorer.getRefreshAction().setEnabled(false);
 					} else {
 						DocumentsPanel.this.explorer.setSelectedFile(((FileTreeNode) node).getFile());
 						DocumentsPanel.this.explorer.setContext(((FileTreeNode) node).getFileContext());
 					}
+
+					DocumentsPanel.this.explorer.getRefreshAction().setPanel(DocumentsPanel.this);
 				} else {
 					DocumentsPanel.this.explorer.setContext(null);
 				}
@@ -186,23 +194,79 @@ public class DocumentsPanel extends TreePanel {
 			}
 
 			public void treeWillExpand(TreeExpansionEvent event) throws ExpandVetoException {
-				ExplorerTreeNode node = (ExplorerTreeNode) event.getPath().getLastPathComponent();
+				final ExplorerTreeNode node = (ExplorerTreeNode) event.getPath().getLastPathComponent();
 
 				if (node.getChildCount() == 0) {
-					if (node instanceof DocumentTreeNode) {
-						DocumentContext context = ((DocumentTreeNode) node).getDocumentContext();
-						List<NodeTreeNode> roots = buildTreeAndGetRoots(context.getNodeContexts());
+					DocumentsPanel.this.explorer.setWait(true);
+					DocumentsPanel.this.explorer.setStatus("Loading...");
 
-						for (NodeTreeNode root : roots) {
-							node.add(root);
+					// Create a runnable object ...
+					Runnable runner = new Runnable() {
+						public void run() {
+							DocumentContext context = ((DocumentTreeNode) node).getDocumentContext();
+							final List<NodeTreeNode> roots = buildTreeAndGetRoots(context.getNodeContexts());
+
+							SwingUtilities.invokeLater(new Runnable() {
+								public void run() {
+									DefaultTreeModel model = (DefaultTreeModel) getTree().getModel();
+
+									for (NodeTreeNode root : roots) {
+										model.insertNodeInto(root, node, node.getChildCount());
+									}
+
+									DocumentsPanel.this.explorer.clearProgress();
+									DocumentsPanel.this.explorer.setStatus("Done");
+									DocumentsPanel.this.explorer.setWait(false);
+								}
+							});
 						}
-					}
+					};
+
+					// Create and start the thread ...
+					Thread thread = new Thread(runner);
+					thread.start();
 				}
 			}
-
 		});
 	}
-	
+
+	public void refreshSelectedNode() {
+		TreePath path = getTree().getSelectionPath();
+
+		if (path != null) {
+			final ExplorerTreeNode node = (ExplorerTreeNode) path.getLastPathComponent();
+
+			if (node instanceof FileTreeNode) {
+				final File file = ((FileTreeNode) node).getFile();
+
+				explorer.setWait(true);
+				explorer.setStatus("Loading...");
+
+				Runnable runner = new Runnable() {
+					public void run() {
+						final AbstractFileTreeNode newNode = processFile(file);
+						
+						SwingUtilities.invokeLater(new Runnable() {
+							public void run() {
+								((DefaultTreeModel)getTree().getModel()).removeNodeFromParent(node);
+								addNode(newNode);
+								getTree().setSelectionPath(new TreePath(newNode.getPath()));
+								
+								explorer.clearProgress();
+								explorer.setStatus("Done");
+								explorer.setWait(false);
+							}
+						});
+					}
+				};
+
+				// Create and start the thread ...
+				Thread thread = new Thread(runner);
+				thread.start();
+			}
+		}
+	}
+
 	private Node getParent(Node node) {
 		if (node instanceof Attr) {
 			return ((Attr) node).getOwnerElement();
@@ -220,8 +284,6 @@ public class DocumentsPanel extends TreePanel {
 	 *            the document category.
 	 */
 	public void setFolder(File folder) {
-		this.folder = folder;
-
 		if (folder != null) {
 			DirectoryTreeNode parent = new DirectoryTreeNode(folder, null);
 			((DefaultTreeModel) getTree().getModel()).setRoot(parent);
@@ -247,29 +309,12 @@ public class DocumentsPanel extends TreePanel {
 				});
 
 				for (File file : files) {
-					ServiceContext context;
-					try {
-						context = explorer.getServiceManager().getContext(file.toURI());
-						AbstractFileTreeNode node = null;
-						
-						if (context instanceof DocumentContext) {
-							node = new DocumentTreeNode(file, (DocumentContext)context);
-						} else if (context instanceof FileContext) {
-							node = new FileTreeNode(file, (FileContext)context);
-						} else {
-							node = new LeafDirectoryTreeNode(file, (DirectoryContext)context);
-						}
-	
-						addNode(node);
-					} catch (IOException e) {
-						e.printStackTrace();
-					}
-
+					final AbstractFileTreeNode node = processFile(file);
 					final int i = progress;
-
-					// Set progress...
+					
 					SwingUtilities.invokeLater(new Runnable() {
 						public void run() {
+							addNode(node);
 							explorer.setProgress(files.length, i);
 						}
 					});
@@ -282,7 +327,7 @@ public class DocumentsPanel extends TreePanel {
 				SwingUtilities.invokeLater(new Runnable() {
 					public void run() {
 						explorer.clearProgress();
-						explorer.setStatus(FileSystemView.getFileSystemView().getSystemDisplayName(folder));
+						explorer.setStatus("Done");
 						explorer.setWait(false);
 					}
 				});
@@ -294,24 +339,39 @@ public class DocumentsPanel extends TreePanel {
 		thread.start();
 	}
 
-	private void addNode(final AbstractFileTreeNode node) {
-		SwingUtilities.invokeLater(new Runnable() {
+	private AbstractFileTreeNode processFile(File file) {
+		AbstractFileTreeNode node = null;
 
-			public void run() {
-				DefaultTreeModel model = (DefaultTreeModel) getTree().getModel();
-				MutableTreeNode root = (MutableTreeNode) model.getRoot();
+		try {
+			ServiceContext context = explorer.getServiceManager().getContext(file.toURI());
 
-				for (int i = 0; i < root.getChildCount(); i++) {
-					if (FILE_COMPARATOR.compare(node.getFile(), ((AbstractFileTreeNode) root.getChildAt(i)).getFile()) < 0) {
-						model.insertNodeInto(node, root, i);
-						return;
-					}
-				}
-
-				// Insert it as last item.
-				model.insertNodeInto(node, root, root.getChildCount());
+			if (context instanceof DocumentContext) {
+				node = new DocumentTreeNode(file, (DocumentContext) context);
+			} else if (context instanceof FileContext) {
+				node = new FileTreeNode(file, (FileContext) context);
+			} else {
+				node = new LeafDirectoryTreeNode(file, (DirectoryContext) context);
 			}
-		});
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+		return node;
+	}
+
+	private synchronized void addNode(final AbstractFileTreeNode node) {
+		DefaultTreeModel model = (DefaultTreeModel) getTree().getModel();
+		MutableTreeNode root = (MutableTreeNode) model.getRoot();
+
+		for (int i = 0; i < root.getChildCount(); i++) {
+			if (FILE_COMPARATOR.compare(node.getFile(), ((AbstractFileTreeNode) root.getChildAt(i)).getFile()) < 0) {
+				model.insertNodeInto(node, root, i);
+				return;
+			}
+		}
+
+		// Insert it as last item.
+		model.insertNodeInto(node, root, root.getChildCount());
 	}
 
 	private static class LeafDirectoryTreeNode extends DirectoryTreeNode {

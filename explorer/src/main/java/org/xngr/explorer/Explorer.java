@@ -53,6 +53,7 @@ import org.xngr.context.ServiceContext;
 import org.xngr.context.ServiceContextManager;
 import org.xngr.explorer.action.DefaultAction;
 import org.xngr.explorer.action.ExitAction;
+import org.xngr.explorer.action.RefreshAction;
 import org.xngr.explorer.action.ShowAboutDialogAction;
 import org.xngr.explorer.utils.MenuUtils;
 import org.xngr.utils.ui.View;
@@ -68,12 +69,14 @@ public class Explorer extends View {
 
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
+	private RefreshAction refreshAction = null;
 	private DefaultAction defaultServiceAction = null;
 	private ExitAction exitAction = null;
 	private ShowAboutDialogAction aboutAction = null;
 	
 	private JMenu fileMenu = null;
 	private JMenu editMenu = null;
+	private JMenu viewMenu = null;
 	private JMenu toolsMenu = null;
 	private JMenu helpMenu = null;
 
@@ -122,7 +125,7 @@ public class Explorer extends View {
 		statusBar.add(status, BorderLayout.CENTER);
 
 		progress = new JProgressBar();
-		progress.setStringPainted(true);
+//		progress.setStringPainted(true);
 		progress.setBorderPainted(true);
 
 		JPanel progressPanel = new JPanel(new BorderLayout());
@@ -296,6 +299,7 @@ public class Explorer extends View {
 
 		bar.add(getFileMenu());
 		bar.add(getEditMenu());
+		bar.add(getViewMenu());
 		bar.add(getToolsMenu());
 		bar.add(getHelpMenu());
 
@@ -355,6 +359,19 @@ public class Explorer extends View {
 		}
 
 		return editMenu;
+	}
+
+	private JMenu getViewMenu() {
+		if (viewMenu == null) {
+			viewMenu = new JMenu("View");
+			viewMenu.setMnemonic('V');
+
+			viewMenu.add(getRefreshAction());
+
+			MenuUtilities.alignMenu(viewMenu);
+		}
+
+		return viewMenu;
 	}
 
 	private JMenu getToolsMenu() {
@@ -432,6 +449,14 @@ public class Explorer extends View {
 		toolbar.add(new ShowAboutDialogAction(this));
 
 		return toolbar;
+	}
+
+	public RefreshAction getRefreshAction() {
+		if (refreshAction == null) {
+			refreshAction = new RefreshAction();
+		}
+
+		return refreshAction;
 	}
 
 	private ExitAction getExitAction() {

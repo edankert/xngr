@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.Icon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPathExpression;
 
@@ -70,7 +71,16 @@ public class ViewerNodeService implements NodeService {
 
 	@Override
 	public void open(Node node, Map<String, String> arguments) {
-		Viewer viewer = new Viewer(node);
-		viewer.setVisible(true);
+		run(node);
 	}
+	
+	private void run(final Node node) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				Viewer viewer = new Viewer(node);
+				viewer.setVisible(true);
+			}
+		});
+	}
+
 }

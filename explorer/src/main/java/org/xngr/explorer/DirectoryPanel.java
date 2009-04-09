@@ -94,6 +94,9 @@ public class DirectoryPanel extends TreePanel {
 					DirectoryPanel.this.explorer.setContext(((DirectoryTreeNode)node).getDirectoryContext());
 				}
 
+				DirectoryPanel.this.explorer.getRefreshAction().setPanel(DirectoryPanel.this);
+				DirectoryPanel.this.explorer.getRefreshAction().setEnabled(true);
+
 				DirectoryPanel.this.explorer.setSelectedFile(folder);
 				DirectoryPanel.this.explorer.getDocumentsPanel().setFolder(folder);
 			}
@@ -129,6 +132,9 @@ public class DirectoryPanel extends TreePanel {
 						DirectoryPanel.this.explorer.getDefaultServiceAction().actionPerformed(null);
 					}
 				}
+				if (e.getKeyCode() == KeyEvent.VK_F5) {
+					refreshSelectedNode();
+				}
 			}
 		});
 	}
@@ -148,6 +154,17 @@ public class DirectoryPanel extends TreePanel {
 		return root;
 	}
 	
+	public void refreshSelectedNode() {
+		DirectoryTreeNode selectedNode = (DirectoryTreeNode)getTree().getSelectionPath().getLastPathComponent();
+		
+		selectedNode.removeAllChildren();
+		addChildren(selectedNode);
+		((DefaultTreeModel)getTree().getModel()).reload(selectedNode);
+
+		DirectoryPanel.this.explorer.setSelectedFile(selectedNode.getFile());
+		DirectoryPanel.this.explorer.getDocumentsPanel().setFolder(selectedNode.getFile());
+	}
+
 	public void select(File file) {
 		if (!file.isFile()) {
 			DirectoryTreeNode selectedNode = (DirectoryTreeNode)getTree().getSelectionPath().getLastPathComponent();

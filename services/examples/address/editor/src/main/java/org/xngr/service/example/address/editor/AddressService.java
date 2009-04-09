@@ -34,6 +34,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpression;
@@ -51,7 +52,7 @@ import org.xngr.NodeService;
  * the service.
  * 
  * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:52 $
- * @author Edwin Dankert <edankert@cladonia.com>
+ * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressService implements NodeService {
 	private static final ImageIcon NODE_ICON = new ImageIcon(AddressService.class.getResource("/org/xngr/service/example/address/editor/icons/AddressIcon.gif"));
@@ -107,19 +108,27 @@ public class AddressService implements NodeService {
 	@Override
 	public String getName(Node node) {
 		if (node instanceof Element) {
-			return getValue((Element)node, "firstname")+" "+getValue((Element)node, "lastname");
+			return getValue((Element) node, "firstname") + " " + getValue((Element) node, "lastname");
 		}
-		
+
 		return null;
 	}
 
 	@Override
 	public void open(Node node, Map<String, String> arguments) {
 		if (node instanceof Element) {
-			AddressEditorWindow window = new AddressEditorWindow();
-			window.setElement((Element)node);
-			window.setVisible(true);
+			run((Element) node);
 		}
+	}
+
+	private void run(final Element element) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				AddressEditorWindow window = new AddressEditorWindow();
+				window.setElement(element);
+				window.setVisible(true);
+			}
+		});
 	}
 
 	@Override
