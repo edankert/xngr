@@ -6,98 +6,16 @@
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
   <name>Explorer</name>
-  <url>http://www.xngr.org</url>
   <description>Explorer</description>
+  
   <parent>
     <groupId>org.xngr</groupId>
     <artifactId>xngr</artifactId>
     <version>2.0-beta-1</version>
-  </parent>  
-  <issueManagement>
-    <system>Bugzilla</system>
-    <url>http://sourceforge.net/tracker/?atid=445486&amp;group_id=46235&amp;func=browse</url>
-  </issueManagement>
-  <inceptionYear>2002</inceptionYear>
-  <mailingLists>
-    <mailingList>
-      <name>XNGR Development List</name>
-      <subscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-development</subscribe>
-      <unsubscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-development</unsubscribe>
-      <post>mailto:xngr-development@lists.sourceforge.net</post>
-      <archive>http://sourceforge.net/mailarchive/forum.php?forum_name=xngr-development</archive>
-    </mailingList>
-    <mailingList>
-      <name>XNGR User List</name>
-      <subscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-user</subscribe>
-      <unsubscribe>http://lists.sourceforge.net/mailman/listinfo/xngr-user</unsubscribe>
-      <post>mailto:xngr-user@lists.sourceforge.net</post>
-      <archive>http://sourceforge.net/mailarchive/forum.php?forum_name=xngr-user</archive>
-    </mailingList>
-  </mailingLists>
-  <developers>
-    <developer>
-      <id>edankert</id>
-      <name>Edwin Dankert</name>
-      <email>edankert@gmail.com</email>
-      <url>http://www.edankert.com/</url>
-      <organization/>
-      <roles>
-        <role>Java Developer</role>
-        <role>Administrator</role>
-      </roles>
-    </developer>
-  </developers>
-  <licenses>
-    <license>
-      <name>Mozzila Public License 1.1</name>
-      <url>http://www.mozilla.org/MPL/MPL-1.1.html</url>
-    </license>
-  </licenses>
-  <scm>
-    <connection>scm:cvs:pserver:anonymous@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</connection>
-    <developerConnection>scm:cvs:ext:developername@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</developerConnection>
-    <!--<connection>scm:cvs:pserver:anoncvs@cvs.apache.org:/home/cvspublic:jakarta-commons/${pom.artifactId.substring(8)}</connection>-->
-    <url>http://xngr.cvs.sourceforge.net/xngr/</url>
-  </scm>
-  <organization>
-    <name>Edwin Dankert</name>
-    <url>http://www.edankert.com</url>
-  </organization>
+  </parent>
+    
   <build>
     <plugins>
-<!--
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-site-plugin</artifactId>
-        <executions>
-          <execution>
-            <phase>package</phase>
-            <goals>
-              <goal>site</goal>
-            </goals> 
-          </execution>
-        </executions>
-      </plugin>
--->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <configuration>
-          <source>1.5</source>
-          <target>1.5</target>
-        </configuration>
-      </plugin>
-<!--
-       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <configuration>
-          <archive>
-            <manifestFile>src/main/resources/META-INF/MANIFEST.MF</manifestFile>
-          </archive>
-        </configuration>
-      </plugin>
--->
       <plugin>
         <groupId>org.apache.felix</groupId>
         <artifactId>maven-bundle-plugin</artifactId>
@@ -109,36 +27,6 @@
           </instructions>
         </configuration>
       </plugin>
-<!--
-      <plugin>
-        <artifactId>maven-assembly-plugin</artifactId>
-        <version>2.2-beta-1</version>
-        <executions>
-          <execution>
-            <phase>package</phase>
-            <goals>
-              <goal>assembly</goal>
-            </goals> 
-            <configuration>
-              <descriptor>src/main/assembly/distribution.xml</descriptor>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-jar-plugin</artifactId>
-        <configuration>
-          <archive>
-            <addClasspath>true</addClasspath>
-            <classpathPrefix>lib/</classpathPrefix>
-            <mainClass>org.xngr.browser.Main</mainClass>
-            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
-          </archive>
-        </configuration>
-      </plugin>
-  -->
     </plugins>
   </build>
   
@@ -146,144 +34,31 @@
     <dependency>
       <groupId>org.xngr</groupId>
       <artifactId>service</artifactId>
-      <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
       <groupId>org.xngr</groupId>
       <artifactId>context</artifactId>
-      <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
       <groupId>org.xngr</groupId>
       <artifactId>utils</artifactId>
-      <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
       <groupId>org.osgi</groupId>
       <artifactId>org.osgi.core</artifactId>
-      <version>1.2.0</version>
-      <scope>compile</scope>
     </dependency>    
-  <!--
-    <dependency>
-      <groupId>jaxb</groupId>
-      <artifactId>activation</artifactId>
-      <version>20070122</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>jaxb</groupId>
-      <artifactId>jsr173_1.0_api</artifactId>
-      <version>20070122</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>jaxb</groupId>
-      <artifactId>jaxb-api</artifactId>
-      <version>20070122</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>jaxb</groupId>
-      <artifactId>jaxb-impl</artifactId>
-      <version>20070122</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-      <version>1.0</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>log4j</groupId>
-      <artifactId>log4j</artifactId>
-      <version>1.2.9</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>jh</groupId>
-      <artifactId>jh</artifactId>
-      <version>2.0_02</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>jlfgr</groupId>
-      <artifactId>jlfgr</artifactId>
-      <version>1_0</version>
-      <scope>runtime</scope>
-    </dependency>
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>3.8.1</version>
-      <scope>test</scope>
-    </dependency>
-    -->
     <dependency>
       <groupId>bounce</groupId>
       <artifactId>bounce</artifactId>
-      <version>0.14</version>
-      <scope>compile</scope>
     </dependency>
-    <!--
-    <dependency>
-      <groupId>browserlauncher2</groupId>
-      <artifactId>browserlauncher2</artifactId>
-      <version>10rc4</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>resolver</groupId>
-      <artifactId>resolver</artifactId>
-      <version>1.1</version>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>AppleJavaExtensions</groupId>
-      <artifactId>AppleJavaExtensions</artifactId>
-      <version>1.2</version>
-      <scope>compile</scope>
-    </dependency>
-  -->
   </dependencies> 
+
   <repositories>
     <repository>
       <id>local</id>
       <name>Local Repository</name>
-      <url>../../repository</url>
+      <url>../repository</url>
       <layout>default</layout>
     </repository>
   </repositories>      
-  <!--
-  <reporting>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-site-plugin</artifactId>
-        <version>2.0-beta-5</version>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>surefire-report-maven-plugin</artifactId>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>jxr-maven-plugin</artifactId>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>taglist-maven-plugin</artifactId>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-javadoc-plugin</artifactId>
-      </plugin>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>cobertura-maven-plugin</artifactId>
-      </plugin>
-    </plugins>
-  </reporting>
-  -->
 </project>

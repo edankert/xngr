@@ -5,10 +5,10 @@
   <description>Shows SVG files.</description>
   <argument/>
   <icon>/org/xngr/service/svg/icons/SVGViewerIcon.gif</icon>
-  <author>Cladonia Ltd.</author>
+  <author>Edwin Dankert</author>
   <reference>www.xngr.org</reference>
   <version>0.3</version>
-  <copyright>Copyright (c) 2003 Cladonia Ltd.</copyright>
+  <copyright>Copyright (c) 2003 Edwin Dankert</copyright>
 	<service>org.xngr.service.svg.SVGService</service>
   <element-type>
     <localname>svg</localname>

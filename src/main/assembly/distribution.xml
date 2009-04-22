@@ -7,9 +7,9 @@
   <moduleSets>
     <moduleSet>
       <includes>
-        <include>org.xngr:manager</include>
         <include>org.xngr:explorer</include>
-        <include>org.xngr:xngr</include>
+        <include>org.xngr:context</include>
+        <include>org.xngr:service</include>
         <include>org.xngr.service:editor</include>
         <include>org.xngr.service:viewer</include>
         <include>org.xngr.service:soap</include>
@@ -76,6 +76,13 @@
   </fileSets>
 -->
   <fileSets>
+    <fileSet>
+      <directory>target/site</directory>
+      <outputDirectory>site</outputDirectory>
+      <includes>
+        <include>**</include>
+      </includes>
+    </fileSet>
     <fileSet>
       <directory>felix-1.2.1/bin</directory>
       <outputDirectory>bin</outputDirectory>

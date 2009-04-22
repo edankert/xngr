@@ -1,0 +1,135 @@
+body, td, select, input, li{
+  font-family: Verdana, Helvetica, Arial, sans-serif;
+  font-size: 12px;
+}
+code{
+  font-size: 12px;
+}
+a {
+  text-decoration: none;
+}
+a:link {
+  color:#36a;
+}
+a:visited  {
+  color:#47a;
+}
+a:active, a:hover {
+  color:#69c;
+}
+#legend li.externalLink {
+  background: url(../images/external.png) left top no-repeat;
+  padding-left: 18px;
+}
+a.externalLink, a.externalLink:link, a.externalLink:visited, a.externalLink:active, a.externalLink:hover {
+  background: url(../images/external.png) right center no-repeat;
+  padding-right: 18px;
+}
+#legend li.newWindow {
+  background: url(../images/newwindow.png) left top no-repeat;
+  padding-left: 18px;
+}
+a.newWindow, a.newWindow:link, a.newWindow:visited, a.newWindow:active, a.newWindow:hover {
+  background: url(../images/newwindow.png) right center no-repeat;
+  padding-right: 18px;
+}
+h2, .toctitle, h1 {
+  padding: 4px 4px 4px 6px;
+  color: #900;
+  border-top: 1px solid #aaa;
+  font-weight:900;
+  font-size: x-large;
+}
+
+.toc-body h1 {
+  border: none;
+}
+
+h3 {
+  padding: 4px 4px 4px 6px;
+  color: #900;
+  font-weight: normal;
+  font-size: large;
+}
+p {
+  line-height: 1.3em;
+  font-size: 12px;
+}
+
+#breadcrumbs {
+  border-top: 1px solid #aaa;
+}
+
+#breadcrumbs .xright {
+  font-weight: bold;
+  font-size: 11px;
+}
+
+#leftColumn {
+  margin: 7px 0 0 8px;
+  background-color: #f0f0f0;
+}
+
+.navhead .bodyTable td {
+  background-color: #fff;
+  font-weight: bold;
+}
+
+.slidestitle {
+  font-size: large;
+  font-weight: bold;
+}
+
+.toc dt {
+  background-color: #fff;
+  border: none;
+}
+
+.top-nav-sep {
+  border: none;
+}
+
+.note {
+  color: #444;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.note h3 {
+  display: inline;
+  color: #444;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: bold;
+}
+
+table.bodyTable th {
+  color: white;
+  background-color: #bbb;
+  text-align: left;
+  font-weight: bold;
+}
+
+table.bodyTable th, table.bodyTable td {
+  font-size: 1em;
+}
+
+table.bodyTable tr.a {
+  background-color: #ddd;
+}
+
+table.bodyTable tr.b {
+  background-color: #eee;
+}
+
+.source {
+  border: 1px solid #999;
+}
+dt {
+  padding: 4px 4px 4px 6px;
+  border: 1px solid #aaa;
+  color: #900;
+  background-color: #eee;
+  font-weight: normal;
+  font-size: large;
+}

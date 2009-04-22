@@ -27,5 +27,5 @@ package org.xngr;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DirectoryService extends URIService {
+public interface DirectoryService extends URIService, DirectoryPresentation {
 }

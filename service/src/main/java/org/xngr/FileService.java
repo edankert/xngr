@@ -20,7 +20,6 @@
  */
 package org.xngr;
 
-import java.util.List;
 
 /**
  * The representation of a service associated with a file.
@@ -28,15 +27,5 @@ import java.util.List;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface FileService extends URIService {
-	/**
-	 * Return the file extensions, these extensions are used to 'quickly' identify
-	 * files which can be used as input for this service, this method is allowed
-	 * to return null, in which case the service/action is not associated with a
-	 * specific file but with all files. An empty list will however simply not
-	 * identify any files.
-	 * 
-	 * @return a list of extensions.
-	 */
-	List<String> getExtensions();
+public interface FileService extends URIService, FilePresentation {
 }

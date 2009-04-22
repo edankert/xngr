@@ -20,9 +20,6 @@
  */
 package org.xngr;
 
-import java.util.List;
-
-import javax.xml.namespace.QName;
 
 /**
  * The representation of a service associated with a XML Document.
@@ -30,17 +27,5 @@ import javax.xml.namespace.QName;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DocumentService extends URIService {
-	/**
-	 * Return the document root element name, this is used to quickly identify
-	 * XML documents which can be used as input for this service, this method is
-	 * allowed to return null, in which case the service/action is not
-	 * associated with a specific document but with all XML documents.
-	 * 
-	 * Note: only the namespace-URI and local name of the QName are used for
-	 * comparison, the prefix is always ignored.
-	 * 
-	 * @return the document root element name.
-	 */
-	List<QName> getRootElementNames();
+public interface DocumentService extends URIService, DocumentPresentation {
 }

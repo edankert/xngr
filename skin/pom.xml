@@ -1,0 +1,10 @@
+
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.xngr</groupId>
+  <artifactId>skin</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <name>Skin</name>
+  <url>http://www.xngr.org</url>
+  <description>Skin</description>
+</project>

@@ -8,11 +8,21 @@
   <name>XNGR XML Browser</name>
   <url>http://www.xngr.org</url>
   <description>XNGR XML Browser</description>
+
   <issueManagement>
     <system>Bugzilla</system>
     <url>http://sourceforge.net/tracker/?atid=445486&amp;group_id=46235&amp;func=browse</url>
   </issueManagement>
+
+  <distributionManagement>
+    <site>
+      <id>www.xngr.org</id>
+      <url>file:site/</url>
+    </site>
+  </distributionManagement>
+
   <inceptionYear>2002</inceptionYear>
+
   <modules>
     <module>service</module>
     <module>context</module>
@@ -20,7 +30,9 @@
     <module>services</module>
     <module>utils</module>
     <module>test</module>
+    <module>skin</module>
   </modules>
+
   <mailingLists>
     <mailingList>
       <name>XNGR Development List</name>
@@ -37,6 +49,7 @@
       <archive>http://sourceforge.net/mailarchive/forum.php?forum_name=xngr-user</archive>
     </mailingList>
   </mailingLists>
+
   <developers>
     <developer>
       <id>edankert</id>
@@ -50,32 +63,54 @@
       </roles>
     </developer>
   </developers>
+
   <licenses>
     <license>
       <name>Mozzila Public License 1.1</name>
       <url>http://www.mozilla.org/MPL/MPL-1.1.html</url>
     </license>
   </licenses>
+
   <scm>
-    <connection>scm:cvs:pserver:anonymous@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</connection>
-    <developerConnection>scm:cvs:ext:developername@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngt</developerConnection>
+    <connection>scm:cvs:pserver:anonymous@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngr</connection>
+    <developerConnection>scm:cvs:ext:developername@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngr</developerConnection>
     <url>http://xngr.cvs.sourceforge.net/xngr/</url>
   </scm>
+
   <organization>
     <name>Edwin Dankert</name>
     <url>http://www.edankert.com</url>
   </organization>
+
   <build>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-site-plugin</artifactId>
+        <version>2.0</version>
+        <inherited>false</inherited>
         <executions>
           <execution>
             <phase>package</phase>
             <goals>
               <goal>site</goal>
-            </goals> 
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <inherited>false</inherited>
+        <configuration>
+          <excludePackageNames>org.xngr.service*;org.xngr.explorer*;org.xngr.test*;org.xngr.utils*</excludePackageNames>
+        </configuration>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>aggregate</goal>
+            </goals>
           </execution>
         </executions>
       </plugin>
@@ -87,17 +122,19 @@
           <target>1.6</target>
         </configuration>
       </plugin>
-  <plugin>
-    <groupId>org.apache.maven.plugins</groupId>
-    <artifactId>maven-project-info-reports-plugin</artifactId>
-    <version>2.0</version>
-    <configuration>
-        <dependencyLocationEnabled>false</dependencyLocationEnabled>
-    </configuration>
- </plugin>
-       <plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-project-info-reports-plugin</artifactId>
+        <version>2.0</version>
+        <inherited>false</inherited>
+        <configuration>
+          <dependencyLocationEnabled>false</dependencyLocationEnabled>
+        </configuration>
+      </plugin>
+      <plugin>
         <artifactId>maven-assembly-plugin</artifactId>
         <version>2.2-beta-1</version>
+        <inherited>false</inherited>
         <configuration>
           <descriptors>
             <descriptor>src/main/assembly/distribution.xml</descriptor>
@@ -106,6 +143,58 @@
       </plugin>
     </plugins>
   </build>
+  
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.xngr</groupId>
+        <artifactId>service</artifactId>
+        <version>2.0-beta-1</version>
+      </dependency>    
+      <dependency>
+        <groupId>org.xngr</groupId>
+        <artifactId>context</artifactId>
+        <version>2.0-beta-1</version>
+      </dependency>    
+      <dependency>
+        <groupId>org.xngr</groupId>
+        <artifactId>utils</artifactId>
+        <version>2.0-beta-1</version>
+      </dependency>    
+      <dependency>
+        <groupId>org.osgi</groupId>
+        <artifactId>org.osgi.core</artifactId>
+        <version>1.2.0</version>
+        <scope>compile</scope>
+      </dependency>    
+      <dependency>
+        <groupId>org.osgi</groupId>
+        <artifactId>org.osgi.compendium</artifactId>
+        <version>1.2.0</version>
+        <scope>compile</scope>
+      </dependency>    
+      <dependency>
+        <groupId>bounce</groupId>
+        <artifactId>bounce</artifactId>
+        <version>0.14</version>
+        <scope>compile</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.xngr</groupId>
+      <artifactId>skin</artifactId>
+      <version>1.0-SNAPSHOT</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
   <repositories>
     <repository>
       <id>local</id>

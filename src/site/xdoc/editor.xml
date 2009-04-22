@@ -1,23 +1,11 @@
-<document>
+<document xmlns="http://maven.apache.org/XDOC/2.0">
 
   <properties>
     <author email="info@xngr.org">Edwin Dankert</author>
 	  <title>Editor</title>
   </properties>
 
-  <head>
-		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
-		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
-	  <meta http-equiv="Content-Language" content="EN"/>
-	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
-	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
-  </head>
-
   <body>
-		<div class="adsense">
-		  	<script type="text/javascript" src="js/google.js"/>
-				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
-  	</div>
     <section name="XML Editor">
       <p>The <b>XML Editor</b> component is a text-based XML editor and can be used to 
 edit XML Documents in the XNGR XML Browser application. The editor has all basic 
