@@ -2,14 +2,23 @@
   <id>bin</id>
   <formats>
     <format>zip</format>
+    <format>tar.gz</format>
   </formats>
   <includeBaseDirectory>false</includeBaseDirectory>
   <moduleSets>
     <moduleSet>
       <includes>
-        <include>org.xngr:explorer</include>
-        <include>org.xngr:context</include>
         <include>org.xngr:service</include>
+      </includes>
+      <binaries>
+        <outputDirectory>bundle</outputDirectory>
+        <outputFileNameMapping>org.xngr-${module.version}${dashClassifier?}.${module.extension}</outputFileNameMapping>
+        <unpack>false</unpack>
+      </binaries> 
+    </moduleSet>
+    <moduleSet>
+      <includes>
+        <include>org.xngr:explorer</include>
         <include>org.xngr.service:editor</include>
         <include>org.xngr.service:viewer</include>
         <include>org.xngr.service:soap</include>
@@ -19,94 +28,51 @@
         <include>org.xngr.service.example:simple</include>
         <include>org.xngr.service.example.address:viewer</include>
         <include>org.xngr.service.example.address:editor</include>
+      </includes>
+      <binaries>
+        <outputDirectory>bundle</outputDirectory>
+        <unpack>false</unpack>
+        <outputFileNameMapping>${module.groupId}.${module.artifactId}-${module.version}${dashClassifier?}.${module.extension}</outputFileNameMapping>
+        <dependencySets>
+          <dependencySet>
+            <outputDirectory>bundle</outputDirectory>
+            <outputFileNameMapping>${artifact.groupId}-${artifact.version}${dashClassifier?}.${artifact.extension}</outputFileNameMapping>
+            <unpack>false</unpack>
+            <scope>runtime</scope>
+            <includes>
+              <include>org.bounce:bounce</include>
+            </includes>
+          </dependencySet>
+        </dependencySets>  
+      </binaries> 
+    </moduleSet>
+    <moduleSet>
+      <includes>
+        <include>org.xngr:context</include>
         <include>org.xngr:utils</include>
       </includes>
       <binaries>
         <outputDirectory>bundle</outputDirectory>
         <unpack>false</unpack>
-        <dependencySets>
-          <dependencySet>
-            <outputDirectory>bundle</outputDirectory>
-            <unpack>false</unpack>
-            <scope>runtime</scope>
-          </dependencySet>
-        </dependencySets>  
+        <outputFileNameMapping>${module.groupId}.${module.artifactId}-${module.version}${dashClassifier?}.${module.extension}</outputFileNameMapping>
       </binaries> 
     </moduleSet>
   </moduleSets>
-<!--
+
   <fileSets>
     <fileSet>
       <directory>target</directory>
-      <outputDirectory/>
+      <outputDirectory>/</outputDirectory>
       <includes>
-        <include>*.jar</include>
+        <include>*sources.jar</include>
       </includes>
     </fileSet>
     <fileSet>
-      <directory>target/site</directory>
-      <outputDirectory>docs</outputDirectory>
+      <directory>target/site/apidocs</directory>
+      <outputDirectory>apidocs</outputDirectory>
       <includes>
         <include>**</include>
       </includes>
     </fileSet>
-    <fileSet>
-      <includes>
-        <include>readme.txt</include>
-        <include>license.txt</include>
-        <include>xngr.bat</include>
-        <include>xngr.exe</include>
-        <include>xngr.ico</include>
-        <include>xngr.svg</include>
-      </includes>
-    </fileSet>
-    <fileSet>
-      <fileMode>755</fileMode>
-      <includes>
-        <include>xngr.sh</include>
-      </includes>
-    </fileSet>
-    <fileSet>
-      <directory>target</directory>
-      <outputDirectory></outputDirectory>
-      <includes>
-        <include>*.jar</include>
-      </includes>
-    </fileSet>
   </fileSets>
--->
-  <fileSets>
-    <fileSet>
-      <directory>target/site</directory>
-      <outputDirectory>site</outputDirectory>
-      <includes>
-        <include>**</include>
-      </includes>
-    </fileSet>
-    <fileSet>
-      <directory>felix-1.2.1/bin</directory>
-      <outputDirectory>bin</outputDirectory>
-    </fileSet>
-    <fileSet>
-      <directory>felix-1.2.1/bundle</directory>
-      <outputDirectory>bundle</outputDirectory>
-    </fileSet>
-    <fileSet>
-      <directory>felix-1.2.1/doc</directory>
-      <outputDirectory>felix/doc</outputDirectory>
-    </fileSet>
-    <fileSet>
-      <directory>felix-1.2.1</directory>
-      <includes>
-        <include>*</include>
-      </includes>
-      <outputDirectory>felix</outputDirectory>
-    </fileSet>
-  </fileSets>
-  <files>
-    <file>
-      <source>conf/config.properties</source>
-      <outputDirectory>conf</outputDirectory>
-    </file>
-  </files>
 </assembly>

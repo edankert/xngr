@@ -79,17 +79,16 @@
       <version>2.0-beta-1</version>
     </dependency>    
     <dependency>
-      <groupId>bounce</groupId>
+      <groupId>org.bounce</groupId>
       <artifactId>bounce</artifactId>
     </dependency>
   </dependencies> 
 
   <repositories>
     <repository>
-      <id>local</id>
-      <name>Local Repository</name>
-      <url>file:../repository</url>
-      <layout>default</layout>
+      <id>xngr</id>
+      <name>xngr-repository</name>
+      <url>file:${basedir}/../repository</url>
     </repository>
-  </repositories>      
+  </repositories>
 </project>

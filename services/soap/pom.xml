@@ -37,10 +37,10 @@
     </dependency>    
     <dependency>
       <groupId>org.osgi</groupId>
-      <artifactId>org.osgi.core</artifactId>
+      <artifactId>core</artifactId>
     </dependency>    
     <dependency>
-      <groupId>bounce</groupId>
+      <groupId>org.bounce</groupId>
       <artifactId>bounce</artifactId>
     </dependency>
     <dependency>
@@ -50,7 +50,7 @@
       <scope>compile</scope>
     </dependency>
     <dependency>
-      <groupId>javax</groupId>
+      <groupId>javax.mail</groupId>
       <artifactId>mail</artifactId>
       <version>1.3</version>
       <scope>compile</scope>
@@ -59,10 +59,9 @@
 
   <repositories>
     <repository>
-      <id>local</id>
-      <name>Local Repository</name>
-      <url>../../repository</url>
-      <layout>default</layout>
+      <id>xngr</id>
+      <name>xngr-repository</name>
+      <url>file:${basedir}/../../repository</url>
     </repository>
-  </repositories>      
+  </repositories>
 </project>

@@ -1,0 +1,6 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.bounce</groupId>
+  <artifactId>bounce</artifactId>
+  <version>0.14</version>
+</project>

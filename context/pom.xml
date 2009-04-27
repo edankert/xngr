@@ -40,14 +40,14 @@
     </dependency>    
     <dependency>
       <groupId>org.osgi</groupId>
-      <artifactId>org.osgi.core</artifactId>
+      <artifactId>core</artifactId>
     </dependency>    
     <dependency>
       <groupId>org.osgi</groupId>
-      <artifactId>org.osgi.compendium</artifactId>
+      <artifactId>compendium</artifactId>
     </dependency>    
     <dependency>
-      <groupId>bounce</groupId>
+      <groupId>org.bounce</groupId>
       <artifactId>bounce</artifactId>
     </dependency>
   </dependencies> 
@@ -55,9 +55,8 @@
   <repositories>
     <repository>
       <id>local</id>
-      <name>Local Repository</name>
-      <url>file:../repository</url>
-      <layout>default</layout>
+      <name>local repository</name>
+      <url>${basedir}/../repository</url>
     </repository>
-  </repositories>      
+  </repositories>
 </project>
