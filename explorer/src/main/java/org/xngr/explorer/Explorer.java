@@ -44,6 +44,9 @@ import javax.swing.event.MenuListener;
 import javax.swing.filechooser.FileSystemView;
 
 import org.bounce.MenuUtilities;
+import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.BundleException;
 import org.xngr.Action;
 import org.xngr.context.DirectoryContext;
 import org.xngr.context.DocumentContext;
@@ -91,6 +94,8 @@ public class Explorer extends View {
 	
 	private File selectedFile = null;
 	private JSplitPane splitPane = null;
+	
+	private BundleContext bundleContext = null;
 
 	/**
 	 * Constructs an explorer view with the ExplorerProperties supplied.
@@ -102,12 +107,13 @@ public class Explorer extends View {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Explorer(ServiceContextManager manager, Properties properties) {
+	public Explorer(BundleContext context, ServiceContextManager manager, Properties properties) {
 		super();
 
 		setTitle("Explorer");
 		setIconImage(new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/ExplorerIcon.gif")).getImage());
 
+		this.bundleContext = context;
 		this.manager = manager;
 		this.properties = properties;
 
@@ -198,6 +204,17 @@ public class Explorer extends View {
 		properties.setSize(getSize());
 		properties.setLocation(getLocation());
 		properties.setDividerLocation(splitPane.getDividerLocation());
+		
+		if (bundleContext != null) {
+			try {
+				Bundle bundle = bundleContext.getBundle();
+				if (bundle.getState() != Bundle.STOPPING) {
+					bundleContext.getBundle().stop();
+				}
+			} catch (BundleException e) {
+				e.printStackTrace();
+			}
+		}
 
 		try {
 			if (selectedFile != null) {

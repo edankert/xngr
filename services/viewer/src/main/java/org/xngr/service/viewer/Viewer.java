@@ -72,7 +72,6 @@ import org.bounce.viewer.xml.DOMNodeTree;
 import org.bounce.viewer.xml.NodeTreeNode;
 import org.bounce.viewer.xml.ScannerUtils;
 import org.bounce.xml.NamespaceContextMap;
-import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
@@ -93,7 +92,7 @@ import org.xngr.NodeService;
  * @version $Revision: 1.11 $, $Date: 2007/06/28 13:14:23 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class Viewer extends JFrame implements BundleActivator {
+public class Viewer extends JFrame {
 
 	private static final long serialVersionUID = -7411798861600630936L;
 
@@ -605,20 +604,5 @@ public class Viewer extends JFrame implements BundleActivator {
 		}
 		
 		return map;
-	}
-	
-	public void start(BundleContext context) throws Exception {
-		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-
-		DocumentService service = new ViewerDocumentService();
-		context.registerService(DocumentService.class.getName(), service, new Hashtable<Object, Object>());
-		
-		NodeService nodeService = new ViewerNodeService();
-		context.registerService(NodeService.class.getName(), nodeService, new Hashtable<Object, Object>());
-		
-		System.out.println("Service registered: Viewer Service");
-	}
-
-	public void stop(BundleContext arg0) throws Exception {
 	}
 }

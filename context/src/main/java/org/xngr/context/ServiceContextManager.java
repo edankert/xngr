@@ -28,6 +28,7 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Dictionary;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -38,6 +39,8 @@ import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.Filter;
+import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
 import org.osgi.util.tracker.ServiceTrackerCustomizer;
@@ -51,7 +54,12 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xngr.Action;
+import org.xngr.DirectoryService;
+import org.xngr.DocumentService;
+import org.xngr.FileService;
+import org.xngr.NodeService;
 import org.xngr.Service;
+import org.xngr.URIService;
 
 /**
  * Manages the association of services and actions with URIs and Nodes.
@@ -76,9 +84,17 @@ public class ServiceContextManager {
 	public ServiceContextManager(BundleContext context) {
 		this();
 
+		System.out.println("ServiceContextManager("+context+")");
 		this.context = context;
 
-		serviceTracker = new ServiceTracker(context, Service.class.getName(), new ServiceServiceTrackerCustomizer());
+		try {
+			serviceTracker = new ServiceTracker(context, context.createFilter("(|(objectClass=" + Service.class.getName() + ")(objectClass=" + DocumentService.class.getName() + ")(objectClass=" + NodeService.class.getName() + ")(objectClass=" + FileService.class.getName() + ")(objectClass=" + DirectoryService.class.getName() + ")(objectClass=" + URIService.class.getName() + "))"), new ServiceServiceTrackerCustomizer());
+//			serviceTracker = new ServiceTracker(context, Service.class.getName(), new ServiceServiceTrackerCustomizer());
+			serviceTracker.open();
+		} catch (InvalidSyntaxException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 
 		if (serviceTracker.getServices() != null) {
 			// set the initial services
@@ -88,6 +104,7 @@ public class ServiceContextManager {
 		}
 
 		actionTracker = new ServiceTracker(context, Action.class.getName(), new ActionServiceTrackerCustomizer());
+		actionTracker.open();
 
 		if (actionTracker.getServices() != null) {
 			// set the initial services
@@ -421,6 +438,39 @@ public class ServiceContextManager {
 
 		public void fatalError(SAXParseException e) throws SAXException {
 			throw e;
+		}
+	}
+	
+	private class InstanceOfFilter implements Filter {
+
+		@Override
+		public boolean match(ServiceReference servicereference) {
+			System.out.println("InstanceOfFilter.match((ServiceReference)"+servicereference+")");
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		@Override
+		public boolean match(Dictionary dictionary) {
+			System.out.println("InstanceOfFilter.match((Dictionary)"+dictionary+")");
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		@Override
+		public boolean matchCase(Dictionary dictionary) {
+			System.out.println("InstanceOfFilter.matchCase((Dictionary)"+dictionary+")");
+			return false;
+		}
+		
+		public String toString() {
+			System.out.println("InstanceOfFilter.toString()");
+			return super.toString();
+		}
+		
+		public boolean equals(Object object) {
+			System.out.println("InstanceOfFilter.equals("+object+")");
+			return super.equals(object);
 		}
 	}
 

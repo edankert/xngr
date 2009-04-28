@@ -46,7 +46,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.net.URI;
-import java.util.Hashtable;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
@@ -85,13 +84,9 @@ import org.bounce.text.ScrollableEditorPanel;
 import org.bounce.text.xml.XMLDocument;
 import org.bounce.text.xml.XMLEditorKit;
 import org.bounce.util.URIUtils;
-import org.osgi.framework.BundleActivator;
-import org.osgi.framework.BundleContext;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXParseException;
-import org.xngr.DocumentService;
-import org.xngr.NodeService;
 import org.xngr.service.editor.properties.EditorProperties;
 import org.xngr.utils.CommonEntities;
 import org.xngr.utils.DocumentUtilities;
@@ -102,7 +97,7 @@ import org.xngr.utils.DocumentUtilities;
  * @version $Revision: 1.17 $, $Date: 2007/06/28 13:14:10 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class Editor extends JFrame implements BundleActivator, CaretListener, UndoableEditListener {
+public class Editor extends JFrame implements CaretListener, UndoableEditListener {
 	private static final long serialVersionUID = 8554059554604880384L;
 	private static final ImageIcon ICON = new ImageIcon(Editor.class.getResource("/org/xngr/service/editor/icons/EditorIcon.gif"));
 	private static final Border BEVEL_BORDER = new CompoundBorder(new BevelBorder(BevelBorder.LOWERED, Color.white, new Color(204, 204, 204), new Color(204, 204, 204), new Color(102, 102, 102)), new EmptyBorder(0, 2, 0, 0));
@@ -1218,17 +1213,5 @@ public class Editor extends JFrame implements BundleActivator, CaretListener, Un
 			});
 			super.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		}
-	}
-
-	public void start(BundleContext context) throws Exception {
-		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-		DocumentService service = new EditorDocumentService();
-		context.registerService(NodeService.class.getName(), service, new Hashtable<Object, Object>());
-		System.out.println("Service registered: Editor Service");
-	}
-
-	public void stop(BundleContext arg0) throws Exception {
-		// TODO Auto-generated method stub
-
 	}
 }

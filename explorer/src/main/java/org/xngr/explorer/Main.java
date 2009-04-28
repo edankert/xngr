@@ -43,8 +43,8 @@ public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
 
-	public void init(ServiceContextManager manager, Properties properties) {
-		explorer = new Explorer(manager, properties);
+	public void init(BundleContext context, ServiceContextManager manager, Properties properties) {
+		explorer = new Explorer(context, manager, properties);
 
 		// Start the splash screen...
 		Splash splash = new Splash(explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
@@ -73,7 +73,7 @@ public class Main implements BundleActivator {
 	}
 	
 	public void start(BundleContext context) throws Exception {
-		init(new ServiceContextManager(context), new Properties(context));
+		init(context, new ServiceContextManager(context), new Properties(context));
 	}
 
 	public void stop(BundleContext context) throws Exception {

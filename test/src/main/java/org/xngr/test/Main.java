@@ -67,7 +67,7 @@ public class Main {
 		DummyServiceContextManager manager = new DummyServiceContextManager();
 		
 		org.xngr.explorer.Main main = new org.xngr.explorer.Main();
-		main.init(manager, new Properties(null));
+		main.init(null, manager, new Properties(null));
 		DocumentServiceImpl documentService = new DocumentServiceImpl();
 		Action documentCutAction = new GenericAction(documentService, "Cut");
 		documentCutAction.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.edit.cut");

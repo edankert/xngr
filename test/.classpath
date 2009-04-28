@@ -15,7 +15,7 @@
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.system"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.service.viewer"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/org.xngr.utils"/>
-	<classpathentry kind="lib" path="C:/edwin/dev/xngr/repository/org/osgi/org.osgi.core/1.2.0/org.osgi.core-1.2.0.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/bounce"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.USER_LIBRARY/OSGI"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
