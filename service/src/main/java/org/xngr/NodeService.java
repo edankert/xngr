@@ -25,12 +25,12 @@ import java.util.Map;
 import org.w3c.dom.Node;
 
 /**
- * The representation of a service which is associated with a DOM node.
+ * The representation of a service associated with a DOM node.
  * 
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface NodeService extends Service, NodePresentation {
+public interface NodeService extends Service, NodeMarker {
 	/**
 	 * Opens a process using the object provided. Only objects which have been
 	 * filtered using the filtering methods are passed onto this method. It is

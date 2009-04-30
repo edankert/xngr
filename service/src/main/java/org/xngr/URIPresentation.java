@@ -32,7 +32,7 @@ import javax.swing.Icon;
  * @version $Revision: 51 $, $Date: 2009-03-24 22:37:03 +0000 (Tue, 24 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface URIPresentation extends Presentation {
+interface URIPresentation extends Presentation {
 	/**
 	 * The icon is normally used to identify the object type and state.
 	 * 

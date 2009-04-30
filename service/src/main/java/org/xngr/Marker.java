@@ -22,10 +22,12 @@ package org.xngr;
 
 
 /**
- * The presentation of a node in the system.
+ * Identifies and presents an item in the system.
+ * 
+ * This interface is not intended to be implemented directly.
  * 
  * @version $Revision: 51 $, $Date: 2009-03-24 22:37:03 +0000 (Tue, 24 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DirectoryPresentation extends URIPresentation {
+public interface Marker extends Presentation {
 }

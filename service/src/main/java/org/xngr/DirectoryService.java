@@ -22,10 +22,10 @@ package org.xngr;
 
 
 /**
- * The representation of a service associated with every directory.
+ * The representation of a service associated with a directory.
  * 
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DirectoryService extends URIService, DirectoryPresentation {
+public interface DirectoryService extends URIService {
 }

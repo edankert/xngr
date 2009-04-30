@@ -29,5 +29,5 @@ package org.xngr;
  * @version $Revision: 51 $, $Date: 2009-03-24 22:37:03 +0000 (Tue, 24 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface Presentation {
+interface Presentation {
 }

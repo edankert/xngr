@@ -27,5 +27,5 @@ package org.xngr;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface FileService extends URIService, FilePresentation {
+public interface FileService extends URIService, FileMarker {
 }
