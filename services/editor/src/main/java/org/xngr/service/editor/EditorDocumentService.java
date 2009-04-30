@@ -15,12 +15,19 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
+import org.osgi.framework.BundleContext;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xngr.DocumentService;
 
 public class EditorDocumentService implements DocumentService {
+	private BundleContext context = null;
+	
+	public EditorDocumentService(BundleContext context) {
+		this.context = context;
+	}
+	
 	@Override
 	public String getIdentifier() {
 		return "org.xngr.service.editor.Editor";
@@ -76,6 +83,8 @@ public class EditorDocumentService implements DocumentService {
 		try {
 			DocumentBuilder builder = factory.newDocumentBuilder();
 			document = builder.parse(new InputSource(uri.toString()));
+
+			run(document);
 		} catch (ParserConfigurationException e) {
 			e.printStackTrace();
 		} catch (SAXException e) {
@@ -83,14 +92,12 @@ public class EditorDocumentService implements DocumentService {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		
-		run(document);
 	}
 	
 	private void run(final Document document) {
 		SwingUtilities.invokeLater(new Runnable() {
 			public void run() {
-				Editor editor = new Editor(document);
+				Editor editor = new Editor(document, new Properties(context));
 				editor.setVisible(true);
 			}
 		});

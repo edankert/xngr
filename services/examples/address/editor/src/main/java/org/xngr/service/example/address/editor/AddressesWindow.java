@@ -90,7 +90,7 @@ public class AddressesWindow extends JFrame {
 		super();
 
 		setIconImage(new ImageIcon(this.getClass().getResource("/org/xngr/service/example/address/editor/icons/AddressesIcon.gif")).getImage());
-		setTitle("Example Addresses");
+		setTitle("Addresses Example");
 
 		// Create the table and the model...
 		addressModel = new AddressTableModel();

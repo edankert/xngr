@@ -5,7 +5,7 @@
   <artifactId>explorer</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>Explorer</name>
+  <name>XNGR Explorer</name>
   <description>Explorer</description>
   
   <parent>

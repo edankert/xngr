@@ -5,7 +5,7 @@
   <artifactId>email</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>Email Service Example</name>
+  <name>XNGR Email Service Example</name>
   <description>Email Service Example</description>
 
   <parent>

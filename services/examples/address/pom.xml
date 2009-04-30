@@ -5,7 +5,7 @@
   <artifactId>address</artifactId>
   <packaging>pom</packaging>
   <version>2.0-beta-1</version>
-  <name>Address Example Services</name>
+  <name>XNGR Address Example Services</name>
   <description>Address Example XNGR XML Browser Services</description>
 
   <parent>

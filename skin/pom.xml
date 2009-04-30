@@ -4,7 +4,7 @@
   <groupId>org.xngr</groupId>
   <artifactId>skin</artifactId>
   <version>1.0-SNAPSHOT</version>
-  <name>Skin</name>
+  <name>XNGR Skin</name>
   <url>http://www.xngr.org</url>
   <description>Skin</description>
 </project>

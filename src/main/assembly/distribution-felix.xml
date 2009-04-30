@@ -4,7 +4,7 @@
     <format>zip</format>
     <format>tar.gz</format>
   </formats>
-  <includeBaseDirectory>false</includeBaseDirectory>
+  <baseDirectory>${project.build.finalName}-felix</baseDirectory>
   <moduleSets>
     <moduleSet>
       <includes>
@@ -42,6 +42,7 @@
             <excludes>
               <exclude>org.xngr:service</exclude>
               <exclude>org.bounce:bounce</exclude>
+              <exclude>org.osgi:core</exclude>
             </excludes>
           </dependencySet>
           <dependencySet>

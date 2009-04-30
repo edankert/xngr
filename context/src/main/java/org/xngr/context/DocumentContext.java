@@ -316,7 +316,7 @@ public class DocumentContext extends FileContext {
 
 	private void removeService(List<NodeContext> contexts, NodeService service) {
 		if (contexts != null) {
-			for (NodeContext context : contexts) {
+			for (NodeContext context : new ArrayList<NodeContext>(contexts)) {
 				if (context.getNodeServices().remove(service)) {
 					if (context.getNodeServices().size() == 0) {
 						contexts.remove(context);

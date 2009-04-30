@@ -5,7 +5,7 @@
   <artifactId>editor</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>Editor Service</name>
+  <name>XNGR Editor Services</name>
   <description>Editor Service</description>
 
   <parent>
@@ -41,6 +41,10 @@
     <dependency>
       <groupId>org.osgi</groupId>
       <artifactId>core</artifactId>
+    </dependency>    
+    <dependency>
+      <groupId>org.osgi</groupId>
+      <artifactId>compendium</artifactId>
     </dependency>    
     <dependency>
       <groupId>org.bounce</groupId>

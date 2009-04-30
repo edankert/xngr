@@ -11,10 +11,17 @@ import javax.swing.SwingUtilities;
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPathExpression;
 
+import org.osgi.framework.BundleContext;
 import org.w3c.dom.Node;
 import org.xngr.NodeService;
 
 public class ViewerNodeService implements NodeService {
+	private BundleContext context = null;
+
+	public ViewerNodeService(BundleContext context) {
+		this.context = context;
+	}
+
 	@Override
 	public String getIdentifier() {
 		return "org.xngr.service.viewer.Viewer.node";
@@ -77,7 +84,7 @@ public class ViewerNodeService implements NodeService {
 	private void run(final Node node) {
 		SwingUtilities.invokeLater(new Runnable() {
 			public void run() {
-				Viewer viewer = new Viewer(node);
+				Viewer viewer = new Viewer(node, new Properties(context));
 				viewer.setVisible(true);
 			}
 		});

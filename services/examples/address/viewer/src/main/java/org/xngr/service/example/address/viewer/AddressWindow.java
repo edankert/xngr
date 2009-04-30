@@ -33,6 +33,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -50,18 +51,18 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 /**
- * This window is able to show one Address element and
- * has a button allowing for a change of the element.
- *
- * @version	$Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:38 $
+ * This window is able to show one Address element and has a button allowing for
+ * a change of the element.
+ * 
+ * @version $Revision: 1.1.1.1 $, $Date: 2002/02/16 16:08:38 $
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class AddressWindow extends JFrame implements ActionListener {
 	private static final long serialVersionUID = -6114361093967075710L;
 
-	private static final Dimension SIZE = new Dimension( 275, 240);
+	private static final Dimension SIZE = new Dimension(275, 240);
 
-	private static Point lastPosition = new Point( 100, 100);
+	private static Point lastPosition = null;
 
 	private AddressViewerPanel panel = null;
 	private Element element = null;
@@ -69,90 +70,98 @@ public class AddressWindow extends JFrame implements ActionListener {
 
 	/**
 	 * Creates the window to show the Address element.
-	 */	
+	 */
 	public AddressWindow() {
-		
-		setResizable( false);
-		
-		setIconImage( new ImageIcon( this.getClass().getResource( "/org/xngr/service/example/address/viewer/icons/AddressIcon.gif")).getImage());
-		
+
+		setResizable(false);
+
+		setIconImage(new ImageIcon(this.getClass().getResource("/org/xngr/service/example/address/viewer/icons/AddressIcon.gif")).getImage());
+
 		panel = new AddressViewerPanel();
-		JScrollPane scrollPane = new JScrollPane(	panel,
-										JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-										JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		JScrollPane scrollPane = new JScrollPane(panel, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-		scrollPane.setBorder( new LineBorder( Color.darkGray));
+		scrollPane.setBorder(new LineBorder(Color.darkGray));
 
-		JPanel mainPanel = new JPanel( new BorderLayout());
-		this.setContentPane( mainPanel); 
-		mainPanel.add( scrollPane, BorderLayout.CENTER);
-		mainPanel.setBorder( new EmptyBorder( 2, 2, 2, 2));
-		
+		JPanel mainPanel = new JPanel(new BorderLayout());
+		this.setContentPane(mainPanel);
+		mainPanel.add(scrollPane, BorderLayout.CENTER);
+		mainPanel.setBorder(new EmptyBorder(2, 2, 2, 2));
+
 		okButton = new JButton("OK");
-		JPanel buttonPanel = new JPanel( new FlowLayout( FlowLayout.CENTER, 0, 0));
-		
-		buttonPanel.setBorder( new EmptyBorder( 5, 0, 3, 0));
-		buttonPanel.add( okButton);
-		okButton.addActionListener( this);
-		getRootPane().setDefaultButton( okButton);
-		
-		mainPanel.add( buttonPanel, BorderLayout.SOUTH);
+		JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
 
-		setLocation( lastPosition);
-		
-		setSize( SIZE);
-		
-		this.addWindowListener( new WindowAdapter() {
-			public void windowClosing( WindowEvent e) {
+		buttonPanel.setBorder(new EmptyBorder(5, 0, 3, 0));
+		buttonPanel.add(okButton);
+		okButton.addActionListener(this);
+		getRootPane().setDefaultButton(okButton);
+
+		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+		if (lastPosition == null) {
+			Toolkit kit = Toolkit.getDefaultToolkit();
+			Dimension screenSize = kit.getScreenSize();
+	
+			Point location = new Point();
+			location.x = (screenSize.width - SIZE.width) / 2;
+			location.y = (screenSize.height - SIZE.height) / 2;
+	
+			lastPosition = location;
+		}
+
+		setLocation(lastPosition);
+		setSize(SIZE);
+
+		this.addWindowListener(new WindowAdapter() {
+			public void windowClosing(WindowEvent e) {
 				lastPosition = getLocationOnScreen();
-				setVisible( false);
+				setVisible(false);
 			}
 		});
 	}
 
 	/**
-	 * Sets the address element in the display panel and sets the 
-	 * window title.
-	 *
-	 * @param element the Address element.
+	 * Sets the address element in the display panel and sets the window title.
+	 * 
+	 * @param element
+	 *            the Address element.
 	 */
 	public void setElement(Element element) {
 		this.element = element;
-		panel.setElement( element);
-		
-		setTitle( getTitleValue());
+		panel.setElement(element);
+
+		setTitle(getTitleValue());
 	}
 
 	/**
-	 * The change button has been pressed, show the
-	 * editor dialog!
-	 *
-	 * @param e the event from the change button.
+	 * The change button has been pressed, show the editor dialog!
+	 * 
+	 * @param e
+	 *            the event from the change button.
 	 */
-	public void actionPerformed( ActionEvent e) {
+	public void actionPerformed(ActionEvent e) {
 		lastPosition = getLocationOnScreen();
-		setVisible( false);
-	} 
+		setVisible(false);
+	}
 
 	// Returns the title for this window
 	private String getTitleValue() {
 		String result = "Address";
-		
-		if ( element != null) {
-			result = getValue(element, "firstname")+" "+getValue(element, "lastname");
+
+		if (element != null) {
+			result = getValue(element, "firstname") + " " + getValue(element, "lastname");
 		}
-		
+
 		return result;
 	}
-	
+
 	private String getValue(Element parent, String name) {
 		String result = "";
 
 		NodeList list = parent.getElementsByTagName(name);
 		if (list.getLength() > 0) {
-			result = list.item(0).getNodeValue();
+			result = list.item(0).getTextContent();
 		}
 
 		return result;
 	}
-} 
+}

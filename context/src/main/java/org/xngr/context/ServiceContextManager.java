@@ -28,7 +28,6 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.net.URI;
 import java.util.ArrayList;
-import java.util.Dictionary;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -39,7 +38,6 @@ import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
 import org.osgi.framework.BundleContext;
-import org.osgi.framework.Filter;
 import org.osgi.framework.InvalidSyntaxException;
 import org.osgi.framework.ServiceReference;
 import org.osgi.util.tracker.ServiceTracker;
@@ -84,34 +82,18 @@ public class ServiceContextManager {
 	public ServiceContextManager(BundleContext context) {
 		this();
 
-		System.out.println("ServiceContextManager("+context+")");
 		this.context = context;
 
 		try {
-			serviceTracker = new ServiceTracker(context, context.createFilter("(|(objectClass=" + Service.class.getName() + ")(objectClass=" + DocumentService.class.getName() + ")(objectClass=" + NodeService.class.getName() + ")(objectClass=" + FileService.class.getName() + ")(objectClass=" + DirectoryService.class.getName() + ")(objectClass=" + URIService.class.getName() + "))"), new ServiceServiceTrackerCustomizer());
-//			serviceTracker = new ServiceTracker(context, Service.class.getName(), new ServiceServiceTrackerCustomizer());
+			serviceTracker = new ServiceTracker(context, context.createFilter("(|(objectClass=" + Service.class.getName() + ")(objectClass=" + DocumentService.class.getName() + ")(objectClass=" + NodeService.class.getName() + ")(objectClass=" + FileService.class.getName()
+					+ ")(objectClass=" + DirectoryService.class.getName() + ")(objectClass=" + URIService.class.getName() + "))"), new ServiceServiceTrackerCustomizer());
 			serviceTracker.open();
 		} catch (InvalidSyntaxException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
-		}
-
-		if (serviceTracker.getServices() != null) {
-			// set the initial services
-			for (Object service : serviceTracker.getServices()) {
-				add((Service) service);
-			}
 		}
 
 		actionTracker = new ServiceTracker(context, Action.class.getName(), new ActionServiceTrackerCustomizer());
 		actionTracker.open();
-
-		if (actionTracker.getServices() != null) {
-			// set the initial services
-			for (Object service : actionTracker.getServices()) {
-				add((Action) service);
-			}
-		}
 	}
 
 	protected ServiceContextManager() {
@@ -237,6 +219,35 @@ public class ServiceContextManager {
 		return getFileContext(uri);
 	}
 
+	/**
+	 * Stops the tracking of Services and Actions.
+	 */
+	public void stop() {
+		serviceTracker.close();
+		actionTracker.close();
+	}
+
+	/**
+	 * Starts the tracking of Services and Actions, only needs to be used after
+	 * a stop() has been called.
+	 */
+	public void start() {
+		serviceTracker.open();
+		actionTracker.open();
+	}
+
+	/**
+	 * Releases all the resources.
+	 */
+	public void dispose() {
+		contexts.clear();
+
+		stop();
+
+		services.clear();
+		actions.clear();
+	}
+
 	private DocumentContext getDocumentContext(URI uri, QName rootElementName) {
 		return new DocumentContext(this, uri, rootElementName);
 	}
@@ -296,18 +307,18 @@ public class ServiceContextManager {
 
 	private static boolean isDirectory(URI uri) {
 		return uri.getPath().endsWith("/");
-//		if (!uri.getScheme().equals(PROTOCOL_FILE)) {
-//			return false;
-//		}
-//
-//		return new File(uri.getPath()).isDirectory();
+		// if (!uri.getScheme().equals(PROTOCOL_FILE)) {
+		// return false;
+		// }
+		//
+		// return new File(uri.getPath()).isDirectory();
 	}
 
 	private static InputStream getInputStream(URI uri) throws IOException {
 		if (uri.getScheme().equals("file")) {
 			return new FileInputStream(uri.getPath());
 		}
-		
+
 		return uri.toURL().openStream();
 	}
 
@@ -330,7 +341,8 @@ public class ServiceContextManager {
 	private class ServiceServiceTrackerCustomizer implements ServiceTrackerCustomizer {
 		public Object addingService(ServiceReference reference) {
 			Service service = (Service) context.getService(reference);
-			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + service.getClass().getName() + "]");
+			System.out.println("ServiceContextManager ADDING Service (" + service.getClass().getName() + ")");
+
 			services.add(service);
 
 			fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
@@ -339,13 +351,13 @@ public class ServiceContextManager {
 		}
 
 		public void modifiedService(ServiceReference reference, Object service) {
-			System.out.println("ServiceManager.modifiedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
+			System.out.println("ServiceContextManager Service (" + service.getClass().getName() + ") MODIFIED");
 
 			fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object service) {
-			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + service.getClass().getName() + ")");
+			System.out.println("ServiceContextManager Service (" + service.getClass().getName() + ") REMOVED");
 			((Service) service).close();
 			services.remove((Service) service);
 
@@ -357,20 +369,23 @@ public class ServiceContextManager {
 		public Object addingService(ServiceReference reference) {
 			Action action = (Action) context.getService(reference);
 
-			System.out.println("ServiceManager.addingService(" + reference.getBundle().getSymbolicName() + ") [" + action.getClass().getName() + "]");
-			actions.add(action);
+			System.out.println("ServiceContextManager ADDING Action (" + action.getClass().getName() + ")");
 
+			actions.add(action);
 			fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
 
 			return action;
 		}
 
 		public void modifiedService(ServiceReference reference, Object action) {
+			System.out.println("ServiceContextManager Action (" + action.getClass().getName() + ") MODIFIED");
+
 			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object action) {
-			System.out.println("ServiceManager.removedService(" + reference.getBundle().getSymbolicName() + ", " + action.getClass().getName() + ")");
+			System.out.println("ServiceContextManager Action (" + action.getClass().getName() + ") REMOVED");
+
 			remove((Action) action);
 			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_REMOVED);
 		}
@@ -440,38 +455,4 @@ public class ServiceContextManager {
 			throw e;
 		}
 	}
-	
-	private class InstanceOfFilter implements Filter {
-
-		@Override
-		public boolean match(ServiceReference servicereference) {
-			System.out.println("InstanceOfFilter.match((ServiceReference)"+servicereference+")");
-			// TODO Auto-generated method stub
-			return false;
-		}
-
-		@Override
-		public boolean match(Dictionary dictionary) {
-			System.out.println("InstanceOfFilter.match((Dictionary)"+dictionary+")");
-			// TODO Auto-generated method stub
-			return false;
-		}
-
-		@Override
-		public boolean matchCase(Dictionary dictionary) {
-			System.out.println("InstanceOfFilter.matchCase((Dictionary)"+dictionary+")");
-			return false;
-		}
-		
-		public String toString() {
-			System.out.println("InstanceOfFilter.toString()");
-			return super.toString();
-		}
-		
-		public boolean equals(Object object) {
-			System.out.println("InstanceOfFilter.equals("+object+")");
-			return super.equals(object);
-		}
-	}
-
 }

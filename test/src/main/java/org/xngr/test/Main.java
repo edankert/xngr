@@ -67,7 +67,7 @@ public class Main {
 		DummyServiceContextManager manager = new DummyServiceContextManager();
 		
 		org.xngr.explorer.Main main = new org.xngr.explorer.Main();
-		main.init(null, manager, new Properties(null));
+		main.init(manager, new Properties(null));
 		DocumentServiceImpl documentService = new DocumentServiceImpl();
 		Action documentCutAction = new GenericAction(documentService, "Cut");
 		documentCutAction.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.edit.cut");
@@ -78,13 +78,13 @@ public class Main {
 		Action documentGenericAction3 = new GenericAction(documentService, "Generic-3");
 		documentGenericAction3.getProperties().put("org.xngr.explorer.action.category", "org.xngr.explorer.action.category.generic");
 		
-		Service editorService = new EditorDocumentService();
+		Service editorService = new EditorDocumentService(null);
 		Action editAction = new GenericAction(editorService, "Edit");
 
-		Service viewerDocumentService = new ViewerDocumentService();
+		Service viewerDocumentService = new ViewerDocumentService(null);
 		Action viewDocumentAction = new GenericAction(viewerDocumentService, "View");
 
-		Service viewerNodeService = new ViewerNodeService();
+		Service viewerNodeService = new ViewerNodeService(null);
 		Action viewNodeAction = new GenericAction(viewerNodeService, "View");
 
 		manager.add(documentService);

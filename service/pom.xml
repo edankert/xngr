@@ -5,9 +5,9 @@
   <artifactId>service</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>Service API</name>
+  <name>XNGR API</name>
   <url>http://www.xngr.org/</url>
-  <description>Service API</description>
+  <description>XNGR Service API</description>
 
   <parent>
     <groupId>org.xngr</groupId>

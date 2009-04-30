@@ -5,7 +5,7 @@
   <artifactId>system</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>System Service</name>
+  <name>XNGR System Service</name>
   <description>System Service</description>
 
   <parent>
@@ -22,7 +22,7 @@
         <extensions>true</extensions>
         <configuration>
           <instructions>
-            <Bundle-Activator>org.xngr.service.soap.SOAPBundleActivator</Bundle-Activator>
+            <Bundle-Activator>org.xngr.service.system.SystemBundleActivator</Bundle-Activator>
           </instructions>
         </configuration>
       </plugin>

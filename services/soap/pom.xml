@@ -5,7 +5,7 @@
   <artifactId>soap</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>SOAP Service</name>
+  <name>XNGR SOAP Service</name>
   <description>SOAP Service</description>
 
   <parent>
@@ -23,7 +23,8 @@
         <configuration>
           <instructions>
             <Bundle-Activator>org.xngr.service.soap.SOAPBundleActivator</Bundle-Activator>
-            <Embed-Dependency>soap,mail;scope=compile;inline=true</Embed-Dependency>
+            <Embed-Dependency>soap,mail;scope=compile</Embed-Dependency>
+            <Import-Package>!com.ibm.*,!javax.ejb,!javax.net.*,!sun.net.www.protocol.http,!javax.servlet.*,*</Import-Package>
           </instructions>
         </configuration>
       </plugin>

@@ -32,6 +32,8 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -121,6 +123,14 @@ public class AddressEditorDialog extends JDialog {
 
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
+		Toolkit kit = Toolkit.getDefaultToolkit();
+		Dimension screenSize = kit.getScreenSize();
+
+		Point location = new Point();
+		location.x = (screenSize.width - SIZE.width) / 2;
+		location.y = (screenSize.height - SIZE.height) / 2;
+
+		setLocation(location);
 		setSize(SIZE);
 	}
 

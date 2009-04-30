@@ -87,7 +87,6 @@ import org.bounce.util.URIUtils;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXParseException;
-import org.xngr.service.editor.properties.EditorProperties;
 import org.xngr.utils.CommonEntities;
 import org.xngr.utils.DocumentUtilities;
 
@@ -114,7 +113,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	private JEditorPane editor = null;
 	private JTextField errorLabel = null;
 	private JLabel positionLabel = null;
-	private EditorProperties props = null;
+	private Properties props = null;
 	private JPopupMenu popup = null;
 	private WaitGlassPane waitPane = null;
 
@@ -128,13 +127,14 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	 * @param document
 	 *            the document to be edited.
 	 */
-	public Editor(Document document) {
+	public Editor(Document document, Properties properties) {
 
 		setIconImage(ICON.getImage());
 		title = "Editor - " + URIUtils.getName(URIUtils.createURI(document.getDocumentURI()));
 		setTitle(title);
 
 		this.document = document;
+		this.props = properties;
 
 		undoManager = new UndoManager();
 		undoManager.setLimit(100);
@@ -464,8 +464,8 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 			}
 		});
 
-		// setLocation(props.getPosition());
-		setSize(400, 600);
+		setLocation(props.getLocation());
+		setSize(props.getSize());
 
 		try {
 			load();
@@ -515,9 +515,9 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	public void search(String search, boolean matchCase, boolean down) {
 		findNext.setValues(search, matchCase, down);
 
-		// props.addSearch( search);
-		// props.setMatchCase( matchCase);
-		// props.setDirectionDown( down);
+		props.addSearch(search);
+		props.setMatchCase(matchCase);
+		props.setDirectionDown(down);
 
 		String newSearch = search;
 
@@ -856,7 +856,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	 * 
 	 * @return the editor properties.
 	 */
-	public EditorProperties getProperties() {
+	public Properties getProperties() {
 		return props;
 	}
 
@@ -1010,8 +1010,8 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 	}
 
 	private void finish() {
-		// props.setDimension( getSize());
-		// props.setPosition( getLocation());
+		props.setSize(getSize());
+		props.setLocation(getLocation());
 
 		editor.getDocument().removeUndoableEditListener(this);
 

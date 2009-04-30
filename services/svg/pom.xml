@@ -5,7 +5,7 @@
   <artifactId>svg</artifactId>
   <packaging>bundle</packaging>
   <version>2.0-beta-1</version>
-  <name>SVG Service</name>
+  <name>XNGR SVG Service</name>
   <description>SVG Service</description>
 
   <parent>
@@ -22,8 +22,9 @@
         <extensions>true</extensions>
         <configuration>
           <instructions>
-            <Bundle-Activator>org.xngr.service.soap.SOAPBundleActivator</Bundle-Activator>
+            <Bundle-Activator>org.xngr.service.svg.SVGBundleActivator</Bundle-Activator>
             <Embed-Dependency>batik;scope=compile</Embed-Dependency>
+            <Import-Package>!org.mozilla.javascript,!com.sun.image.codec.jpeg,*</Import-Package>
           </instructions>
         </configuration>
       </plugin>

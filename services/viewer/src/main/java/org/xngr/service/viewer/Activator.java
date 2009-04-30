@@ -37,15 +37,11 @@ public class Activator implements BundleActivator {
 
 	@Override
 	public void start(BundleContext context) throws Exception {
-		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-
-		DocumentService service = new ViewerDocumentService();
+		DocumentService service = new ViewerDocumentService(context);
 		context.registerService(DocumentService.class.getName(), service, new Hashtable<Object, Object>());
 		
-		NodeService nodeService = new ViewerNodeService();
+		NodeService nodeService = new ViewerNodeService(context);
 		context.registerService(NodeService.class.getName(), nodeService, new Hashtable<Object, Object>());
-		
-		System.out.println("Service registered: Viewer Service");
 	}
 
 	@Override

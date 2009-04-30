@@ -34,7 +34,6 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
-import java.util.Hashtable;
 import java.util.List;
 
 import javax.swing.Action;
@@ -72,7 +71,6 @@ import org.bounce.viewer.xml.DOMNodeTree;
 import org.bounce.viewer.xml.NodeTreeNode;
 import org.bounce.viewer.xml.ScannerUtils;
 import org.bounce.xml.NamespaceContextMap;
-import org.osgi.framework.BundleContext;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
@@ -82,8 +80,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
-import org.xngr.DocumentService;
-import org.xngr.NodeService;
 
 /**
  * The viewer for a eXchaNGeR document. This gives a tree view of an XML
@@ -111,7 +107,7 @@ public class Viewer extends JFrame {
 	private JCheckBoxMenuItem showCommentsItem = null;
 
 	private Node node = null;
-//	private ViewerProperties properties = null;
+	private Properties properties = null;
 
 	private JComboBox xpath = null;
 
@@ -121,7 +117,9 @@ public class Viewer extends JFrame {
 	 * @param properties
 	 *            the explorer properties.
 	 */
-	public Viewer(Node node) {
+	public Viewer(Node node, Properties props) {
+		
+		this.properties = props;
 
 		setIconImage(ICON.getImage());
 		setTitle("eXchaNGeR - " + URIUtils.getName(URIUtils.createURI(node.getBaseURI())));
@@ -165,7 +163,7 @@ public class Viewer extends JFrame {
 		showAttributesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-//				properties.showAttributes(showAttributesItem.isSelected());
+				properties.showAttributes(showAttributesItem.isSelected());
 
 				if (showAttributesItem.isSelected()) {
 					attributesLabel.setText("ATT");
@@ -185,7 +183,7 @@ public class Viewer extends JFrame {
 		showNamespacesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-//				properties.showNamespaces(showNamespacesItem.isSelected());
+				properties.showNamespaces(showNamespacesItem.isSelected());
 
 				if (showNamespacesItem.isSelected()) {
 					namespacesLabel.setText("NS");
@@ -205,7 +203,7 @@ public class Viewer extends JFrame {
 		showValuesItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-//				properties.showValues(showValuesItem.isSelected());
+				properties.showValues(showValuesItem.isSelected());
 
 				if (showValuesItem.isSelected()) {
 					valuesLabel.setText("VAL");
@@ -225,7 +223,7 @@ public class Viewer extends JFrame {
 		showCommentsItem.addItemListener(new ItemListener() {
 
 			public void itemStateChanged(ItemEvent e) {
-//				properties.showComments(showCommentsItem.isSelected());
+				properties.showComments(showCommentsItem.isSelected());
 
 				if (showCommentsItem.isSelected()) {
 					commentsLabel.setText("COM");
@@ -409,16 +407,17 @@ public class Viewer extends JFrame {
 
 		tree.expand(3);
 
-		setSize(600, 400);
-//		setLocation(properties.getPosition());
+		setSize(properties.getSize());
+		setLocation(properties.getLocation());
 	}
 
 	/**
 	 * Closes the Viewer frame.
 	 */
 	public void close() {
-//		properties.setDimension(getSize());
-//		properties.setPosition(getLocation());
+		properties.setSize(getSize());
+		properties.setLocation(getLocation());
+		properties.flush();
 
 		dispose();
 	}
@@ -500,7 +499,7 @@ public class Viewer extends JFrame {
 			}
 
 			tree.setSelectionPaths(paths.toArray(new TreePath[] {}));
-//			properties.addXPath(xpathString);
+			properties.addXPath(xpathString);
 
 			setXPaths();
 
@@ -515,11 +514,11 @@ public class Viewer extends JFrame {
 			xpath.removeAllItems();
 		}
 
-//		List<String> xpaths = properties.getXPaths();
-//
-//		for (int i = 0; i < xpaths.size(); i++) {
-//			xpath.addItem(xpaths.get(i));
-//		}
+		List<String> xpaths = properties.getXPaths();
+
+		for (int i = 0; i < xpaths.size(); i++) {
+			xpath.addItem(xpaths.get(i));
+		}
 	}
 
 	private static String getXPath(Node node) {

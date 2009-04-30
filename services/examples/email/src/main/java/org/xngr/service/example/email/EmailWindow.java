@@ -35,6 +35,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -64,7 +65,7 @@ public class EmailWindow extends JFrame implements ActionListener {
 
 	private static final Dimension SIZE = new Dimension(370, 250);
 
-	private static Point lastPosition = new Point(100, 100);
+	private static Point lastPosition = null;
 
 	/**
 	 * Creates the window to edit an email.
@@ -138,9 +139,20 @@ public class EmailWindow extends JFrame implements ActionListener {
 
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-		setLocation(lastPosition);
+		if (lastPosition == null) {
+			Toolkit kit = Toolkit.getDefaultToolkit();
+			Dimension screenSize = kit.getScreenSize();
+	
+			Point location = new Point();
+			location.x = (screenSize.width - SIZE.width) / 2;
+			location.y = (screenSize.height - SIZE.height) / 2;
+	
+			lastPosition = location;
+		}
 
+		setLocation(lastPosition);
 		setSize(SIZE);
+
 		setTitle(getValue(element, "firstname") + " " + getValue(element, "lastname"));
 
 		this.addWindowListener(new WindowAdapter() {

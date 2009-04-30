@@ -43,8 +43,6 @@ import org.xngr.Service;
  */
 public class SVGBundleActivator implements BundleActivator {
 	public void start(BundleContext context) throws Exception {
-		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-
 		context.registerService(Service.class.getName(), new SVGService(), new Hashtable<Object, Object>());
 	}
 

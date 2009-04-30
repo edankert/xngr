@@ -28,8 +28,10 @@ import java.awt.event.WindowEvent;
 
 import javax.swing.ImageIcon;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.BundleException;
 import org.xngr.context.ServiceContextManager;
 import org.xngr.explorer.dialog.Splash;
 
@@ -42,10 +44,11 @@ import org.xngr.explorer.dialog.Splash;
 public class Main implements BundleActivator {
 	
 	private Explorer explorer = null;
+	private BundleContext context = null;
 
-	public void init(BundleContext context, ServiceContextManager manager, Properties properties) {
-		explorer = new Explorer(context, manager, properties);
-
+	public void init(ServiceContextManager manager, Properties properties) {
+		explorer = new Explorer(manager, properties);
+		
 		// Start the splash screen...
 		Splash splash = new Splash(explorer, ExchangerIdentity.getIdentity(), new ImageIcon(getClass().getResource("/org/xngr/explorer/icons/Icon32x32.gif")));
 		splash.setForeground(new Color( 51, 102, 153));
@@ -70,10 +73,25 @@ public class Main implements BundleActivator {
 
 	private void finish() {
 		explorer.close();
+
+		if (context != null) {
+			try {
+				Bundle bundle = context.getBundle();
+				if ((bundle.getState() & Bundle.STOPPING) == 0) {
+					context.getBundle().stop(Bundle.STOP_TRANSIENT);
+				}
+			} catch (BundleException e) {
+				e.printStackTrace();
+			}
+		}
+
+		explorer.getServiceManager().dispose();
 	}
 	
 	public void start(BundleContext context) throws Exception {
-		init(context, new ServiceContextManager(context), new Properties(context));
+		this.context = context;
+
+		init(new ServiceContextManager(context), new Properties(context));
 	}
 
 	public void stop(BundleContext context) throws Exception {

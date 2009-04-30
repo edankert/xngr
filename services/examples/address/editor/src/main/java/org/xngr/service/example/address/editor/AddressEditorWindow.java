@@ -33,6 +33,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -59,7 +60,7 @@ public class AddressEditorWindow extends JFrame {
 	private static final long serialVersionUID = 6624648163812999207L;
 
 	private static final Dimension SIZE = new Dimension(280, 340);
-	private static Point lastPosition = new Point(0, 0);
+	private static Point lastPosition = null;
 
 	private AddressEditorPanel panel = null;
 	private Element element = null;
@@ -123,6 +124,19 @@ public class AddressEditorWindow extends JFrame {
 
 		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
+		setSize(new Dimension(300, 300));
+
+		if (lastPosition == null) {
+			Toolkit kit = Toolkit.getDefaultToolkit();
+			Dimension screenSize = kit.getScreenSize();
+			Point location = new Point();
+	
+			location.x = (screenSize.width - SIZE.width) / 2;
+			location.y = (screenSize.height - SIZE.height) / 2;
+
+			lastPosition = location;
+		}
+		
 		setLocation(lastPosition);
 		setSize(SIZE);
 	}

@@ -36,10 +36,8 @@ public class Activator implements BundleActivator {
 
 	@Override
 	public void start(BundleContext context) throws Exception {
-		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
-		DocumentService service = new EditorDocumentService();
+		DocumentService service = new EditorDocumentService(context);
 		context.registerService(DocumentService.class.getName(), service, new Hashtable<Object, Object>());
-		System.out.println("Service registered: Editor Service");
 	}
 
 	@Override
