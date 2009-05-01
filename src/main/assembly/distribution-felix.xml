@@ -57,26 +57,6 @@
         </dependencySets>
       </binaries> 
     </moduleSet>
-    <moduleSet>
-      <includes>
-        <include>org.xngr.service:soap</include>
-      </includes>
-      <binaries>
-        <outputDirectory>bundle</outputDirectory>
-        <unpack>false</unpack>
-        <outputFileNameMapping>${module.groupId}.${module.artifactId}-${module.version}${dashClassifier?}.${module.extension}</outputFileNameMapping>
-      </binaries> 
-    </moduleSet>
-    <moduleSet>
-      <includes>
-        <include>org.xngr.service:svg</include>
-      </includes>
-      <binaries>
-        <outputDirectory>bundle</outputDirectory>
-        <unpack>false</unpack>
-        <outputFileNameMapping>${module.groupId}.${module.artifactId}-${module.version}${dashClassifier?}.${module.extension}</outputFileNameMapping>
-      </binaries> 
-    </moduleSet>
   </moduleSets>
 
   <fileSets>

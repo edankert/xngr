@@ -20,8 +20,6 @@
         <include>org.xngr:explorer</include>
         <include>org.xngr.service:editor</include>
         <include>org.xngr.service:viewer</include>
-        <include>org.xngr.service:soap</include>
-        <include>org.xngr.service:svg</include>
         <include>org.xngr.service:system</include>
         <include>org.xngr.service.example:email</include>
         <include>org.xngr.service.example:simple</include>
