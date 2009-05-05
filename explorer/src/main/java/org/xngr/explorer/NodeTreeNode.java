@@ -33,6 +33,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.context.NodeContext;
 import org.xngr.explorer.action.DefaultAction;
@@ -86,8 +87,14 @@ public class NodeTreeNode extends ExplorerTreeNode {
 		NodeService service = getDefaultService();
 		String name = null;
 		
-		if (service != null) {
-			name = service.getName(context.getNode());
+		if (service != null && service.getMarkers() != null) {
+			for (NodeMarker marker : service.getMarkers()) {
+				name = marker.getName(context.getNode());
+
+				if (name != null) {
+					break;
+				}
+			}
 		}
 
 		if (name == null) {
@@ -137,8 +144,14 @@ public class NodeTreeNode extends ExplorerTreeNode {
 		NodeService service = getDefaultService();
 		String description = null;
 		
-		if (service != null) {
-			description = service.getName(context.getNode());
+		if (service != null && service.getMarkers() != null) {
+			for (NodeMarker marker : service.getMarkers()) {
+				description = marker.getDescription(context.getNode());
+
+				if (description != null) {
+					break;
+				}
+			}
 		}
 
 		if (description == null) {
@@ -188,8 +201,14 @@ public class NodeTreeNode extends ExplorerTreeNode {
 		NodeService service = getDefaultService();
 		Icon icon = null;
 		
-		if (service != null) {
-			icon = service.getIcon(context.getNode());
+		if (service != null && service.getMarkers() != null) {
+			for (NodeMarker marker : service.getMarkers()) {
+				icon = marker.getIcon(context.getNode());
+
+				if (icon != null) {
+					break;
+				}
+			}
 		}
 
 		if (icon == null) {

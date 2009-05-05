@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.List;
+
 
 /**
  * The representation of a service associated with a file.
@@ -27,5 +29,12 @@ package org.xngr;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface FileService extends URIService, FileMarker {
+public interface FileService extends URIService {
+	/**
+	 * @return a list of markers the service is associated with. Null or an
+	 *         empty list indicate no specific markers have been associated with
+	 *         this service and the service is by default associated with all
+	 *         Files.
+	 */
+	List<FileMarker> getMarkers();
 }

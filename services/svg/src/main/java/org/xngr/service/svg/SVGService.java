@@ -48,6 +48,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
 
 /**
@@ -79,6 +80,11 @@ public class SVGService implements DocumentService {
 		return true;
 	}
 
+	@Override
+	public List<DocumentMarker> getMarkers() {
+		return Arrays.asList(new DocumentMarker[] {new SVGDocumentMarker()});
+	}
+
 	// private void setLocation( Point location) {
 	// putProperty( "xpos", ""+location.x);
 	// putProperty( "ypos", ""+location.y);
@@ -105,29 +111,6 @@ public class SVGService implements DocumentService {
 	//		
 	// return value;
 	// }
-
-	@Override
-	public List<QName> getRootElementNames() {
-		return Arrays.asList(new QName[] {new QName("http://www.w3.org/2000/svg", "svg")});
-	}
-
-	@Override
-	public String getDescription(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String getName(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
-	}
 
 	@Override
 	public void open(URI uri, Map<String, String> arguments) {
@@ -191,5 +174,35 @@ public class SVGService implements DocumentService {
 	@Override
 	public String getName() {
 		return "SVG Viewer";
+	}
+	
+	private class SVGDocumentMarker implements DocumentMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.svg.SVGDocumentMarker";
+		}
+		
+		@Override
+		public QName getRootElementName() {
+			return new QName("http://www.w3.org/2000/svg", "svg");
+		}
+
+		@Override
+		public String getDescription(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Icon getIcon(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public String getName(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 }

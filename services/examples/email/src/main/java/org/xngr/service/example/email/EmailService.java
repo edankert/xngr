@@ -44,6 +44,7 @@ import javax.xml.xpath.XPathFactory;
 import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 
 /**
@@ -59,50 +60,12 @@ public class EmailService implements NodeService {
 
 	@Override
 	public boolean close() {
-		System.out.println("Closing the Email service...");
 		return true;
 	}
 
 	@Override
-	public String getDescription(Node node) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(Node node) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String getName(Node node) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public List<QName> getRootElementNames() {
-		return Arrays.asList(new QName[] {new QName("urn:xngr.org:example.address.v01", "example-addresses")});
-	}
-
-	@Override
-	public XPathExpression getXPathExpression() {
-		if (expression == null) {
-			XPath path = XPathFactory.newInstance().newXPath();
-
-			NamespaceContextMap context = new NamespaceContextMap();
-			context.put("addr", "urn:xngr.org:example.address.v01");
-			path.setNamespaceContext(context);
-
-			try {
-				expression = path.compile("//addr:address");
-			} catch (XPathExpressionException e) {
-				e.printStackTrace();
-			}
-		}
-
-		return expression;
+	public List<NodeMarker> getMarkers() {
+		return Arrays.asList(new NodeMarker[] {new EmailNodeMarker()});
 	}
 
 	/**
@@ -110,8 +73,6 @@ public class EmailService implements NodeService {
 	 */
 	@Override
 	public void open(Node node, Map<String, String> arguments) {
-		System.out.println("Opening Email service with arguments: " + arguments);
-
 		if (node instanceof Element) {
 			run((Element) node);
 		}
@@ -144,5 +105,54 @@ public class EmailService implements NodeService {
 	@Override
 	public String getName() {
 		return "Email";
+	}
+	
+	private class EmailNodeMarker implements NodeMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.example.email.EmailNodeMarker";
+		}
+		
+		@Override
+		public String getDescription(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Icon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public String getName(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[] {new QName("urn:xngr.org:example.address.v01", "example-addresses")});
+		}
+
+		@Override
+		public XPathExpression getXPathExpression() {
+			if (expression == null) {
+				XPath path = XPathFactory.newInstance().newXPath();
+
+				NamespaceContextMap context = new NamespaceContextMap();
+				context.put("addr", "urn:xngr.org:example.address.v01");
+				path.setNamespaceContext(context);
+
+				try {
+					expression = path.compile("//addr:address");
+				} catch (XPathExpressionException e) {
+					e.printStackTrace();
+				}
+			}
+
+			return expression;
+		}
 	}
 }

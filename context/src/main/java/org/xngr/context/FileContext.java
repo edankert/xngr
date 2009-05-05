@@ -30,6 +30,7 @@ import javax.swing.Icon;
 
 import org.bounce.util.URIUtils;
 import org.xngr.Action;
+import org.xngr.FileMarker;
 import org.xngr.FileService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -43,11 +44,13 @@ import org.xngr.context.ServicesChangedEvent.Type;
  */
 public class FileContext extends URIServiceContext {
 	private List<FileService> fileServices = null;
+	private List<FileMarker> fileMarkers = null;
 
 	FileContext(ServiceContextManager manager, URI uri) {
 		super(manager, uri);
 
 		fileServices = new ArrayList<FileService>();
+		fileMarkers = new ArrayList<FileMarker>();
 
 		for (Service service : manager.getServices()) {
 			if (service instanceof FileService && isServiceFile((FileService) service, uri)) {
@@ -62,6 +65,14 @@ public class FileContext extends URIServiceContext {
 	 */
 	public List<FileService> getFileServices() {
 		return fileServices;
+	}
+
+	/**
+	 * @return a live-list of file-markers, modifications to the list will
+	 *         modify the list of file-markers.
+	 */
+	public List<FileMarker> getFileMarkers() {
+		return fileMarkers;
 	}
 
 	/**
@@ -105,8 +116,8 @@ public class FileContext extends URIServiceContext {
 	 * @return the icon for the context's uri or null when no icon can be found.
 	 */
 	public Icon getIcon() {
-		for (FileService service : getFileServices()) {
-			Icon icon = service.getIcon(getURI());
+		for (FileMarker marker : getFileMarkers()) {
+			Icon icon = marker.getIcon(getURI());
 
 			if (icon != null) {
 				return icon;
@@ -125,8 +136,8 @@ public class FileContext extends URIServiceContext {
 	 * @return the name for the context's uri or null if no name can be found.
 	 */
 	public String getName() {
-		for (FileService service : getFileServices()) {
-			String name = service.getName(getURI());
+		for (FileMarker marker : getFileMarkers()) {
+			String name = marker.getName(getURI());
 
 			if (name != null) {
 				return name;
@@ -147,8 +158,8 @@ public class FileContext extends URIServiceContext {
 	 *         can be found.
 	 */
 	public String getDescription() {
-		for (FileService service : getFileServices()) {
-			String description = service.getDescription(getURI());
+		for (FileMarker marker : getFileMarkers()) {
+			String description = marker.getDescription(getURI());
 
 			if (description != null) {
 				return description;
@@ -188,9 +199,10 @@ public class FileContext extends URIServiceContext {
 	}
 
 	private void addFileService(FileService service) {
-		if (((FileService) service).getExtensions() != null) {
+		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 			// TODO maybe sort by number of extensions, the less the better?
 			// add to the beginning of the list
+			fileMarkers.addAll(service.getMarkers());
 			getFileServices().add(0, (FileService) service);
 		} else {
 			getFileServices().add((FileService) service);
@@ -198,8 +210,10 @@ public class FileContext extends URIServiceContext {
 	}
 
 	private static boolean isServiceFile(FileService service, URI uri) {
-		if (((FileService) service).getExtensions() != null) {
-			for (String extension : service.getExtensions()) {
+		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
+			for (FileMarker marker : service.getMarkers()) {
+				String extension = marker.getFileExtension();
+				
 				if (extension != null && extension.equals(URIUtils.getExtension(uri))) {
 					return true;
 				}

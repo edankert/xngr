@@ -20,6 +20,7 @@
  */
 package org.xngr;
 
+import java.util.List;
 import java.util.Map;
 
 import org.w3c.dom.Node;
@@ -30,7 +31,16 @@ import org.w3c.dom.Node;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface NodeService extends Service, NodeMarker {
+public interface NodeService extends Service {
+	/**
+	 * @return a list of markers the service is associated with. Null or an
+	 *         empty list indicate no specific markers have been associated with
+	 *         this service and the service is by default associated with all
+	 *         Nodes. When no document markers have been specified, the
+	 *         node-markers will not be evaluated.
+	 */
+	List<NodeMarker> getMarkers();
+
 	/**
 	 * Opens a process using the object provided. Only objects which have been
 	 * filtered using the filtering methods are passed onto this method. It is

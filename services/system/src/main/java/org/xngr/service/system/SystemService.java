@@ -41,6 +41,7 @@ import java.util.Map;
 
 import javax.swing.Icon;
 
+import org.xngr.FileMarker;
 import org.xngr.FileService;
 
 /**
@@ -53,26 +54,8 @@ import org.xngr.FileService;
 public class SystemService implements FileService {
 
 	@Override
-	public List<String> getExtensions() {
+	public List<FileMarker> getMarkers() {
 		// for all extensions
-		return null;
-	}
-
-	@Override
-	public String getDescription(URI uri) {
-		// leave to system description
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(URI uri) {
-		// leave for system icon
-		return null;
-	}
-
-	@Override
-	public String getName(URI uri) {
-		// leave for system name
 		return null;
 	}
 

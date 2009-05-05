@@ -8,11 +8,10 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.SwingUtilities;
-import javax.xml.namespace.QName;
-import javax.xml.xpath.XPathExpression;
 
 import org.osgi.framework.BundleContext;
 import org.w3c.dom.Node;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 
 public class ViewerNodeService implements NodeService {
@@ -33,7 +32,7 @@ public class ViewerNodeService implements NodeService {
 	}
 
 	@Override
-	public List<QName> getRootElementNames() {
+	public List<NodeMarker> getMarkers() {
 		return null;
 	}
 
@@ -50,30 +49,6 @@ public class ViewerNodeService implements NodeService {
 	@Override
 	public String getName() {
 		return "XML Viewer";
-	}
-
-	@Override
-	public String getDescription(Node node) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(Node node) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String getName(Node node) {
-		
-		return node.getNodeName();
-	}
-
-	@Override
-	public XPathExpression getXPathExpression() {
-		// TODO Auto-generated method stub
-		return null;
 	}
 
 	@Override

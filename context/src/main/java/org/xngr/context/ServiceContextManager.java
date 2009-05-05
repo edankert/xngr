@@ -223,8 +223,10 @@ public class ServiceContextManager {
 	 * Stops the tracking of Services and Actions.
 	 */
 	public void stop() {
-		serviceTracker.close();
-		actionTracker.close();
+		if (serviceTracker != null) {
+			serviceTracker.close();
+			actionTracker.close();
+		}
 	}
 
 	/**
@@ -232,8 +234,10 @@ public class ServiceContextManager {
 	 * a stop() has been called.
 	 */
 	public void start() {
-		serviceTracker.open();
-		actionTracker.open();
+		if (serviceTracker != null) {
+			serviceTracker.open();
+			actionTracker.open();
+		}
 	}
 
 	/**

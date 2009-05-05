@@ -30,4 +30,8 @@ package org.xngr;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface Marker extends Presentation {
+	/**
+	 * @return a unique identifier for the marker.
+	 */
+	public String getIdentifier();
 }

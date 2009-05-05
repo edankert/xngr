@@ -25,6 +25,10 @@ import java.io.File;
 import javax.swing.Icon;
 
 import org.bounce.image.ImageUtilities;
+import org.xngr.DocumentMarker;
+import org.xngr.DocumentService;
+import org.xngr.FileMarker;
+import org.xngr.FileService;
 import org.xngr.NodeService;
 import org.xngr.URIService;
 import org.xngr.context.DocumentContext;
@@ -72,7 +76,23 @@ public class DocumentTreeNode extends FileTreeNode {
 		Icon icon = null;
 		
 		if (service != null) {
-			icon = service.getIcon(context.getURI());
+			if (service instanceof DocumentService && ((DocumentService)service).getMarkers() != null) {
+				for (DocumentMarker marker : ((DocumentService)service).getMarkers()) {
+					icon = marker.getIcon(context.getURI());
+
+					if (icon != null) {
+						break;
+					}
+				}
+			} else if (service instanceof FileService && ((FileService)service).getMarkers() != null) {
+				for (FileMarker marker : ((FileService)service).getMarkers()) {
+					icon = marker.getIcon(context.getURI());
+
+					if (icon != null) {
+						break;
+					}
+				}
+			}
 		}
 
 		if (icon == null) {
@@ -99,7 +119,23 @@ public class DocumentTreeNode extends FileTreeNode {
 		String name = null;
 		
 		if (service != null) {
-			name = service.getName(context.getURI());
+			if (service instanceof DocumentService && ((DocumentService)service).getMarkers() != null) {
+				for (DocumentMarker marker : ((DocumentService)service).getMarkers()) {
+					name = marker.getName(context.getURI());
+
+					if (name != null) {
+						break;
+					}
+				}
+			} else if (service instanceof FileService && ((FileService)service).getMarkers() != null) {
+				for (FileMarker marker : ((FileService)service).getMarkers()) {
+					name = marker.getName(context.getURI());
+
+					if (name != null) {
+						break;
+					}
+				}
+			}
 		}
 		
 		if (name == null) {
@@ -124,7 +160,23 @@ public class DocumentTreeNode extends FileTreeNode {
 		String description = null;
 		
 		if (service != null) {
-			description = service.getName(context.getURI());
+			if (service instanceof DocumentService && ((DocumentService)service).getMarkers() != null) {
+				for (DocumentMarker marker : ((DocumentService)service).getMarkers()) {
+					description = marker.getDescription(context.getURI());
+
+					if (description != null) {
+						break;
+					}
+				}
+			} else if (service instanceof FileService && ((FileService)service).getMarkers() != null) {
+				for (FileMarker marker : ((FileService)service).getMarkers()) {
+					description = marker.getDescription(context.getURI());
+
+					if (description != null) {
+						break;
+					}
+				}
+			}
 		}
 		
 		if (description == null) {
@@ -141,7 +193,7 @@ public class DocumentTreeNode extends FileTreeNode {
 	@Override
 	public boolean isLeaf() {
 		for (NodeService service : context.getNodeServices()) {
-			if (service.getXPathExpression() != null) {
+			if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 				return false;
 			}
 		}

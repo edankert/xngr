@@ -20,7 +20,6 @@
  */
 package org.xngr;
 
-import java.util.List;
 
 /**
  * Identifies and presents a file in the system.
@@ -28,15 +27,13 @@ import java.util.List;
  * @version $Revision: 51 $, $Date: 2009-03-24 22:37:03 +0000 (Tue, 24 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface FileMarker extends URIPresentation {
+public interface FileMarker extends Marker, URIPresentation {
 	/**
-	 * Return the file extensions, these extensions are used to 'quickly'
-	 * identify files which can be used as input for this service, this method
-	 * is allowed to return null, in which case the service/action is not
-	 * associated with a specific file but with all files. An empty list will
-	 * however simply not identify any files.
+	 * Return the file extension, this extension is used to 'quickly' identify
+	 * files which can be used as input for this service, this method is not
+	 * allowed to return null.
 	 * 
-	 * @return a list of extensions.
+	 * @return the extension used to identify files.
 	 */
-	List<String> getExtensions();
+	String getFileExtension();
 }

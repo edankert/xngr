@@ -33,10 +33,9 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.xml.namespace.QName;
-import javax.xml.xpath.XPathExpression;
 
 import org.w3c.dom.Node;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 
 /**
@@ -55,27 +54,7 @@ public class SimpleService implements NodeService {
 	}
 
 	@Override
-	public String getDescription(Node node) {
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(Node node) {
-		return null;
-	}
-
-	@Override
-	public String getName(Node node) {
-		return null;
-	}
-
-	@Override
-	public List<QName> getRootElementNames() {
-		return null;
-	}
-
-	@Override
-	public XPathExpression getXPathExpression() {
+	public List<NodeMarker> getMarkers() {
 		return null;
 	}
 

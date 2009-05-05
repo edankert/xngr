@@ -45,6 +45,7 @@ import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 
 /**
@@ -72,46 +73,8 @@ public class AddressService implements NodeService {
 	}
 
 	@Override
-	public List<QName> getRootElementNames() {
-		return Arrays.asList(new QName[] {new QName("urn:xngr.org:example.address.v01", "example-addresses")});
-	}
-
-	@Override
-	public XPathExpression getXPathExpression() {
-		if (expression == null) {
-			XPath path = XPathFactory.newInstance().newXPath();
-
-			NamespaceContextMap context = new NamespaceContextMap();
-			context.put("addr", "urn:xngr.org:example.address.v01");
-			path.setNamespaceContext(context);
-
-			try {
-				expression = path.compile("//addr:address");
-			} catch (XPathExpressionException e) {
-				e.printStackTrace();
-			}
-		}
-
-		return expression;
-	}
-
-	@Override
-	public String getDescription(Node node) {
-		return "Address Editor";
-	}
-
-	@Override
-	public Icon getIcon(Node node) {
-		return NODE_ICON;
-	}
-
-	@Override
-	public String getName(Node node) {
-		if (node instanceof Element) {
-			return getValue((Element) node, "firstname") + " " + getValue((Element) node, "lastname");
-		}
-
-		return null;
+	public List<NodeMarker> getMarkers() {
+		return Arrays.asList(new NodeMarker[] {new AddressNodeMarker()});
 	}
 
 	@Override
@@ -160,5 +123,53 @@ public class AddressService implements NodeService {
 		}
 
 		return result;
+	}
+	private class AddressNodeMarker implements NodeMarker {
+		public String getIdentifier() {
+			return "org.xngr.service.example.address.editor.AddressNodeMarker";
+		}
+		
+		@Override
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[] {new QName("urn:xngr.org:example.address.v01", "example-addresses")});
+		}
+
+		@Override
+		public XPathExpression getXPathExpression() {
+			if (expression == null) {
+				XPath path = XPathFactory.newInstance().newXPath();
+
+				NamespaceContextMap context = new NamespaceContextMap();
+				context.put("addr", "urn:xngr.org:example.address.v01");
+				path.setNamespaceContext(context);
+
+				try {
+					expression = path.compile("//addr:address");
+				} catch (XPathExpressionException e) {
+					e.printStackTrace();
+				}
+			}
+
+			return expression;
+		}
+
+		@Override
+		public String getDescription(Node node) {
+			return "Address Editor";
+		}
+
+		@Override
+		public Icon getIcon(Node node) {
+			return NODE_ICON;
+		}
+
+		@Override
+		public String getName(Node node) {
+			if (node instanceof Element) {
+				return getValue((Element) node, "firstname") + " " + getValue((Element) node, "lastname");
+			}
+
+			return null;
+		}
 	}
 }

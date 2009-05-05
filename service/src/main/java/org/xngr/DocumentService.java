@@ -20,6 +20,7 @@
  */
 package org.xngr;
 
+import java.util.List;
 
 /**
  * The representation of a service associated with a XML Document.
@@ -27,5 +28,12 @@ package org.xngr;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface DocumentService extends URIService, DocumentMarker {
+public interface DocumentService extends URIService {
+	/**
+	 * @return a list of markers the service is associated with. Null or an
+	 *         empty list indicate no specific markers have been associated with
+	 *         this service and the service is by default associated with all
+	 *         XML Documents.
+	 */
+	List<DocumentMarker> getMarkers();
 }

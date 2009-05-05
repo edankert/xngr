@@ -48,6 +48,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
 
 /**
@@ -71,6 +72,11 @@ public class SOAPService implements DocumentService {
 		windows = new ArrayList<SoapWindow>();
 
 		actions = new AccessedItems(10);
+	}
+
+	@Override
+	public List<DocumentMarker> getMarkers() {
+		return Arrays.asList(new DocumentMarker[] {new SOAP2001DocumentMarker(), new SOAPDocumentMarker()});
 	}
 
 	private AccessedItems getActions() {
@@ -134,11 +140,6 @@ public class SOAPService implements DocumentService {
 	}
 
 	@Override
-	public List<QName> getRootElementNames() {
-		return Arrays.asList(new QName[] {new QName("http://www.w3.org/2001/12/soap-envelope", "Envelope"), new QName("http://schemas.xmlsoap.org/soap/envelope/", "Envelope")});
-	}
-
-	@Override
 	public void open(URI uri, Map<String, String> arguments) {
 		Document document = null;
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -198,21 +199,63 @@ public class SOAPService implements DocumentService {
 		return "SOAP Service";
 	}
 
-	@Override
-	public String getDescription(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
+	private class SOAP2001DocumentMarker implements DocumentMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.soap.SOAP2001DocumentMarker";
+		}
+		
+		@Override
+		public QName getRootElementName() {
+			return new QName("http://www.w3.org/2001/12/soap-envelope", "Envelope");
+		}
+
+		@Override
+		public String getDescription(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Icon getIcon(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public String getName(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
-	@Override
-	public Icon getIcon(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	private class SOAPDocumentMarker implements DocumentMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.soap.SOAPDocumentMarker";
+		}
+		
+		@Override
+		public QName getRootElementName() {
+			return new QName("http://schemas.xmlsoap.org/soap/envelope/", "Envelope");
+		}
 
-	@Override
-	public String getName(URI uri) {
-		// TODO Auto-generated method stub
-		return null;
+		@Override
+		public String getDescription(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Icon getIcon(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public String getName(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 }

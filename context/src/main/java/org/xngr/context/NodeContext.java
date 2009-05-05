@@ -36,6 +36,7 @@ import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.Action;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -51,6 +52,7 @@ public class NodeContext extends ServiceContext {
 	private Node node = null;
 	private DocumentContext context = null;
 	private List<NodeService> nodeServices = null;
+	private List<NodeMarker> nodeMarkers = null;
 
 	NodeContext(ServiceContextManager manager, DocumentContext context, Node node) {
 		super(manager);
@@ -59,6 +61,7 @@ public class NodeContext extends ServiceContext {
 		this.node = node;
 
 		nodeServices = new ArrayList<NodeService>();
+		nodeMarkers = new ArrayList<NodeMarker>();
 	}
 
 	/**
@@ -74,6 +77,14 @@ public class NodeContext extends ServiceContext {
 	 */
 	public List<NodeService> getNodeServices() {
 		return nodeServices;
+	}
+
+	/**
+	 * @return a live-list of node-markers, modifications to the list will
+	 *         modify the list of node-markers.
+	 */
+	public List<NodeMarker> getNodeMarkers() {
+		return nodeMarkers;
 	}
 
 	/**
@@ -130,8 +141,8 @@ public class NodeContext extends ServiceContext {
 	 *         found.
 	 */
 	public Icon getIcon() {
-		for (NodeService service : getNodeServices()) {
-			Icon icon = service.getIcon(node);
+		for (NodeMarker marker : getNodeMarkers()) {
+			Icon icon = marker.getIcon(node);
 
 			if (icon != null) {
 				return icon;
@@ -150,8 +161,8 @@ public class NodeContext extends ServiceContext {
 	 * @return the name for the context's node or null if no name can be found.
 	 */
 	public String getName() {
-		for (NodeService service : getNodeServices()) {
-			String name = service.getName(node);
+		for (NodeMarker marker : getNodeMarkers()) {
+			String name = marker.getName(node);
 
 			if (name != null) {
 				return name;
@@ -172,8 +183,8 @@ public class NodeContext extends ServiceContext {
 	 *         can be found.
 	 */
 	public String getDescription() {
-		for (NodeService service : getNodeServices()) {
-			String description = service.getDescription(node);
+		for (NodeMarker marker : getNodeMarkers()) {
+			String description = marker.getDescription(node);
 
 			if (description != null) {
 				return description;

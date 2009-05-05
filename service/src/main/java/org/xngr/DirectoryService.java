@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.List;
+
 
 /**
  * The representation of a service associated with a directory.
@@ -28,4 +30,11 @@ package org.xngr;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface DirectoryService extends URIService {
+	/**
+	 * @return a list of markers the service is associated with. Null or an
+	 *         empty list indicate no specific markers have been associated with
+	 *         this service and the service is by default associated with all
+	 *         Directories.
+	 */
+	List<DirectoryMarker> getMarkers();
 }

@@ -8,7 +8,8 @@ import java.io.File;
 import javax.swing.Icon;
 
 import org.bounce.image.ImageUtilities;
-import org.xngr.URIService;
+import org.xngr.FileMarker;
+import org.xngr.FileService;
 import org.xngr.context.FileContext;
 import org.xngr.explorer.action.DefaultAction;
 
@@ -30,11 +31,17 @@ class FileTreeNode extends AbstractFileTreeNode {
 	 */
 	@Override
 	public Icon getIcon() {
-		URIService service = DefaultAction.getService(context);
+		FileService service = DefaultAction.getService(context);
 		Icon icon = null;
 
-		if (service != null) {
-			icon = service.getIcon(context.getURI());
+		if (service != null && service.getMarkers() != null) {
+			for (FileMarker marker : service.getMarkers()) {
+				icon = marker.getIcon(context.getURI());
+
+				if (icon != null) {
+					break;
+				}
+			}
 		}
 
 		if (icon == null) {
@@ -57,11 +64,17 @@ class FileTreeNode extends AbstractFileTreeNode {
 	 */
 	@Override
 	public String getName() {
-		URIService service = DefaultAction.getService(context);
+		FileService service = DefaultAction.getService(context);
 		String name = null;
 
-		if (service != null) {
-			name = service.getName(context.getURI());
+		if (service != null && service.getMarkers() != null) {
+			for (FileMarker marker : service.getMarkers()) {
+				name = marker.getName(context.getURI());
+
+				if (name != null) {
+					break;
+				}
+			}
 		}
 
 		if (name == null) {
@@ -82,11 +95,17 @@ class FileTreeNode extends AbstractFileTreeNode {
 	 */
 	@Override
 	public String getDescription() {
-		URIService service = DefaultAction.getService(context);
+		FileService service = DefaultAction.getService(context);
 		String description = null;
 
-		if (service != null) {
-			description = service.getName(context.getURI());
+		if (service != null && service.getMarkers() != null) {
+			for (FileMarker marker : service.getMarkers()) {
+				description = marker.getName(context.getURI());
+
+				if (description != null) {
+					break;
+				}
+			}
 		}
 
 		if (description == null) {

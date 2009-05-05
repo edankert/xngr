@@ -42,8 +42,10 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xngr.Action;
+import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
 import org.xngr.FileService;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.context.ServicesChangedEvent.Type;
@@ -62,6 +64,7 @@ public class DocumentContext extends FileContext {
 	private QName name = null;
 
 	private List<DocumentService> services = null;
+	private List<DocumentMarker> markers = null;
 	private List<NodeService> nodeServices = null;
 	private List<NodeContext> contexts = null;
 
@@ -69,6 +72,7 @@ public class DocumentContext extends FileContext {
 		super(manager, uri);
 
 		services = new ArrayList<DocumentService>();
+		markers = new ArrayList<DocumentMarker>();
 		nodeServices = new ArrayList<NodeService>();
 
 		this.name = name;
@@ -90,6 +94,14 @@ public class DocumentContext extends FileContext {
 	 */
 	public List<DocumentService> getDocumentServices() {
 		return services;
+	}
+
+	/**
+	 * @return a live-list of document-markers, modifications to the list will
+	 *         modify the list of document-markers.
+	 */
+	public List<DocumentMarker> getDocumentMarkers() {
+		return markers;
 	}
 
 	/**
@@ -162,8 +174,8 @@ public class DocumentContext extends FileContext {
 	 */
 	@Override
 	public Icon getIcon() {
-		for (DocumentService service : getDocumentServices()) {
-			Icon icon = service.getIcon(getURI());
+		for (DocumentMarker marker : getDocumentMarkers()) {
+			Icon icon = marker.getIcon(getURI());
 			
 			if (icon != null) {
 				return icon;
@@ -178,8 +190,8 @@ public class DocumentContext extends FileContext {
 	 */
 	@Override
 	public String getName() {
-		for (DocumentService service : getDocumentServices()) {
-			String name = service.getName(getURI());
+		for (DocumentMarker marker : getDocumentMarkers()) {
+			String name = marker.getName(getURI());
 			
 			if (name != null) {
 				return name;
@@ -194,8 +206,8 @@ public class DocumentContext extends FileContext {
 	 */
 	@Override
 	public String getDescription() {
-		for (DocumentService service : getDocumentServices()) {
-			String description = service.getDescription(getURI());
+		for (DocumentMarker marker : getDocumentMarkers()) {
+			String description = marker.getDescription(getURI());
 			
 			if (description != null) {
 				return description;
@@ -215,7 +227,7 @@ public class DocumentContext extends FileContext {
 			contexts = new ArrayList<NodeContext>();
 
 			for (NodeService service : nodeServices) {
-				if (service.getXPathExpression() != null) {
+				if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 					try {
 						generateContexts(contexts, service);
 					} catch (XPathExpressionException e) {
@@ -227,7 +239,7 @@ public class DocumentContext extends FileContext {
 			for (NodeContext context : contexts) {
 				for (NodeService service : nodeServices) {
 					// add all the generic services
-					if (service.getXPathExpression() == null) {
+					if (service.getMarkers() == null || service.getMarkers().size() == 0) {
 						addNodeService(context, service);
 					}
 				}
@@ -275,40 +287,44 @@ public class DocumentContext extends FileContext {
 	}
 
 	private void generateContexts(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
-		NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
-
-		for (int i = 0; i < list.getLength(); i++) {
-			NodeContext context = getContext(contexts, list.item(i));
-
-			if (context == null) {
-				context = new NodeContext(getServiceContextManager(), this, list.item(i));
-				contexts.add(context);
+		for (NodeMarker marker : service.getMarkers()) {
+			NodeList list = (NodeList)marker.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
+	
+			for (int i = 0; i < list.getLength(); i++) {
+				NodeContext context = getContext(contexts, list.item(i));
+	
+				if (context == null) {
+					context = new NodeContext(getServiceContextManager(), this, list.item(i));
+					contexts.add(context);
+				}
+	
+				addNodeService(context, service);
 			}
-
-			addNodeService(context, service);
 		}
 	}
 
 	private void addService(List<NodeContext> contexts, NodeService service) throws XPathExpressionException {
 		if (contexts != null) {
-			NodeList list = (NodeList) service.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
-
-			for (int i = 0; i < list.getLength(); i++) {
-				NodeContext context = getContext(contexts, list.item(i));
-
-				if (context == null) {
-					context = new NodeContext(getServiceContextManager(), this, list.item(i));
-
-					contexts.add(context);
-					context.getNodeServices().add(service);
-					context.getActions().addAll(getServiceContextManager().getActions(service));
-
-					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
-				} else {
-					addNodeService(context, service);
-					context.getActions().addAll(getServiceContextManager().getActions(service));
-
-					context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+			for (NodeMarker marker : service.getMarkers()) {
+				NodeList list = (NodeList) marker.getXPathExpression().evaluate(getDocument(), XPathConstants.NODESET);
+	
+				for (int i = 0; i < list.getLength(); i++) {
+					NodeContext context = getContext(contexts, list.item(i));
+	
+					if (context == null) {
+						context = new NodeContext(getServiceContextManager(), this, list.item(i));
+	
+						contexts.add(context);
+						context.getNodeServices().add(service);
+						context.getActions().addAll(getServiceContextManager().getActions(service));
+	
+						fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.NODE_CONTEXT_ADDED);
+					} else {
+						addNodeService(context, service);
+						context.getActions().addAll(getServiceContextManager().getActions(service));
+	
+						context.servicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+					}
 				}
 			}
 		}
@@ -434,8 +450,9 @@ public class DocumentContext extends FileContext {
 	}
 
 	private void addDocumentService(DocumentService service) {
-		if (((DocumentService)service).getRootElementNames() != null) {
+		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 			// TODO maybe sort by number of root names, the less the better?
+			getDocumentMarkers().addAll(service.getMarkers());
 			// add to the beginning of the list
 			getDocumentServices().add(0, (DocumentService)service);
 		} else {
@@ -444,7 +461,8 @@ public class DocumentContext extends FileContext {
 	}
 
 	private static void addNodeService(NodeContext context, NodeService service) {
-		if (((NodeService)service).getXPathExpression() != null) {
+		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
+			context.getNodeMarkers().addAll(service.getMarkers());
 			// add to the beginning of the list
 			context.getNodeServices().add(0, (NodeService)service);
 		} else {
@@ -453,18 +471,32 @@ public class DocumentContext extends FileContext {
 	}
 
 	private static boolean isServiceDocument(DocumentService service, QName name) {
-		return isServiceDocument(((DocumentService) service).getRootElementNames(), name);
+		List<DocumentMarker> markers = service.getMarkers();
+		
+		if (markers != null && markers.size() > 0) {
+			for (DocumentMarker marker : markers) {
+				QName rootName = marker.getRootElementName();
+				
+				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private static boolean isServiceDocument(NodeService service, QName name) {
-		return isServiceDocument(((NodeService) service).getRootElementNames(), name);
-	}
+		List<NodeMarker> markers = service.getMarkers();
 
-	private static boolean isServiceDocument(List<QName> qnames, QName name) {
-		if (qnames != null) {
-			for (QName rootName : qnames) {
-				if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
-					return true;
+		if (markers != null && markers.size() > 0) {
+			for (NodeMarker marker : markers) {
+				for (QName rootName : marker.getRootElementNames()) {
+					if (name.getLocalPart().equals(rootName.getLocalPart()) && equals(name.getNamespaceURI(), rootName.getNamespaceURI())) {
+						return true;
+					}
 				}
 			}
 

@@ -31,7 +31,7 @@ import java.util.Map;
  * @version $Revision: 37 $, $Date: 2009-03-17 20:21:33 +0000 (Tue, 17 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public interface URIService extends Service, URIPresentation {
+public interface URIService extends Service {
 	/**
 	 * Opens a process using the object provided. Only objects which have been
 	 * filtered using the filtering methods are passed onto this method. It is

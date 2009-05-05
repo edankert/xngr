@@ -10,7 +10,6 @@ import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.SwingUtilities;
-import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -19,6 +18,7 @@ import org.osgi.framework.BundleContext;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
 
 public class ViewerDocumentService implements DocumentService {
@@ -29,6 +29,11 @@ public class ViewerDocumentService implements DocumentService {
 	}
 	
 	@Override
+	public List<DocumentMarker> getMarkers() {
+		return null;
+	}
+
+	@Override
 	public String getIdentifier() {
 		return "org.xngr.service.viewer.Viewer.document";
 	}
@@ -36,11 +41,6 @@ public class ViewerDocumentService implements DocumentService {
 	@Override
 	public boolean close() {
 		return false;
-	}
-
-	@Override
-	public List<QName> getRootElementNames() {
-		return null;
 	}
 
 	@Override
@@ -56,21 +56,6 @@ public class ViewerDocumentService implements DocumentService {
 	@Override
 	public String getName() {
 		return "XML Viewer";
-	}
-
-	@Override
-	public String getDescription(URI uri) {
-		return null;
-	}
-
-	@Override
-	public Icon getIcon(URI uri) {
-		return null;
-	}
-
-	@Override
-	public String getName(URI uri) {
-		return null;
 	}
 
 	@Override
