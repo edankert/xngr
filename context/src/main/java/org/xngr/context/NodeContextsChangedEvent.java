@@ -38,27 +38,8 @@ package org.xngr.context;
 public class NodeContextsChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
-	/**
-	 * The event type.
-	 */
-	public enum Type {
-		NODE_CONTEXT_ADDED, NODE_CONTEXT_REMOVED
-	}
-
-	private Type type = null;
-
 	NodeContextsChangedEvent(DocumentContext context, NodeContext source, Type type) {
-		super(context, source);
-
-		this.type = type;
-	}
-
-	/**
-	 * @return the type of the event, can be either NODE_CONTEXT_ADDED,
-	 *         NODE_CONTEXT_REMOVED.
-	 */
-	public Type getType() {
-		return type;
+		super(context, source, type);
 	}
 
 	/**

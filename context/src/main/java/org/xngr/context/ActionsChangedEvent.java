@@ -40,27 +40,8 @@ import org.xngr.Action;
 public class ActionsChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = -1882027103542942255L;
 
-	/**
-	 * The event type. 
-	 */
-	public enum Type {
-		ACTION_ADDED, ACTION_REMOVED, ACTION_CHANGED
-	}
-
-	private Type type = null;
-
 	ActionsChangedEvent(ServiceContext context, Action action, Type type) {
-		super(context, action);
-
-		this.type = type;
-	}
-
-	/**
-	 * @return the type of the event, can be either ACTION_ADDED, ACTION_REMOVED
-	 *         or ACTION_CHANGED.
-	 */
-	public Type getType() {
-		return type;
+		super(context, action, type);
 	}
 
 	/**

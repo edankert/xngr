@@ -22,6 +22,7 @@
 package org.xngr.test;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +42,7 @@ import org.w3c.dom.Node;
 import org.xngr.Action;
 import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
+import org.xngr.Marker;
 import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.Service;
@@ -101,18 +103,44 @@ public class Main {
 		manager.add(viewerDocumentService);
 		manager.add(viewDocumentAction);
 		
-		manager.add(new SchemaDocumentServiceImpl());
-		manager.add(new SchemaElementServiceImpl());
-		manager.add(new SchemaAttributeServiceImpl());
+		SchemaDocumentServiceImpl schemaDocumentService = new SchemaDocumentServiceImpl();
+		SchemaDocumentMarker schemaDocumentMarker = new SchemaDocumentMarker();
+		schemaDocumentService.getMarkers().add(schemaDocumentMarker);
+		
+		manager.add(schemaDocumentMarker);
+		manager.add(schemaDocumentService);
+
+		SchemaElementServiceImpl schemaElementService = new SchemaElementServiceImpl();
+		SchemaElementMarker schemaElementMarker = new SchemaElementMarker();
+		schemaElementService.getMarkers().add(schemaElementMarker);
+		
+		manager.add(schemaElementMarker);
+		manager.add(schemaElementService);
+		
+		SchemaAttributeServiceImpl schemaAttributeService = new SchemaAttributeServiceImpl();
+		SchemaAttributeMarker schemaAttributeMarker = new SchemaAttributeMarker();
+		schemaAttributeService.getMarkers().add(schemaAttributeMarker);
+
+		manager.add(schemaAttributeMarker);
+		manager.add(schemaAttributeService);
 		manager.add(new SimpleService());
 		
 		EmailService emailService = new EmailService();
+		manager.add(emailService.getMarkers().get(0));
 		manager.add(emailService);
 		manager.add(new EmailAction(emailService));
 		
-		manager.add(new AddressService());
-		manager.add(new org.xngr.service.example.address.editor.AddressService());
-		manager.add(new org.xngr.service.example.address.editor.AddressesService());
+		AddressService addressViewerService = new AddressService();
+		manager.add(addressViewerService.getMarkers().get(0));
+		manager.add(addressViewerService);
+
+		org.xngr.service.example.address.editor.AddressService addressEditorService = new org.xngr.service.example.address.editor.AddressService();
+		manager.add(addressEditorService.getMarkers().get(0));
+		manager.add(addressEditorService);
+
+		org.xngr.service.example.address.editor.AddressesService addressesEditorService = new org.xngr.service.example.address.editor.AddressesService();
+		manager.add(addressesEditorService.getMarkers().get(0));
+		manager.add(addressesEditorService);
 
 		manager.add(new SVGService());
 		manager.add(new SOAPService());
@@ -155,15 +183,20 @@ public class Main {
 	}
 
 	private static class SchemaDocumentServiceImpl implements DocumentService {
+		private List<DocumentMarker> markers = null;
+
+		public SchemaDocumentServiceImpl() {
+			markers = new ArrayList<DocumentMarker>();
+		}
+		
+		@Override
+		public List<DocumentMarker> getMarkers() {
+			return markers;
+		}
 
 		public boolean close() {
 			// TODO Auto-generated method stub
 			return false;
-		}
-
-		@Override
-		public List<DocumentMarker> getMarkers() {
-			return Arrays.asList(new DocumentMarker[] {new SchemaDocumentMarker()});
 		}
 
 		public String getDescription() {
@@ -183,51 +216,57 @@ public class Main {
 			return "Schema Document Viewer";
 		}
 
-		private class SchemaDocumentMarker implements DocumentMarker {
-			@Override
-			public String getIdentifier() {
-				return "org.xngr.service.test.SchemaDocumentMarker";
-			}
-			
-			@Override
-			public QName getRootElementName() {
-				return new QName("http://www.w3.org/2001/XMLSchema", "schema");
-			}
-
-			@Override
-			public String getDescription(URI uri) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-			@Override
-			public Icon getIcon(URI uri) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-			@Override
-			public String getName(URI uri) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-		}
-
 		public void open(URI object, Map<String, String> arguments) {
 			System.out.println("SchemaDocumentServiceImpl.open("+object+")");
 		}
 	}
 
+	private static class SchemaDocumentMarker implements DocumentMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.test.SchemaDocumentMarker";
+		}
+		
+		@Override
+		public QName getRootElementName() {
+			return new QName("http://www.w3.org/2001/XMLSchema", "schema");
+		}
+
+		@Override
+		public String getDescription(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Icon getIcon(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public String getName(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+	}
+
 	private static class SchemaElementServiceImpl implements NodeService {
+
+		private List<NodeMarker> markers = null;
+
+		public SchemaElementServiceImpl() {
+			markers = new ArrayList<NodeMarker>();
+		}
+		
+		@Override
+		public List<NodeMarker> getMarkers() {
+			return markers;
+		}
 
 		public boolean close() {
 			// TODO Auto-generated method stub
 			return false;
-		}
-
-		@Override
-		public List<NodeMarker> getMarkers() {
-			return Arrays.asList(new NodeMarker[] {new SchemaElementMarker()});
 		}
 
 		public String getIdentifier() {
@@ -266,68 +305,74 @@ public class Main {
  			
 			return "Element: ref = "+attribute.getTextContent();
 		}
+	}
 
-		private class SchemaElementMarker implements NodeMarker {
-			@Override
-			public String getIdentifier() {
-				return "org.xngr.service.test.SchemaElementMarker";
+	private static class SchemaElementMarker implements NodeMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.test.SchemaElementMarker";
+		}
+		
+		public XPathExpression getXPathExpression() {
+			XPathExpression expression = null;
+
+			XPath path = XPathFactory.newInstance().newXPath();
+			
+			NamespaceContextMap context = new NamespaceContextMap();
+			context.put("xs", "http://www.w3.org/2001/XMLSchema");
+			path.setNamespaceContext(context);
+
+			try {
+				expression = path.compile("//xs:element");
+			} catch (XPathExpressionException e) {
+				e.printStackTrace();
 			}
 			
-			public XPathExpression getXPathExpression() {
-				XPathExpression expression = null;
+			return expression;
+		}
 
-				XPath path = XPathFactory.newInstance().newXPath();
-				
-				NamespaceContextMap context = new NamespaceContextMap();
-				context.put("xs", "http://www.w3.org/2001/XMLSchema");
-				path.setNamespaceContext(context);
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
+		}
 
-				try {
-					expression = path.compile("//xs:element");
-				} catch (XPathExpressionException e) {
-					e.printStackTrace();
-				}
-				
-				return expression;
+		public String getDescription(Node node) {
+			return "Schema Element Viewer";
+		}
+
+		public String getName(Node node) {
+			Node attribute = node.getAttributes().getNamedItem("name");
+
+			if (attribute != null) {
+				return "Element: name = "+attribute.getTextContent();
 			}
 
-			public List<QName> getRootElementNames() {
-				return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
-			}
+			attribute = node.getAttributes().getNamedItem("ref");
+ 			
+			return "Element: ref = "+attribute.getTextContent();
+		}
 
-			public String getDescription(Node node) {
-				return "Schema Element Viewer";
-			}
-
-			public String getName(Node node) {
-				Node attribute = node.getAttributes().getNamedItem("name");
-
-				if (attribute != null) {
-					return "Element: name = "+attribute.getTextContent();
-				}
-
-				attribute = node.getAttributes().getNamedItem("ref");
-	 			
-				return "Element: ref = "+attribute.getTextContent();
-			}
-
-			public ImageIcon getIcon(Node node) {
-				// TODO Auto-generated method stub
-				return null;
-			}
+		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
 		}
 	}
 
 	private static class SchemaAttributeServiceImpl implements NodeService {
 
+		private List<NodeMarker> markers = null;
+
+		public SchemaAttributeServiceImpl() {
+			markers = new ArrayList<NodeMarker>();
+		}
+		
+		@Override
+		public List<NodeMarker> getMarkers() {
+			return markers;
+		}
+
 		public boolean close() {
 			// TODO Auto-generated method stub
 			return false;
-		}
-
-		@Override
-		public List<NodeMarker> getMarkers() {
-			return Arrays.asList(new NodeMarker[] {new SchemaAttributeMarker()});
 		}
 
 		public String getIdentifier() {
@@ -353,62 +398,66 @@ public class Main {
 			System.out.println("SchemaAttributeServiceImpl.open("+object+")");
 		}
 		
-		private class SchemaAttributeMarker implements NodeMarker {
-			@Override
-			public String getIdentifier() {
-				return "org.xngr.service.test.SchemaAttributeMarker";
-			}
-			
-			public XPathExpression getXPathExpression() {
-				XPathExpression expression = null;
-
-				XPath path = XPathFactory.newInstance().newXPath();
-				
-				NamespaceContextMap context = new NamespaceContextMap();
-				context.put("xs", "http://www.w3.org/2001/XMLSchema");
-				path.setNamespaceContext(context);
-
-				try {
-					expression = path.compile("//xs:attribute");
-				} catch (XPathExpressionException e) {
-					e.printStackTrace();
-				}
-				
-				return expression;
-			}
-
-			public List<QName> getRootElementNames() {
-				return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
-			}
-
-			public String getDescription(Node node) {
-				return "Schema Attribute Viewer";
-			}
-
-			public String getName(Node node) {
-				Node attribute = node.getAttributes().getNamedItem("name");
-
-				if (attribute != null) {
-					return "Attribute: name = "+attribute.getTextContent();
-				}
-
-				attribute = node.getAttributes().getNamedItem("ref");
-	 			
-				return "Attribute: ref = "+attribute.getTextContent();
-			}
-
-			public ImageIcon getIcon(Node node) {
-				// TODO Auto-generated method stub
-				return null;
-			}
-
-		}
 	}
 	
+	private static class SchemaAttributeMarker implements NodeMarker {
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.test.SchemaAttributeMarker";
+		}
+		
+		public XPathExpression getXPathExpression() {
+			XPathExpression expression = null;
+
+			XPath path = XPathFactory.newInstance().newXPath();
+			
+			NamespaceContextMap context = new NamespaceContextMap();
+			context.put("xs", "http://www.w3.org/2001/XMLSchema");
+			path.setNamespaceContext(context);
+
+			try {
+				expression = path.compile("//xs:attribute");
+			} catch (XPathExpressionException e) {
+				e.printStackTrace();
+			}
+			
+			return expression;
+		}
+
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("http://www.w3.org/2001/XMLSchema", "schema")});
+		}
+
+		public String getDescription(Node node) {
+			return "Schema Attribute Viewer";
+		}
+
+		public String getName(Node node) {
+			Node attribute = node.getAttributes().getNamedItem("name");
+
+			if (attribute != null) {
+				return "Attribute: name = "+attribute.getTextContent();
+			}
+
+			attribute = node.getAttributes().getNamedItem("ref");
+ 			
+			return "Attribute: ref = "+attribute.getTextContent();
+		}
+
+		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+	}
+
 	public static class DummyServiceContextManager extends ServiceContextManager {
+		public void add(Marker marker) {
+			super.add(marker);
+		}
+
 		public void add(Service service) {
 			super.add(service);
-
 		}
 		public void add(Action action) {
 			super.add(action);

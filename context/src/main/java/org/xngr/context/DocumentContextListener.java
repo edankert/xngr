@@ -30,15 +30,15 @@ package org.xngr.context;
 
 /**
  * A listener interface for document-context specific events. An implementation
- * of this interface will be informed about changes to the service and action
- * lists but also about changes to the node-context list.
+ * of this interface will be informed about changes to the service, marker and
+ * action lists but also about changes to the node-context list.
  * 
  * @version $Revision: 42 $, $Date: 2009-03-18 23:12:35 +0000 (Wed, 18 Mar 2009) $
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public interface DocumentContextListener extends ServiceContextListener {
 	/**
-	 * Implementations of this method will be informed about changes to the
+	 * Implementations of this method will be informed of changes to the
 	 * node-context list.
 	 * 
 	 * @param event

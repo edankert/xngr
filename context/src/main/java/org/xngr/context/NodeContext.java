@@ -36,10 +36,10 @@ import org.w3c.dom.NodeList;
 import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.Action;
+import org.xngr.Marker;
 import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.Service;
-import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a Node object, containing the node-services and actions for
@@ -51,7 +51,6 @@ import org.xngr.context.ServicesChangedEvent.Type;
 public class NodeContext extends ServiceContext {
 	private Node node = null;
 	private DocumentContext context = null;
-	private List<NodeService> nodeServices = null;
 	private List<NodeMarker> nodeMarkers = null;
 
 	NodeContext(ServiceContextManager manager, DocumentContext context, Node node) {
@@ -60,7 +59,6 @@ public class NodeContext extends ServiceContext {
 		this.context = context;
 		this.node = node;
 
-		nodeServices = new ArrayList<NodeService>();
 		nodeMarkers = new ArrayList<NodeMarker>();
 	}
 
@@ -72,11 +70,25 @@ public class NodeContext extends ServiceContext {
 	}
 
 	/**
-	 * @return a live-list of node-services, modifications to the list will
-	 *         modify the list of node-services.
+	 * @return a list of node-services, this is not a 'live' list.
 	 */
 	public List<NodeService> getNodeServices() {
-		return nodeServices;
+		List<NodeService> services = new ArrayList<NodeService>();
+		
+		for (NodeService service : context.getNodeServices()) {
+			if (service.getMarkers() != null && service.getMarkers().size() > 0) {
+				for (Marker marker : service.getMarkers()) {
+					if (getNodeMarkers().contains(marker)) {
+						services.add(0, service);
+						break;
+					}
+				}
+			} else {
+				services.add(service);
+			}
+		}
+		
+		return services;
 	}
 
 	/**
@@ -91,8 +103,14 @@ public class NodeContext extends ServiceContext {
 	 * @return a list of all the services associated with the node context, this
 	 *         is not a 'live' list.
 	 */
+	@Override
 	public List<Service> getServices() {
-		return new ArrayList<Service>(nodeServices);
+		return new ArrayList<Service>(getNodeServices());
+	}
+	
+	@Override
+	public List<Marker> getMarkers() {
+		return new ArrayList<Marker>(nodeMarkers);
 	}
 
 	/**
@@ -133,8 +151,8 @@ public class NodeContext extends ServiceContext {
 
 	/**
 	 * Returns the 'most appropriate' icon for the context's Node. This method iterates
-	 * through the services starting with the 'most specific' service and ending
-	 * with the least specific service, returning the first icon it finds. The
+	 * through the markers starting with the 'most specific' marker and ending
+	 * with the least specific marker, returning the first icon it finds. The
 	 * method returns null when no icon can be found.
 	 * 
 	 * @return the icon for the context's node or null when no icon can be
@@ -154,8 +172,8 @@ public class NodeContext extends ServiceContext {
 
 	/**
 	 * Returns the 'most appropriate' name for the context's Node. This method
-	 * iterates through the services starting with the 'most specific' service
-	 * and ending with the 'least specific' service, returning the first name it
+	 * iterates through the markers starting with the 'most specific' marker
+	 * and ending with the 'least specific' marker, returning the first name it
 	 * finds. The method returns null when no name can be found.
 	 * 
 	 * @return the name for the context's node or null if no name can be found.
@@ -174,8 +192,8 @@ public class NodeContext extends ServiceContext {
 
 	/**
 	 * Returns the 'most appropriate' description for the context's Node. This
-	 * method iterates through the services starting with the 'most specific'
-	 * service and ending with the 'least specific' service, returning the first
+	 * method iterates through the markers starting with the 'most specific'
+	 * marker and ending with the 'least specific' marker, returning the first
 	 * description it finds. The method returns null when no description can be
 	 * found.
 	 * 
@@ -192,6 +210,16 @@ public class NodeContext extends ServiceContext {
 		}
 
 		return null;
+	}
+
+	@Override
+	void servicesChanged(Service service, ServicesChangedEvent.Type type) {
+		fireServicesChanged(service, type);
+	}
+
+	@Override
+	void markersChanged(Marker marker, MarkersChangedEvent.Type type) {
+		fireMarkersChanged(marker, type);
 	}
 
 	private static Node getNode(Document document, Node node) {
@@ -328,10 +356,5 @@ public class NodeContext extends ServiceContext {
 		}
 
 		return path;
-	}
-
-	@Override
-	void servicesChanged(Service service, Type type) {
-		fireServicesChanged(service, type);
 	}
 }

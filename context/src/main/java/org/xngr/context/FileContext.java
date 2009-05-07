@@ -32,8 +32,8 @@ import org.bounce.util.URIUtils;
 import org.xngr.Action;
 import org.xngr.FileMarker;
 import org.xngr.FileService;
+import org.xngr.Marker;
 import org.xngr.Service;
-import org.xngr.context.ServicesChangedEvent.Type;
 
 /**
  * The context for a File/URI object, containing the file-services and actions
@@ -182,13 +182,18 @@ public class FileContext extends URIServiceContext {
 	}
 
 	@Override
-	void servicesChanged(Service service, Type type) {
+	public List<Marker> getMarkers() {
+		return new ArrayList<Marker>(getFileMarkers());
+	}
+
+	@Override
+	void servicesChanged(Service service, ServicesChangedEvent.Type type) {
 		if (service instanceof FileService) {
 			if (isServiceFile((FileService) service, getURI())) {
-				if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
+				if (type == ServicesChangedEvent.Type.ADDED) {
 					addFileService((FileService) service);
 					getActions().addAll(getServiceContextManager().getActions(service));
-				} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
+				} else if (type == ServicesChangedEvent.Type.REMOVED) {
 					getFileServices().remove(service);
 					getActions().removeAll(getServiceContextManager().getActions(service));
 				}
@@ -198,11 +203,25 @@ public class FileContext extends URIServiceContext {
 		}
 	}
 
+	@Override
+	void markersChanged(Marker marker, ServicesChangedEvent.Type type) {
+		if (marker instanceof FileMarker) {
+			if (isMarkerFile((FileMarker)marker, getURI())) {
+				if (type == MarkersChangedEvent.Type.ADDED) {
+					getFileMarkers().add((FileMarker) marker);
+				} else if (type == ServicesChangedEvent.Type.REMOVED) {
+					getFileMarkers().remove(marker);
+				}
+
+				fireMarkersChanged(marker, type);
+			}
+		}
+	}
+
 	private void addFileService(FileService service) {
 		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 			// TODO maybe sort by number of extensions, the less the better?
 			// add to the beginning of the list
-			fileMarkers.addAll(service.getMarkers());
 			getFileServices().add(0, (FileService) service);
 		} else {
 			getFileServices().add((FileService) service);
@@ -212,9 +231,7 @@ public class FileContext extends URIServiceContext {
 	private static boolean isServiceFile(FileService service, URI uri) {
 		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 			for (FileMarker marker : service.getMarkers()) {
-				String extension = marker.getFileExtension();
-				
-				if (extension != null && extension.equals(URIUtils.getExtension(uri))) {
+				if (isMarkerFile(marker, uri)) {
 					return true;
 				}
 			}
@@ -223,5 +240,13 @@ public class FileContext extends URIServiceContext {
 		}
 
 		return true;
+	}
+
+	private static boolean isMarkerFile(FileMarker marker, URI uri) {
+		if (marker.getFileExtension().equals(URIUtils.getExtension(uri))) {
+			return true;
+		}
+		
+		return false;
 	}
 }

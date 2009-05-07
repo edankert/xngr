@@ -37,19 +37,35 @@ import java.util.EventObject;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public abstract class ServiceContextEvent extends EventObject {
-    private static final long serialVersionUID = -1056388753127820732L;
-    private ServiceContext context = null;
-    
-    ServiceContextEvent(ServiceContext context, Object source) {
-        super(source);
-        
-        this.context = context;
-    }
+	private static final long serialVersionUID = -1056388753127820732L;
+	private ServiceContext context = null;
+	private Type type = null;
 
-    /**
-     * @return the context the event happened on.
-     */
-    public ServiceContext getContext() {
-    	return context;
-    }
+	/**
+	 * The event type.
+	 */
+	public enum Type {
+		ADDED, REMOVED, CHANGED
+	}
+
+	ServiceContextEvent(ServiceContext context, Object source, Type type) {
+		super(source);
+
+		this.context = context;
+		this.type = type;
+	}
+
+	/**
+	 * @return the context the event happened on.
+	 */
+	public ServiceContext getContext() {
+		return context;
+	}
+
+	/**
+	 * @return the type of the event, can be either ADDED, REMOVED or CHANGED.
+	 */
+	public Type getType() {
+		return type;
+	}
 }

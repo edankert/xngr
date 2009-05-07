@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.xngr.Action;
+import org.xngr.Marker;
 import org.xngr.Service;
 
 /**
@@ -67,6 +68,12 @@ public abstract class ServiceContext {
 	public abstract List<Service> getServices();
 
 	/**
+	 * @return a list of all the markers associated with the context, this is
+	 *         not a 'live' list.
+	 */
+	public abstract List<Marker> getMarkers();
+
+	/**
 	 * Adds a service context listener, duplicate listeners will only be added
 	 * once.
 	 * 
@@ -87,6 +94,20 @@ public abstract class ServiceContext {
 	 */
 	public void removeServiceContextListener(ServiceContextListener listener) {
 		listeners.remove(listener);
+	}
+
+	/**
+	 * Fire an event when a marker has been changed, added or removed.
+	 * 
+	 * @param marker
+	 *            the changed, added or removed marker.
+	 * @param type
+	 *            the event-type.
+	 */
+	protected synchronized void fireMarkersChanged(Marker marker, MarkersChangedEvent.Type type) {
+		for (ServiceContextListener listener : listeners) {
+			listener.markersChanged(new MarkersChangedEvent(this, marker, type));
+		}
 	}
 
 	/**
@@ -128,9 +149,9 @@ public abstract class ServiceContext {
 	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
 		for (Service service : getServices()) {
 			if (action.getService() == service) {
-				if (type == ActionsChangedEvent.Type.ACTION_ADDED) {
+				if (type == ActionsChangedEvent.Type.ADDED) {
 					actions.add(action);
-				} else if (type == ActionsChangedEvent.Type.ACTION_REMOVED) {
+				} else if (type == ActionsChangedEvent.Type.REMOVED) {
 					actions.remove(action);
 				}
 				
@@ -145,6 +166,12 @@ public abstract class ServiceContext {
 	 * associated with this context.
 	 */
 	abstract void servicesChanged(Service service, ServicesChangedEvent.Type type);
+
+	/*
+	 * Fires an event when a marker has been added/removed or changed which is
+	 * associated with this context.
+	 */
+	abstract void markersChanged(Marker marker, MarkersChangedEvent.Type type);
 
 	/**
 	 * Removes all listeners and the reference to the manager.

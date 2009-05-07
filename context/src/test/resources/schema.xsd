@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--  eXchaNGeR Service v0.2 -->
+<!-- Root element -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="service-description">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="title"/>
+        <xs:element ref="description"/>
+        <xs:element ref="argument"/>
+        <xs:element ref="icon"/>
+        <xs:element ref="author"/>
+        <xs:element ref="reference"/>
+        <xs:element ref="version"/>
+        <xs:element ref="copyright"/>
+        <xs:element ref="class"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="documentFilter"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="elementFilter"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="classPath"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="title" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [Example Service] A short description of the service, displayed on the Desktop.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  
+  <xs:element name="description" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [The example service.] A longer description, tooltip text
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  
+  <xs:element name="argument" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [whatever] Default start-up argument for the service.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="icon" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [/icons/ExampleIcon.gif] Icon for the service, displayed on the desktop.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="author" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [Software Inc.] Author of the service.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="reference" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [http://www.example-service.com/] Reference to more information, normally a web-page.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="version" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [0.1] Version of the service.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="copyright" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [Copyright (c) 1768, Software Inc.] Copyright information.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="class" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [org.example.service.ExampleService] The class that implements the org.xngr.XService interface.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+
+  <xs:element name="elementFilter">
+    <xs:annotation>
+      <xs:documentation>
+        Filter the element(s) this service is associated with.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded" minOccurs="0">
+        <xs:element ref="mapping"/>
+      </xs:sequence>
+      <xs:attribute name="match"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="documentFilter">
+    <xs:annotation>
+      <xs:documentation>
+        Filter the document(s) this service is associated with.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="rootElement" minOccurs="0" maxOccurs="1"/>
+        <xs:element ref="extension" maxOccurs="unbounded" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="publicId"/>
+      <xs:attribute name="systemId"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <xs:element name="rootElement">
+    <xs:annotation>
+      <xs:documentation>
+        Defines the namespace and local-name of a root-element.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="localName" type="xs:string"/>
+        <xs:element name="namespaceURI" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <xs:element name="extension" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [*t] A filter for a document extension, can contain wild-cards.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  
+  <xs:element name="mapping">
+    <xs:annotation>
+      <xs:documentation>
+        The elementFilter's namespace uri/prefix mapping.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:attribute name="uri" fixed="true"/>
+      <xs:attribute name="prefix" fixed="true"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="classPath" type="xs:string">
+    <xs:annotation>
+      <xs:documentation>
+        [lib/extension.jar] The relative path to a jar file containing extension classes.
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
+</xs:schema>

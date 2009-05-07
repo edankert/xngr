@@ -28,6 +28,7 @@
 
 package org.xngr.service.example.email;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -57,15 +58,21 @@ public class EmailService implements NodeService {
 	private static final Icon ICON = new ImageIcon(EmailService.class.getResource("/org/xngr/service/example/email/icons/EmailIcon.gif"));
 
 	private XPathExpression expression = null;
-
-	@Override
-	public boolean close() {
-		return true;
+	private List<NodeMarker> markers = null;
+	
+	public EmailService() {
+		markers = new ArrayList<NodeMarker>();
+		markers.add(new EmailNodeMarker());
 	}
 
 	@Override
 	public List<NodeMarker> getMarkers() {
-		return Arrays.asList(new NodeMarker[] {new EmailNodeMarker()});
+		return markers;
+	}
+
+	@Override
+	public boolean close() {
+		return true;
 	}
 
 	/**

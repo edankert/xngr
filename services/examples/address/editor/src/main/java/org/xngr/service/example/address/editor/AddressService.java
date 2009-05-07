@@ -28,6 +28,7 @@
 
 package org.xngr.service.example.address.editor;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -60,6 +61,17 @@ public class AddressService implements NodeService {
 	private static final ImageIcon SERVICE_ICON = new ImageIcon(AddressService.class.getResource("/org/xngr/service/example/address/editor/icons/AddressEditorIcon.gif"));
 
 	private XPathExpression expression = null;
+	private List<NodeMarker> markers = null;
+	
+	public AddressService() {
+		markers = new ArrayList<NodeMarker>();
+		markers.add(new AddressNodeMarker());
+	}
+
+	@Override
+	public List<NodeMarker> getMarkers() {
+		return markers;
+	}
 
 	/**
 	 * This should close all open address windows...
@@ -72,10 +84,6 @@ public class AddressService implements NodeService {
 		return true;
 	}
 
-	@Override
-	public List<NodeMarker> getMarkers() {
-		return Arrays.asList(new NodeMarker[] {new AddressNodeMarker()});
-	}
 
 	@Override
 	public void open(Node node, Map<String, String> arguments) {

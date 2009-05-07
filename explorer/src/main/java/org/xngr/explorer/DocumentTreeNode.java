@@ -29,7 +29,6 @@ import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
 import org.xngr.FileMarker;
 import org.xngr.FileService;
-import org.xngr.NodeService;
 import org.xngr.URIService;
 import org.xngr.context.DocumentContext;
 import org.xngr.explorer.action.DefaultAction;
@@ -192,12 +191,6 @@ public class DocumentTreeNode extends FileTreeNode {
 
 	@Override
 	public boolean isLeaf() {
-		for (NodeService service : context.getNodeServices()) {
-			if (service.getMarkers() != null && service.getMarkers().size() > 0) {
-				return false;
-			}
-		}
-		
-		return true;
+		return context.getNodeMarkers().size() == 0;
 	}
 } 

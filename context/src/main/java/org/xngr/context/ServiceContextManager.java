@@ -52,9 +52,14 @@ import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.XMLReader;
 import org.xngr.Action;
+import org.xngr.DirectoryMarker;
 import org.xngr.DirectoryService;
+import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
+import org.xngr.FileMarker;
 import org.xngr.FileService;
+import org.xngr.Marker;
+import org.xngr.NodeMarker;
 import org.xngr.NodeService;
 import org.xngr.Service;
 import org.xngr.URIService;
@@ -70,9 +75,11 @@ public class ServiceContextManager {
 
 	private BundleContext context = null;
 	private Map<ServiceContext, Object> contexts = null;
+	private List<Marker> markers = null;
 	private List<Service> services = null;
 	private List<Action> actions = null;
 	private SAXParserFactory factory = null;
+	private ServiceTracker markerTracker = null;
 	private ServiceTracker serviceTracker = null;
 	private ServiceTracker actionTracker = null;
 
@@ -85,9 +92,15 @@ public class ServiceContextManager {
 		this.context = context;
 
 		try {
-			serviceTracker = new ServiceTracker(context, context.createFilter("(|(objectClass=" + Service.class.getName() + ")(objectClass=" + DocumentService.class.getName() + ")(objectClass=" + NodeService.class.getName() + ")(objectClass=" + FileService.class.getName()
-					+ ")(objectClass=" + DirectoryService.class.getName() + ")(objectClass=" + URIService.class.getName() + "))"), new ServiceServiceTrackerCustomizer());
+			serviceTracker = new ServiceTracker(context, context.createFilter(createFilterString(new Class[] {Service.class, DocumentService.class, NodeService.class, FileService.class,  DirectoryService.class, URIService.class})), new ServiceServiceTrackerCustomizer());
 			serviceTracker.open();
+		} catch (InvalidSyntaxException e) {
+			e.printStackTrace();
+		}
+
+		try {
+			markerTracker = new ServiceTracker(context, context.createFilter(createFilterString(new Class[] {Marker.class, DocumentMarker.class, NodeMarker.class, FileMarker.class,  DirectoryMarker.class})), new MarkerServiceTrackerCustomizer());
+			markerTracker.open();
 		} catch (InvalidSyntaxException e) {
 			e.printStackTrace();
 		}
@@ -102,6 +115,7 @@ public class ServiceContextManager {
 		factory.setNamespaceAware(true);
 
 		services = new ArrayList<Service>();
+		markers = new ArrayList<Marker>();
 		actions = new ArrayList<Action>();
 		contexts = new WeakHashMap<ServiceContext, Object>();
 	}
@@ -118,8 +132,27 @@ public class ServiceContextManager {
 		return serviceActions;
 	}
 
+	List<Service> getServices(Marker marker) {
+		List<Service> markerServices = new ArrayList<Service>();
+
+		for (Service service : services) {
+			for (Marker mark : getMarkers(service)) {
+				if (mark.getIdentifier().equals(marker.getIdentifier())) {
+					markerServices.add(service);
+					break;
+				}
+			}
+		}
+
+		return markerServices;
+	}
+
 	List<Service> getServices() {
 		return services;
+	}
+
+	List<Marker> getMarkers() {
+		return markers;
 	}
 
 	void addContext(ServiceContext context) {
@@ -137,9 +170,18 @@ public class ServiceContextManager {
 	 *            the to be added service.
 	 */
 	protected void add(Service service) {
+		for (Service serv : services) {
+			if (serv.getIdentifier().equals(service.getIdentifier())) {
+				System.out.println("Service with identifier: " + serv.getIdentifier() + " already added.");
+				return;
+			}
+		}
+
+		System.out.println("ServiceContextManager ADDING Service (" + service.getClass().getName() + ")");
+
 		services.add(service);
 
-		fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+		fireServicesChanged(service, ServicesChangedEvent.Type.ADDED);
 	}
 
 	/**
@@ -149,9 +191,39 @@ public class ServiceContextManager {
 	 *            the to be added action.
 	 */
 	protected void add(Action action) {
+		for (Action act : actions) {
+			if (act.getIdentifier().equals(action.getIdentifier())) {
+				System.out.println("Action with identifier: " + act.getIdentifier() + " already added.");
+				return;
+			}
+		}
+
+		System.out.println("ServiceContextManager ADDING Action (" + action.getClass().getName() + ")");
+
 		actions.add(action);
 
-		fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
+		fireActionsChanged(action, ActionsChangedEvent.Type.ADDED);
+	}
+
+	/**
+	 * Adds a marker to the manager.
+	 * 
+	 * @param marker
+	 *            the to be added marker.
+	 */
+	protected void add(Marker marker) {
+		for (Marker mark : markers) {
+			if (mark.getIdentifier().equals(marker.getIdentifier())) {
+				System.out.println("Marker with identifier: " + mark.getIdentifier() + " already added.");
+				return;
+			}
+		}
+		
+		System.out.println("ServiceContextManager ADDING Marker (" + marker.getClass().getName() + ")");
+
+		markers.add(marker);
+
+		fireMarkersChanged(marker, MarkersChangedEvent.Type.ADDED);
 	}
 
 	/**
@@ -163,13 +235,13 @@ public class ServiceContextManager {
 	 *            the service to be removed from the manager.
 	 */
 	protected void remove(Service service) {
+		System.out.println("ServiceContextManager Service (" + service.getClass().getName() + ") REMOVED");
+
 		// Inform the service that it should close ...
 		service.close();
-
-		// Remove the service from the list.
 		services.remove(service);
 
-		fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_REMOVED);
+		fireServicesChanged(service, ServicesChangedEvent.Type.REMOVED);
 	}
 
 	/**
@@ -181,10 +253,26 @@ public class ServiceContextManager {
 	 *            the service to be removed from the manager.
 	 */
 	protected void remove(Action action) {
+		System.out.println("ServiceContextManager Action (" + action.getClass().getName() + ") REMOVED");
+
 		// Remove the service from the list.
 		actions.remove(action);
 
-		fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_REMOVED);
+		fireActionsChanged(action, ServicesChangedEvent.Type.REMOVED);
+	}
+
+	/**
+	 * Removes a marker from the manager.
+	 * 
+	 * @param marker
+	 *            the to be removed marker.
+	 */
+	protected void remove(Marker marker) {
+		System.out.println("ServiceContextManager Marker (" + marker.getClass().getName() + ") REMOVED");
+
+		markers.remove(marker);
+
+		fireMarkersChanged(marker, MarkersChangedEvent.Type.REMOVED);
 	}
 
 	/**
@@ -250,6 +338,42 @@ public class ServiceContextManager {
 
 		services.clear();
 		actions.clear();
+	}
+
+	/**
+	 * Called when services have been changed.
+	 * 
+	 * @param source the changed service
+	 * @param type the type of change, ADDED, REMOVED or CHANGED.
+	 */
+	protected void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
+		for (ServiceContext context : contexts.keySet()) {
+			context.servicesChanged(source, type);
+		}
+	}
+
+	/**
+	 * Called when markers have been changed.
+	 * 
+	 * @param source the changed marker
+	 * @param type the type of change, ADDED, REMOVED or CHANGED.
+	 */
+	protected void fireMarkersChanged(Marker source, MarkersChangedEvent.Type type) {
+		for (ServiceContext context : contexts.keySet()) {
+			context.markersChanged(source, type);
+		}
+	}
+
+	/**
+	 * Called when actions have been changed.
+	 * 
+	 * @param source the changed action
+	 * @param type the type of change, ADDED, REMOVED or CHANGED.
+	 */
+	protected void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
+		for (ServiceContext context : contexts.keySet()) {
+			context.actionsChanged(source, type);
+		}
 	}
 
 	private DocumentContext getDocumentContext(URI uri, QName rootElementName) {
@@ -326,30 +450,11 @@ public class ServiceContextManager {
 		return uri.toURL().openStream();
 	}
 
-	/**
-	 * Called when information on the page has changed and buttons need to be
-	 * enabled or disabled accordingly.
-	 */
-	protected void fireServicesChanged(Service source, ServicesChangedEvent.Type type) {
-		for (ServiceContext context : contexts.keySet()) {
-			context.servicesChanged(source, type);
-		}
-	}
-
-	protected void fireActionsChanged(Action source, ActionsChangedEvent.Type type) {
-		for (ServiceContext context : contexts.keySet()) {
-			context.actionsChanged(source, type);
-		}
-	}
-
 	private class ServiceServiceTrackerCustomizer implements ServiceTrackerCustomizer {
 		public Object addingService(ServiceReference reference) {
 			Service service = (Service) context.getService(reference);
-			System.out.println("ServiceContextManager ADDING Service (" + service.getClass().getName() + ")");
-
-			services.add(service);
-
-			fireServicesChanged(service, ServicesChangedEvent.Type.SERVICE_ADDED);
+			
+			add(service);
 
 			return service;
 		}
@@ -357,15 +462,31 @@ public class ServiceContextManager {
 		public void modifiedService(ServiceReference reference, Object service) {
 			System.out.println("ServiceContextManager Service (" + service.getClass().getName() + ") MODIFIED");
 
-			fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_CHANGED);
+			fireServicesChanged((Service) service, ServicesChangedEvent.Type.CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object service) {
-			System.out.println("ServiceContextManager Service (" + service.getClass().getName() + ") REMOVED");
-			((Service) service).close();
-			services.remove((Service) service);
+			remove((Service)service);
+		}
+	}
 
-			fireServicesChanged((Service) service, ServicesChangedEvent.Type.SERVICE_REMOVED);
+	private class MarkerServiceTrackerCustomizer implements ServiceTrackerCustomizer {
+		public Object addingService(ServiceReference reference) {
+			Marker marker = (Marker)context.getService(reference);
+			
+			add(marker);
+
+			return marker;
+		}
+
+		public void modifiedService(ServiceReference reference, Object marker) {
+			System.out.println("ServiceContextManager Marker (" + marker.getClass().getName() + ") MODIFIED");
+
+			fireMarkersChanged((Marker)marker, MarkersChangedEvent.Type.CHANGED);
+		}
+
+		public void removedService(ServiceReference reference, Object marker) {
+			remove((Marker) marker);
 		}
 	}
 
@@ -373,25 +494,19 @@ public class ServiceContextManager {
 		public Object addingService(ServiceReference reference) {
 			Action action = (Action) context.getService(reference);
 
-			System.out.println("ServiceContextManager ADDING Action (" + action.getClass().getName() + ")");
-
-			actions.add(action);
-			fireActionsChanged(action, ActionsChangedEvent.Type.ACTION_ADDED);
-
+			add(action);
+			
 			return action;
 		}
 
 		public void modifiedService(ServiceReference reference, Object action) {
 			System.out.println("ServiceContextManager Action (" + action.getClass().getName() + ") MODIFIED");
 
-			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_CHANGED);
+			fireActionsChanged((Action) action, ActionsChangedEvent.Type.CHANGED);
 		}
 
 		public void removedService(ServiceReference reference, Object action) {
-			System.out.println("ServiceContextManager Action (" + action.getClass().getName() + ") REMOVED");
-
 			remove((Action) action);
-			fireActionsChanged((Action) action, ActionsChangedEvent.Type.ACTION_REMOVED);
 		}
 	}
 
@@ -458,5 +573,35 @@ public class ServiceContextManager {
 		public void fatalError(SAXParseException e) throws SAXException {
 			throw e;
 		}
+	}
+	
+	@SuppressWarnings("unchecked")
+	private static String createFilterString(Class[] classes) {
+		StringBuilder builder = new StringBuilder("(|");
+		 for (Class clazz : classes) {
+			 builder.append("(objectClass=");
+			 builder.append(clazz.getName());
+			 builder.append(")");
+		 }
+		 
+		 builder.append(")");
+		 
+		 return builder.toString(); 
+	}
+	
+	private static List<Marker> getMarkers(Service service) {
+		List<Marker> result = null;
+		
+		if (service instanceof FileService) {
+			result = new ArrayList<Marker>(((FileService)service).getMarkers());
+		} else if (service instanceof DocumentService) {
+			result = new ArrayList<Marker>(((DocumentService)service).getMarkers());
+		} else if (service instanceof NodeService) {
+			result = new ArrayList<Marker>(((NodeService)service).getMarkers());
+		} else if (service instanceof DirectoryService) {
+			result = new ArrayList<Marker>(((DirectoryService)service).getMarkers());
+		}
+		
+		return result;
 	}
 }

@@ -40,6 +40,17 @@ import java.util.EventListener;
 public interface ServiceContextListener extends EventListener {
 	/**
 	 * Implementations of this method will be informed about changes to the
+	 * marker list.
+	 * 
+	 * @param event
+	 *            the event describing what has changed and the type of the
+	 *            change.
+	 * 
+	 */
+	void markersChanged(MarkersChangedEvent event);
+
+	/**
+	 * Implementations of this method will be informed about changes to the
 	 * service list.
 	 * 
 	 * @param event

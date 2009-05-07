@@ -47,6 +47,10 @@
       <artifactId>compendium</artifactId>
     </dependency>    
     <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.bounce</groupId>
       <artifactId>bounce</artifactId>
     </dependency>

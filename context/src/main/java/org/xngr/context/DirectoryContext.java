@@ -26,10 +26,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.bounce.util.URIUtils;
 import org.xngr.Action;
+import org.xngr.DirectoryMarker;
 import org.xngr.DirectoryService;
+import org.xngr.Marker;
 import org.xngr.Service;
-import org.xngr.context.ServicesChangedEvent.Type;
+import org.xngr.context.ServiceContextEvent.Type;
 
 /**
  * The context for a directory object, containing the directory services and
@@ -39,12 +42,14 @@ import org.xngr.context.ServicesChangedEvent.Type;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public class DirectoryContext extends URIServiceContext {
+	private List<DirectoryMarker> markers = null;
 	private List<DirectoryService> services = null;
 
 	DirectoryContext(ServiceContextManager manager, URI uri) {
 		super(manager, uri);
 
 		services = new ArrayList<DirectoryService>();
+		markers = new ArrayList<DirectoryMarker>();
 		
 		for (Service service : manager.getServices()) {
 			if (service instanceof DirectoryContext) {
@@ -60,6 +65,14 @@ public class DirectoryContext extends URIServiceContext {
 	@Override
 	public List<Service> getServices() {
 		return new ArrayList<Service>(getDirectoryServices());
+	}
+
+	/**
+	 * @return a live-list of directory-markers, modifications to the list will
+	 *         modify the list of directory-markers.
+	 */
+	public List<DirectoryMarker> getDirectoryMarkers() {
+		return markers;
 	}
 
 	/**
@@ -106,17 +119,61 @@ public class DirectoryContext extends URIServiceContext {
 	}
 
 	@Override
-	void servicesChanged(Service service, Type type) {
+	public List<Marker> getMarkers() {
+		return new ArrayList<Marker>(markers);
+	}
+
+	@Override
+	void servicesChanged(Service service, ServicesChangedEvent.Type type) {
 		if (service instanceof DirectoryService) {
-			if (type == ServicesChangedEvent.Type.SERVICE_ADDED) {
-				getDirectoryServices().add((DirectoryService) service);
-				getActions().addAll(getServiceContextManager().getActions(service));
-			} else if (type == ServicesChangedEvent.Type.SERVICE_REMOVED) {
-				getDirectoryServices().remove(service);
-				getActions().removeAll(getServiceContextManager().getActions(service));
+			if (isServiceDirectory((DirectoryService)service, getURI())) {
+				if (type == ServicesChangedEvent.Type.ADDED) {
+					getDirectoryServices().add((DirectoryService) service);
+					getActions().addAll(getServiceContextManager().getActions(service));
+				} else if (type == ServicesChangedEvent.Type.REMOVED) {
+					getDirectoryServices().remove(service);
+					getActions().removeAll(getServiceContextManager().getActions(service));
+				}
+
+				fireServicesChanged(service, type);
+			}
+		}
+	}
+
+	@Override
+	void markersChanged(Marker marker, Type type) {
+		if (marker instanceof DirectoryMarker) {
+			if (isMarkerDirectory((DirectoryMarker)marker, getURI())) {
+				if (type == MarkersChangedEvent.Type.ADDED) {
+					getDirectoryMarkers().add((DirectoryMarker) marker);
+				} else if (type == ServicesChangedEvent.Type.REMOVED) {
+					getDirectoryMarkers().remove(marker);
+				}
+
+				fireMarkersChanged(marker, type);
+			}
+		}
+	}
+	
+	private static boolean isServiceDirectory(DirectoryService service, URI uri) {
+		if (service.getMarkers() != null && service.getMarkers().size() > 0) {
+			for (DirectoryMarker marker : service.getMarkers()) {
+				if (isMarkerDirectory(marker, uri)) {
+					return true;
+				}
 			}
 
-			fireServicesChanged(service, type);
+			return false;
 		}
+
+		return true;
+	}
+
+	private static boolean isMarkerDirectory(DirectoryMarker marker, URI uri) {
+		if (marker.getDirectoryName().equals(URIUtils.getName(uri))) {
+			return true;
+		}
+		
+		return false;
 	}
 }
