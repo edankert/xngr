@@ -32,6 +32,7 @@ import java.util.Hashtable;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
+import org.xngr.Marker;
 import org.xngr.Service;
 
 /**
@@ -45,7 +46,9 @@ public class AddressBundleActivator implements BundleActivator {
 	public void start(BundleContext context) throws Exception {
 		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
 
-		context.registerService(Service.class.getName(), new AddressService(), new Hashtable<Object, Object>());
+		AddressService addressService = new AddressService();
+		context.registerService(Marker.class.getName(), addressService.getMarkers().get(0), new Hashtable<Object, Object>());
+		context.registerService(Service.class.getName(), addressService, new Hashtable<Object, Object>());
 	}
 
 	public void stop(BundleContext arg0) throws Exception {

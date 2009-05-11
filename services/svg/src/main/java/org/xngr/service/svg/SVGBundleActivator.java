@@ -32,6 +32,7 @@ import java.util.Hashtable;
 
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
+import org.xngr.Marker;
 import org.xngr.Service;
 
 /**
@@ -43,7 +44,10 @@ import org.xngr.Service;
  */
 public class SVGBundleActivator implements BundleActivator {
 	public void start(BundleContext context) throws Exception {
-		context.registerService(Service.class.getName(), new SVGService(), new Hashtable<Object, Object>());
+		SVGService service = new SVGService();
+		
+		context.registerService(Marker.class.getName(), service.getMarkers().get(0), new Hashtable<Object, Object>());
+		context.registerService(Service.class.getName(), service, new Hashtable<Object, Object>());
 	}
 
 	public void stop(BundleContext arg0) throws Exception {

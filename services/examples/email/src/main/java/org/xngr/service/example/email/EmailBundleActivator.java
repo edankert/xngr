@@ -33,6 +33,7 @@ import java.util.Hashtable;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.xngr.Action;
+import org.xngr.Marker;
 import org.xngr.Service;
 
 /**
@@ -46,7 +47,8 @@ public class EmailBundleActivator implements BundleActivator {
 	public void start(BundleContext context) throws Exception {
 		System.out.println(context.getBundle().getHeaders().get(org.osgi.framework.Constants.BUNDLE_NAME) + " starting...");
 
-		Service service = new EmailService();
+		EmailService service = new EmailService();
+		context.registerService(Marker.class.getName(), service.getMarkers().get(0), new Hashtable<Object, Object>());
 		context.registerService(Service.class.getName(), service, new Hashtable<Object, Object>());
 		context.registerService(Action.class.getName(), new EmailAction(service), new Hashtable<Object, Object>());
 	}
