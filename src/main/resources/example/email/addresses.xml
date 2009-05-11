@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><example-addresses xmlns="urn:xngr.org:example.address.v01">
+  <address>
+    <firstname>Kees</firstname>
+    <lastname>Janssen</lastname>
+    <street>Herengracht 32</street>
+    <city>Amsterdam</city>
+    <zip>1000 AA</zip>
+    <country>Nederland</country>
+    <email>kees.janssen@company.com</email>
+    <phone>01-298567</phone>
+    <mobile>076-898266</mobile>
+    <fax>01-298568</fax>
+  </address>
+  <address>
+    <firstname>Bill</firstname>
+    <lastname>Smith</lastname>
+    <street>12 Camden Street</street>
+    <city>London</city>
+    <zip>11 AEZ</zip>
+    <country>England</country>
+    <email>bill.smith@lawyer.com</email>
+    <phone>023-546788</phone>
+    <mobile>098-89282701</mobile>
+    <fax>023-546789</fax>
+  </address>
+  <address>
+    <firstname>Mary</firstname>
+    <lastname>Jones</lastname>
+    <street>34 Wallstreet house</street>
+    <city>Washington DC</city>
+    <zip>5466 DC</zip>
+    <country>United States of America</country>
+    <email>mary.jones@government.org</email>
+    <phone>089-84736218</phone>
+    <mobile>002-8937200</mobile>
+    <fax>089-84736219</fax>
+  </address>
+  <address>
+    <firstname>Angela</firstname>
+    <lastname>Williams</lastname>
+    <street>54 Mulholland drive</street>
+    <city>Cape Town</city>
+    <zip>899 88 JK</zip>
+    <country>South Africa</country>
+    <email>angela.williams@moviestar.org</email>
+    <phone>032-5463898</phone>
+    <mobile>0929-84302001</mobile>
+    <fax>032-5463899</fax>
+  </address>
+</example-addresses>

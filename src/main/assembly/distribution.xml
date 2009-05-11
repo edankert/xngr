@@ -74,6 +74,13 @@
       </includes>
     </fileSet>
     <fileSet>
+      <directory>src/main/resources/example</directory>
+      <outputDirectory>example</outputDirectory>
+      <includes>
+        <include>**</include>
+      </includes>
+    </fileSet>
+    <fileSet>
       <directory>target/site/apidocs</directory>
       <outputDirectory>apidocs</outputDirectory>
       <includes>

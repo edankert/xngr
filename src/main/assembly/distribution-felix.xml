@@ -92,12 +92,13 @@
       <directory>src/main/resources/felix-1.6.0/bundle</directory>
       <outputDirectory>bundle</outputDirectory>
     </fileSet>
-<!--
     <fileSet>
-      <directory>src/main/resources/felix-1.6.0/doc</directory>
-      <outputDirectory>felix/doc</outputDirectory>
+      <directory>src/main/resources/example</directory>
+      <outputDirectory>example</outputDirectory>
+      <includes>
+        <include>**</include>
+      </includes>
     </fileSet>
--->
     <fileSet>
       <directory>src/main/resources/felix-1.6.0</directory>
       <excludes>
