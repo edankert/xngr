@@ -58,6 +58,15 @@
 
   <fileSets>
     <fileSet>
+      <directory>src/main/resources</directory>
+      <includes>
+        <include>license.txt</include>
+        <include>readme.txt</include>
+      </includes>
+      <filtered>true</filtered>
+      <outputDirectory>/</outputDirectory>
+    </fileSet>
+    <fileSet>
       <directory>target</directory>
       <outputDirectory>/</outputDirectory>
       <includes>

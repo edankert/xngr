@@ -28,6 +28,7 @@ import org.xngr.NodeService;
 
 public class DocumentContextTest extends TestCase {
 	public void testAddNodeMarker() throws IOException, URISyntaxException {
+		// TODO Make sure listeners work.
 		ServiceContextManager manager = new ServiceContextManager();
 		DocumentContext context = (DocumentContext)manager.getContext(getClass().getResource("/schema.xsd").toURI());
 

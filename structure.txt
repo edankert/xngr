@@ -1,8 +1,0 @@
-xngr-browser
-- service [xngr-service] API
-- store [xngr-store] API
-- explorer [xngr-explorer] app
-- manager [xngr-manager] app
-- services []
-  - viewer [xngr-viewer] service
-  - editor [xngr-editor] service

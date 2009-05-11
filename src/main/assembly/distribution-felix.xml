@@ -61,6 +61,16 @@
 
   <fileSets>
     <fileSet>
+      <directory>src/main/resources</directory>
+      <includes>
+        <include>license.txt</include>
+        <include>xngr.bat</include>
+        <include>xngr.ico</include>
+        <include>xngr.sh</include>
+      </includes>
+      <outputDirectory>/</outputDirectory>
+    </fileSet>
+    <fileSet>
       <directory>target</directory>
       <outputDirectory>/</outputDirectory>
       <includes>
@@ -82,15 +92,19 @@
       <directory>src/main/resources/felix-1.6.0/bundle</directory>
       <outputDirectory>bundle</outputDirectory>
     </fileSet>
+<!--
     <fileSet>
       <directory>src/main/resources/felix-1.6.0/doc</directory>
       <outputDirectory>felix/doc</outputDirectory>
     </fileSet>
+-->
     <fileSet>
       <directory>src/main/resources/felix-1.6.0</directory>
-      <includes>
-        <include>*</include>
-      </includes>
+      <excludes>
+        <exclude>bin/</exclude>
+        <exclude>bundle/</exclude>
+        <exclude>conf/</exclude>
+      </excludes>
       <outputDirectory>felix</outputDirectory>
     </fileSet>
   </fileSets>
@@ -99,6 +113,12 @@
     <file>
       <source>src/main/resources/conf/config.properties</source>
       <outputDirectory>conf</outputDirectory>
+    </file>
+    <file>
+      <source>src/main/resources/readme-felix.txt</source>
+      <outputDirectory>/</outputDirectory>
+      <destName>readme.txt</destName>
+      <filtered>true</filtered>
     </file>
   </files>
 </assembly>
