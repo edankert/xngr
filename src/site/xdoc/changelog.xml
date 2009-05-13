@@ -1,0 +1,139 @@
+<document>
+  <properties>
+    <author email="edankert@gmail.com">Edwin Dankert</author>
+	  <title>Changelog - XML Hammer</title>
+  </properties>
+
+  <body>
+	<section name="XML Hammer Changelog">
+      <p>Overview of changes made between different versions of the XML Hammer project.</p>
+    </section>
+    <section name="Changes from rc-3 to 1.0">
+      <subsection name="New Features">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1964144</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1964144&amp;group_id=145971&amp;atid=763634">Line-Number margins for editor panes</a></td></tr>
+</table>
+      </subsection>
+      <subsection name="Bugs Fixed">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1906958</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1906958&amp;group_id=145971&amp;atid=763631">Crashes when a project is saved without an extension</a></td></tr>
+</table>
+      </subsection>
+    </section>
+    <section name="Changes from rc-2 to rc-3">
+      <subsection name="New Features">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1866170</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866170&amp;group_id=145971&amp;atid=763634">Generate windows native launcher</a></td></tr>
+</table>
+      </subsection>
+      <subsection name="Bugs Fixed">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1806816</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1806816&amp;group_id=145971&amp;atid=763631">xmlhammer.bat does not start with spaces in directory path</a></td></tr>
+  <tr><td>1866151</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866151&amp;group_id=145971&amp;atid=763631">Output streams are not closed</a></td></tr>
+  <tr><td>1866159</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866159&amp;group_id=145971&amp;atid=763631">Directory Chooser does not select correct directory</a></td></tr>
+  <tr><td>1866163</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866163&amp;group_id=145971&amp;atid=763631">Open already opened project - bring tab to front</a></td></tr>
+  <tr><td>1866164</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866164&amp;group_id=145971&amp;atid=763631">Application fails when unknown elements in preferences file</a></td></tr>
+  <tr><td>1866168</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1866168&amp;group_id=145971&amp;atid=763631">.sh file seems to point to wrong directory</a></td></tr>
+  <tr><td>1867771</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1867771&amp;group_id=145971&amp;atid=763631">Confusing "Validate using internal DTD" terminology</a></td></tr>
+</table>
+      </subsection>
+    </section>
+    <section name="Changes from rc-1 to rc-2">
+      <subsection name="New Features">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1583869</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1583869&amp;group_id=145971&amp;atid=763634">Support RelaxNG out-of-the-box</a></td></tr>
+</table>
+      </subsection>
+      <subsection name="Bugs Fixed">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1805639</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1805639&amp;group_id=145971&amp;atid=763631">Console does not work correctly</a></td></tr>
+  <tr><td>1802646</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1802646&amp;group_id=145971&amp;atid=763631">Adds one extra item to history lists</a></td></tr>
+  <tr><td>1771692</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1771692&amp;group_id=145971&amp;atid=763631">xmlhammer.sh uses javaw</a></td></tr>
+  <tr><td>1752475</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1752475&amp;group_id=145971&amp;atid=763631">Not all external links are opened correctly</a></td></tr>
+  <tr><td>1752448</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1752448&amp;group_id=145971&amp;atid=763631">Saving preferences causes schemaLanguage field change</a></td></tr>
+  <tr><td>1751748</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1751748&amp;group_id=145971&amp;atid=763631">Unable to add items to the class-path</a></td></tr>
+  <tr><td>1552429</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1552429&amp;group_id=145971&amp;atid=763631">Preferences seem to have changed when using escape to exit</a></td></tr>
+  <tr><td>1513610</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1513610&amp;group_id=145971&amp;atid=763631">Initial file for uri selection field filechooser</a></td></tr>
+</table>
+      </subsection>
+    </section>
+    <section name="Changes from beta-2 to rc-1">
+      <subsection name="New Features">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1740920</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1740920&amp;group_id=145971&amp;atid=763634">Add FAQ and Quick Start to help</a></td></tr>
+  <tr><td>1731890</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1731890&amp;group_id=145971&amp;atid=763634">Search Log, Console and Java output</a></td></tr>
+  <tr><td>1585648</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585648&amp;group_id=145971&amp;atid=763634">XPath search results returning Booleans should be clearer</a></td></tr>
+  <tr><td>1584440</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1584440&amp;group_id=145971&amp;atid=763634">Add validation options to wizards</a></td></tr>
+  <tr><td>1579859</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1579859&amp;group_id=145971&amp;atid=763634">Preferences: allow to specify a Look and Feel class</a></td></tr>
+  <tr><td>1578092</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1578092&amp;group_id=145971&amp;atid=763634">Preferences: Allow to (de)activate properties</a></td></tr>
+  <tr><td>1578089</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1578089&amp;group_id=145971&amp;atid=763634">Add comprehensive Help functionality</a></td></tr>
+  <tr><td>1578086</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1578086&amp;group_id=145971&amp;atid=763634">Select and copy multiple result nodes</a></td></tr>
+</table>
+      </subsection>
+      <subsection name="Bugs Fixed">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1739535</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1739535&amp;group_id=145971&amp;atid=763631">Associated stylesheet parameters not working correctly</a></td></tr>
+  <tr><td>1733431</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1733431&amp;group_id=145971&amp;atid=763631">Difficult to navigate combo boxes using keys</a></td></tr>
+  <tr><td>1725014</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1725014&amp;group_id=145971&amp;atid=763631">Output properties boolean values can be changed</a></td></tr>
+  <tr><td>1702898</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1702898&amp;group_id=145971&amp;atid=763631">Java shows "null" when no schemafactory property defined</a></td></tr>
+  <tr><td>1585899</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585899&amp;group_id=145971&amp;atid=763631">Schema validator shows phantom error messages using import</a></td></tr>
+  <tr><td>1585891</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585891&amp;group_id=145971&amp;atid=763631">Application freezes when opening a deleted MRU file</a></td></tr>
+  <tr><td>1585702</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585702&amp;group_id=145971&amp;atid=763631">Error Dialog Editor Vertical Scrollbar too slow</a></td></tr>
+  <tr><td>1585666</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585666&amp;group_id=145971&amp;atid=763631">Xpath String search can result in empty output tree nodes</a></td></tr>
+  <tr><td>1585662</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585662&amp;group_id=145971&amp;atid=763631">Xpath Searches for Node can result in NullPointer</a></td></tr>
+  <tr><td>1585645</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585645&amp;group_id=145971&amp;atid=763631">Errors for referenced URIs should allow to open these URIs</a></td></tr>
+  <tr><td>1585049</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1585049&amp;group_id=145971&amp;atid=763631">Changing schema language item cannot be fully undone</a></td></tr>
+  <tr><td>1583818</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1583818&amp;group_id=145971&amp;atid=763631">XML Parser configuration not clear for JAXP/XML novices</a></td></tr>
+  <tr><td>1583797</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1583797&amp;group_id=145971&amp;atid=763631">URI: label 'jumps' when error appears.</a></td></tr>
+  <tr><td>1583786</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1583786&amp;group_id=145971&amp;atid=763631">Java Output: Incorrect schemaLanguage property using SAX</a></td></tr>
+  <tr><td>1579846</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1579846&amp;group_id=145971&amp;atid=763631">Cannot set third-party look and feel</a></td></tr>
+  <tr><td>1552435</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1552435&amp;group_id=145971&amp;atid=763631">Show too many errors when same URI processed twice</a></td></tr>
+  <tr><td>1513595</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1513595&amp;group_id=145971&amp;atid=763631">Sometimes after execution the tab-icon stays busy</a></td></tr>
+</table>
+      </subsection>
+    </section>
+    <section name="Changes from beta-1 to beta-2">
+      <subsection name="New Features">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1553229</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1553229&amp;group_id=145971&amp;atid=763634">Show XML Context for parse/validation Errors</a></td></tr>
+  <tr><td>1553228</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1553228&amp;group_id=145971&amp;atid=763634">Alert user of problems while typing.</a></td></tr>
+  <tr><td>1552446</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1552446&amp;group_id=145971&amp;atid=763634">Add 'Select all' and 'Deselect all' buttons</a></td></tr>
+  <tr><td>1547751</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547751&amp;group_id=145971&amp;atid=763634">Proxy Support</a></td></tr>
+  <tr><td>1547731</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547731&amp;group_id=145971&amp;atid=763634">XML Stylesheet Validator Project</a></td></tr>
+  <tr><td>1547304</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547304&amp;group_id=145971&amp;atid=763634">Command line support</a></td></tr>
+  <tr><td>1547116</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547116&amp;group_id=145971&amp;atid=763634">Searching</a></td></tr>
+  <tr><td>1547115</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547115&amp;group_id=145971&amp;atid=763634">Restore active project on startup.</a></td></tr>
+  <tr><td>1547114</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547114&amp;group_id=145971&amp;atid=763634">Context specific actions</a></td></tr>
+  <tr><td>1547099</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547099&amp;group_id=145971&amp;atid=763634">Copy result nodes</a></td></tr>
+  <tr><td>1547096</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547096&amp;group_id=145971&amp;atid=763634">Open files in external applications</a></td></tr>
+  <tr><td>1547090</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547090&amp;group_id=145971&amp;atid=763634">Access to Log File</a></td></tr>
+  <tr><td>1547086</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547086&amp;group_id=145971&amp;atid=763634">Console View</a></td></tr>
+  <tr><td>1547085</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547085&amp;group_id=145971&amp;atid=763634">Different Look and Feels</a></td></tr>
+  <tr><td>1547083</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547083&amp;group_id=145971&amp;atid=763634">New Project wizards</a></td></tr>
+  <tr><td>1547081</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547081&amp;group_id=145971&amp;atid=763634">Support XML Catalogs</a></td></tr>
+</table>
+      </subsection>
+      <subsection name="Bugs Fixed">
+<table>
+  <tr><th>ID</th><th>Description</th></tr>
+  <tr><td>1567140</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1567140&amp;group_id=145971&amp;atid=763631">cdata-section-names property not recognized</a></td></tr>
+  <tr><td>1557678</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1557678&amp;group_id=145971&amp;atid=763631">Setting a schema uri sets all projects dirty</a></td></tr>
+  <tr><td>1551001</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1551001&amp;group_id=145971&amp;atid=763631">New Project saved when closing not opened when starting up</a></td></tr>
+  <tr><td>1549115</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1549115&amp;group_id=145971&amp;atid=763631">new projects icons take up too much space</a></td></tr>
+  <tr><td>1547325</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547325&amp;group_id=145971&amp;atid=763631">Changing preferences sets project dirty</a></td></tr>
+  <tr><td>1547316</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1547316&amp;group_id=145971&amp;atid=763631">Added Classpath entries are evaluated first</a></td></tr>
+  <tr><td>1524245</td><td><a href="http://sourceforge.net/tracker/index.php?func=detail&amp;aid=1524245&amp;group_id=145971&amp;atid=763631">Sample Java output shows Copyright information</a></td></tr>
+</table>
+      </subsection>
+    </section>
+  </body>
+</document>

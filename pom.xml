@@ -72,9 +72,9 @@
   </licenses>
 
   <scm>
-    <connection>scm:cvs:pserver:anonymous@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngr</connection>
-    <developerConnection>scm:cvs:ext:developername@xngr.cvs.sourceforge.net:/cvsroot/xngr:xngr</developerConnection>
-    <url>http://xngr.cvs.sourceforge.net/xngr/</url>
+    <connection>scm:svn:https://xngr.svn.sourceforge.net/svnroot/xngr</connection>
+    <developerConnection>scm:svn:https://xngr.svn.sourceforge.net/svnroot/xngr</developerConnection>
+    <url>http://xngr.svn.sourceforge.net/viewvc/xngr/</url>
   </scm>
 
   <organization>
@@ -200,6 +200,28 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
+
+  <reporting>
+    <plugins>
+      <plugin>
+        <artifactId>maven-project-info-reports-plugin</artifactId>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>summary</report>
+              <report>project-team</report>
+              <report>mailing-list</report>
+              <report>issue-tracking</report>
+              <report>scm</report>
+              <report>license</report>
+              <report>dependency-convergence</report>
+              <report>dependency-management</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+    </plugins>
+  </reporting>
 
   <dependencies>
     <dependency>

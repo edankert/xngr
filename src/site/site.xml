@@ -1,9 +1,10 @@
-<project name="XNGR - XML Browser">
-  <bannerRight>
-    <name>XNGR - XML Browser</name>
+<project name="XNGR - XML Browser" xmlns="http://maven.apache.org/DECORATION/1.0.0">
+  <bannerLeft>
     <href>http://www.xngr.org/</href>
     <src>/images/logo.gif</src>
-  </bannerRight>
+  </bannerLeft>
+
+  <version position="none"/>
 
   <skin>
     <groupId>org.xngr</groupId>
@@ -11,7 +12,7 @@
     <version>1.0-SNAPSHOT</version>
   </skin>
   
-    <body>
+  <body>
     <links>
       <item name="edankert" href="http://www.edankert.com/"/>
       <item name="xmlhammer" href="http://www.xmlhammer.org/"/>
@@ -32,10 +33,9 @@
     <menu name="Development">
     	<item name="Development" href="/development.html"/>
       <item name="Examples" href="/examples.html"/>
-      <item name="Services API" href="/api/index.html" target="_blank"/>
+      <item name="API Docs" href="/apidocs/index.html" target="_blank"/>
     </menu>
    
-    <menu ref="modules"/>
     <menu ref="reports"/>
 
 <!--

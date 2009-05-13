@@ -39,6 +39,7 @@ import javax.xml.xpath.XPathFactory;
 import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.xngr.Action;
 import org.xngr.DocumentMarker;
 import org.xngr.DocumentService;
@@ -145,6 +146,8 @@ public class Main {
 		manager.add(new SVGService());
 		manager.add(new SOAPService());
 		manager.add(new SystemService());
+		
+		manager.add(new DocBookTitleMarker());
 	}
 
 	private static class DocumentServiceImpl implements DocumentService {
@@ -512,5 +515,52 @@ public class Main {
 			// TODO Auto-generated method stub
 			return service;
 		}
+	}
+
+	private static class DocBookTitleMarker implements NodeMarker {
+		ImageIcon icon = new ImageIcon(getClass().getResource("/org/xngr/test/icons/stackframe.gif"));
+				
+		@Override
+		public String getIdentifier() {
+			return "org.xngr.service.test.DocBookTitleMarker";
+		}
+		
+		public XPathExpression getXPathExpression() {
+			XPathExpression expression = null;
+
+			XPath path = XPathFactory.newInstance().newXPath();
+			
+			try {
+				expression = path.compile("//*[title]");
+			} catch (XPathExpressionException e) {
+				e.printStackTrace();
+			}
+			
+			return expression;
+		}
+
+		public List<QName> getRootElementNames() {
+			return Arrays.asList(new QName[]{new QName("chapter")});
+		}
+
+		public String getDescription(Node node) {
+			return "Title viewer";
+		}
+
+		public String getName(Node node) {
+			if (node instanceof Element) {
+				NodeList list = ((Element)node).getElementsByTagName("title");
+				if (list.getLength() > 0) {
+					return ((Element)list.item(0)).getTextContent();
+				}
+			}
+			
+			return null;
+		}
+
+		public ImageIcon getIcon(Node node) {
+			return icon;
+		}
+
 	}
 } 

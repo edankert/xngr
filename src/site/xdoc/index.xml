@@ -7,54 +7,34 @@
 
   <body>
     <section name="XNGR XML Browser">
-      <p>The XNGR XML Browser framework, visualizes elements in a XML document. The user can 
-browse through and manage the visible elements in the document with external 
-services, or she can make changes to the content of the XML document with the
-built-in editor.</p>
+      <p>The XNGR XML Browser framework, provides the functionality to associate 
+Markers with directories, files, XML documents and nodes in a XML document. 
+Services and Actions can be associated to inspect and manage these marked items. 
+Default services include a simple XML Editor and Viewer.</p>
 
-<blockquote><font size="2">
-  <b>Review:</b> <a href="http://www.nwfusion.com/newsletters/web/2002/01590348.html" target="review-window">XML with XNGR</a> - <i>Mark Gibbs, Network World, 14/10/02</i>
-</font></blockquote>
+<p><center><img src="images/Explorer.gif" alt="Explorer Screen-shot"/></center></p>
 
-<img src="images/Explorer.gif" alt="Explorer Screen-shot" align="middle"/>
+<p>The <b>Explorer</b> provides a view of the File System and allows to browse 
+directories, files, XML documents and nodes in XML documents.</p>
 
-<p>The <b>Explorer</b> can be used to browse and manage XML Documents 
-as well as Elements. It stores and categorises XML Documents and allows for links 
-to Documents on the 'local file system' and 'remote' Documents on the Internet.
-Elements that are supported by a Service can be browsed and can open the 
-associated Service.</p>
+<p>A <b>Marker</b> can be associated with a directory, file, XML document or Node 
+in a XML document this makes it possible to provide a presentation or to even make 
+some items visible in the <b>Explorer</b> view. To inspect or manage the item, a 
+<b>Service</b> or <b>Action</b> can be associated.</p>
 
-<p>A <b>Service</b> can be associated with an Element-Type
-and makes elements of this type visible and accessible in the Explorer window. 
-The Service can also be used to open the Element and to perform Actions on the 
-Element.</p>
+<blockquote><small>For instance a DocBook <b>Marker</b> could be added which associates 
+itself with Title elements of a Section. After adding the <b>Marker</b>, all the DocBook 
+documents in the <b>Explorer</b> window would now show the Title elements. A <b>Service</b> 
+which has been associated with this <b>Marker</b>, can now be accessed simply from the 
+Title element.</small></blockquote>
 
-<blockquote><small>For instance a SOAP Service could be added which associates itself with the 
-SOAP Envelope element. After adding the Service, all the SOAP documents in 
-the Explorer window show an envelope icon for the SOAP Envelope element. 
-The user can now open the Service simply through the Envelope in the Explorer.</small>
-</blockquote>
+<p>The XNGR XML Browser makes use of an OSGI framework to facilitate the registration of 
+Markers, Services and Actions. All 'modules' have been packaged as OSGI bundles.</p>
 
-<p>The Services <a href="api/index.html">API</a> has been kept as simple 
-and effective as possible and the <a href="examples.htm">examples</a> have 
-been chosen so they can be used as a starting point for any new service.
-</p>
-    </section>
-
-    <section name="Mailing Lists">
-<a href="http://lists.sourceforge.net/mailman/listinfo/xngr-user" target="mailinglist"><b>[xngr-user]</b></a>
-<p>
-This mailing list is intended for <b>end-users</b> of the XNGR XML Browser application, 
-it allows for open discussions, bug reports and informs about new releases.
-</p>
-
-<a href="http://lists.sourceforge.net/mailman/listinfo/xngr-development" target="mailinglist"><b>[xngr-dev]</b></a>
-<p>
-This mailing list is intended for <b>developers</b> of XNGR XML Browser Services, 
-it allows for open discussions about Service development, Framework coding 
-and Interface changes.
-</p>
-<p>For more information: <a href="mailto:info@xngr.org">info@xngr.org</a></p>
+<p>The Markers, Services and Actions <a href="apidocs/index.html">API</a> has been 
+kept as simple and effective as possible and the <a href="examples.html">examples</a> 
+have been chosen so they can be used as a starting point for new Markers, Services 
+and Actions.</p>
     </section>
   </body>
 </document>

@@ -293,26 +293,15 @@
             </a>
         #end
         #if( $poweredBy.isEmpty() )
-          <a href="http://maven.apache.org/" title="$i18n.getString( "site-renderer", $locale, "template.builtby" ) Maven" class="poweredBy">
-            <img class="poweredBy" 
-                 alt="$i18n.getString( "site-renderer", $locale, "template.builtby" ) Maven" 
-                 src="$relativePath/images/logos/maven-feather.png" 
-                 width="90"
-                 height="30"
-                 border="1" />
-          </a>
+<p>
+  <a href="http://sourceforge.net/projects/xngr"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=46235&amp;type=12" width="120" height="30" alt="Get XNGR XML Browser at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a>
+</p>
         #end
     #else
-        <a href="http://maven.apache.org/" title="$i18n.getString( "site-renderer", $locale, "template.builtby" ) Maven" class="poweredBy">
-          <img class="poweredBy" 
-               alt="$i18n.getString( "site-renderer", $locale, "template.builtby" ) Maven" 
-               src="$relativePath/images/logos/maven-feather.png" 
-               width="90"
-               height="30"
-               border="1"
-               />
-        </a>
-    #end
+<p>
+  <a href="http://sourceforge.net/projects/xngr"><img src="http://sflogo.sourceforge.net/sflogo.php?group_id=46235&amp;type=12" width="120" height="30" alt="Get XNGR XML Browser at SourceForge.net. Fast, secure and Free Open Source software downloads" /></a>
+</p>
+      #end
 #end
 
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -342,6 +331,15 @@
         #end
       #end
     #end
+<script type="text/javascript">
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+<script type="text/javascript">
+try {
+var pageTracker = _gat._getTracker("UA-75950-2");
+pageTracker._trackPageview();
+} catch(err) {}</script>
   </head>
   <body class="composite">
     <div id="banner">
