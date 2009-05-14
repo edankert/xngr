@@ -1,20 +1,20 @@
 <document xmlns="http://maven.apache.org/XDOC/2.0">
 
   <properties>
-    <author email="info@xngr.org">Edwin Dankert</author>
+    <author email="edankert@gmail.com">Edwin Dankert</author>
 	  <title>Editor</title>
   </properties>
 
   <body>
     <section name="XML Editor">
-      <p>The <b>XML Editor</b> component is a text-based XML editor and can be used to 
+      <p>The <b>XML Editor</b> service is a text-based XML editor and can be used to 
 edit XML Documents in the XNGR XML Browser application. The editor has all basic 
 functionality needed for a XML Editor. Besides the normal editing actions like 
 Cut, Copy, Paste, Find, Goto and Undo/Redo, it also supports any documents encoded in UTF-8, 
 syntax highlighting, automatic tag completion and indentation, block indentation and the 
 XML Document can be validated against a XML Schema or DTD.</p>
 
-<img src="images/Editor.gif" alt="Editor Screen-shot" align="center"/>
+<p><center><img src="images/Editor.gif" alt="Editor Screen-shot" align="center"/></center></p>
 </section>
 
 <section name="Features">

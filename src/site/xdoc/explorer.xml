@@ -1,46 +1,25 @@
 <document xmlns="http://maven.apache.org/XDOC/2.0">
 
   <properties>
-    <author email="info@xngr.org">Edwin Dankert</author>
+    <author email="edankert@gmail.com">Edwin Dankert</author>
 	  <title>Explorer</title>
   </properties>
 
-  <head>
-		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
-		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
-	  <meta http-equiv="Content-Language" content="EN"/>
-	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
-	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
-  </head>
-
   <body>
-		<div class="adsense">
-		  	<script type="text/javascript" src="js/google.js"/>
-				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
-  	</div>
     <section name="Explorer">
       <p>
-The <b>Explorer</b> Window for the XNGR XML Browser application allows the user to manage 
-links to XML documents, group the documents together in Categories, browse 
-all the elements in the XML-document for an associated element-type and open 
-the Services for associated Elements.
+The <b>Explorer</b> Window for the XNGR XML Browser application makes it 
+possible to browse the file-system, XML documents and nodes in the 
+XML-document for which Markers exist and open the Services, Actions 
+associated with directories, files, XML documents and nodes.
 </p>
-<img src="images/Explorer.gif" align="center"/>
+<p><center><img src="images/Explorer.gif" align="center"/></center></p>
 <p>
-<b>Adding a XML Document</b> will cause the document to be parsed and all Elements that
-have associated Services will be made visible. Documents that are not well-formed however
-will not be added to the Explorer window. Remote Documents, documents that are not 
-on the local file system, are not parsed immediately, parsing only happens when the 
-user requests to load the document.
-</p>
-<p>
-<b>Removing a XML Document</b> from the Explorer will only remove the Link to the 
-document and will not remove the document from the file system.
-</p>
-<p>
-The XML Elements with an associated Service can be explored and the Services linked with 
-the Element can be invoked. The Explorer also allows the user to change the default 
-service used for a specific element-type.
+Opening a new directory, will cause all XML documents to be parsed and all Nodes that
+have associated Markers will be presented. These documents can be explored using associated 
+XML document and XML node based services and actions. Documents that are not XML or are not 
+well-formed XML will be treated as files instead and will be accessible using file 
+based Markers, Services and Actions only.
 </p>
 </section>
  </body>

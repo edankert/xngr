@@ -90,7 +90,7 @@ public class Main {
 		Action viewDocumentAction = new GenericAction(viewerDocumentService, "View");
 
 		Service viewerNodeService = new ViewerNodeService(null);
-		Action viewNodeAction = new GenericAction(viewerNodeService, "View");
+		Action viewNodeAction = new GenericAction(viewerNodeService, "View Node");
 
 		manager.add(documentService);
 		manager.add(documentGenericAction3);
@@ -158,7 +158,7 @@ public class Main {
 		}
 
 		public String getIdentifier() {
-			return "org.xngr.service.editor.Editor";
+			return "org.xngr.test.Document";
 		}
 
 		public String getDescription() {

@@ -25,26 +25,17 @@
       <item name="Editor" href="/editor.html"/>
       <item name="Viewer" href="/viewer.html"/>
       <item name="Explorer" href="/explorer.html"/>
-      <item name="Desktop" href="/desktop.html"/>
-      <item name="Services" href="/services.html"/>
+      <item name="Roadmap" href="/roadmap.html"/>
+      <item name="Changelog" href="/changelog.html"/>
       <item name="Downloads" href="/downloads.html"/>
     </menu>
 
     <menu name="Development">
-    	<item name="Development" href="/development.html"/>
       <item name="Examples" href="/examples.html"/>
       <item name="API Docs" href="/apidocs/index.html" target="_blank"/>
     </menu>
    
     <menu ref="reports"/>
-
-<!--
-    <footer>
-    	<A href="http://sourceforge.net/projects/xngr">
-      	<IMG src="http://sourceforge.net/sflogo.php?group_id=46235" border="0" alt="sf logo"/>
-    	</A>
-		</footer>
--->
 
   </body>
 </project>

@@ -1,38 +1,37 @@
 <document>
   <properties>
     <author email="edankert@gmail.com">Edwin Dankert</author>
-	  <title>Roadmap - XML Hammer</title>
+	  <title>Roadmap</title>
   </properties>
 
   <body>
-		<section name="XML Hammer 1.0 Roadmap">
-      <p>This is an overview of the functionality that will be provided for the 1.0 release of 
-        the XML Hammer application. The 1.0 release is currently scheduled to be available for 
-        the May 2008. However full featured release candidates should be available 
-        from the end of the year 2006.</p>
+		<section name="Roadmap">
+      <p>This is an overview of the functionality that will be provided for the 2.0 release of 
+        the XNGR XML Browser application. The 2.0 release is currently scheduled to be available for 
+        the end of 2009. However full featured release candidates should be available 
+        from October 2009.</p>
 <table>
   <tr><th>Release</th><th>Date</th><th>Description</th></tr>
-  <tr><td><b>beta-1</b></td><td>Jun 2006</td><td>Intial version</td></tr>
-  <tr><td><b>beta-2</b></td><td>Oct 2006</td><td>
+  <tr><td><b>beta-1</b></td><td>May 2009</td><td>Intial version</td></tr>
+  <tr><td><b>rc-1</b></td><td>Oct 2009</td><td>
   New Funtionality:
   <ul>
-    <li>Support for Catalogs</li>
-    <li>'New' Project Wizards</li>
-    <li>Console View</li>
-    <li>Access to error log from within the application.</li>
-    <li>Different Look and Feels</li>
-    <li>Live 'as you type' error information for fields, including XPath and Regular Expression fields.</li>
-    <li>Open files in external applications (editors/viewers).</li>
-    <li>Stylesheet Validation Project</li>
-    <li>Command Line</li>
-    <li>Cut, Copy and Paste</li>
-    <li>Context specific options.</li>
+    <li>Explorer - Refresh document/file/directory/node after changes</li>
+    <li>Explorer - Refresh after actions, markers and service changes</li>
+    <li>Explorer - Default actions and services</li>
+    <li>Explorer - Allow multiple instances</li>
+    <li>Explorer - Hide/Show hidden files</li>
+    <li>Explorer - Show parent directory</li>
+    <li>Explorer - Show parent directory</li>
+    <li>Explorer - Allow to filter files</li>
+    <li>Explorer - Allow XPath search on directories</li>
+    <li>Context - Comprehensively unit-test 80%?</li>
+    <li>Viewer - Allow to add prefix namespace mappings</li>
+    <li>Viewer - Show relative XPaths</li>
     <li>and some smaller enhancements ...</li>
   </ul></td></tr>
-  <tr><td><b>rc-1</b></td><td>Jun 2007</td><td>Help System</td></tr>
-  <tr><td><b>rc-2</b></td><td>Oct 2007</td><td>Bug fixes and RelaxNG support</td></tr>
-  <tr><td><b>rc-3</b></td><td>Jan 2008</td><td>Bug fixes and windows Launcher</td></tr>
-  <tr><td><b>1.0</b></td><td>19th May 2008</td><td>Fully functional and fully bug-fixed version</td></tr>
+  <tr><td><b>rc-?</b></td><td>Oct 2009 - Dec 2009</td><td>Bug fixes</td></tr>
+  <tr><td><b>1.0</b></td><td>Dec 2009</td><td>Fully functional and fully bug-fixed version</td></tr>
 </table>
 		</section>
   </body>

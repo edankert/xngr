@@ -1,39 +1,27 @@
 <document xmlns="http://maven.apache.org/XDOC/2.0">
 
   <properties>
-    <author email="info@xngr.org">Edwin Dankert</author>
+    <author email="edankert@gmail.com">Edwin Dankert</author>
 	  <title>Viewer</title>
   </properties>
 
-  <head>
-		<link rel="stylesheet" href="./style/adsense.css" type="text/css" media="all"></link>
-		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1"/>
-	  <meta http-equiv="Content-Language" content="EN"/>
-	  <meta name="keywords" content="XML,browser,editor,desktop,java,open source,namespace,element,SVG,SOAP,Batik,palm,conduit,desktop"/>
-	  <meta name="description" content="The XML browser visualises XML elements in a XML file and allows association of third party services with element-types."/>
-  </head>
-
   <body>
-		<div class="adsense">
-		  	<script type="text/javascript" src="js/google.js"/>
-				<script type="text/javascript" src="http://pagead2.googlesyndication.com/pagead/show_ads.js"/>
-  	</div>
     <section name="XML Viewer">
       <p>
-The <b>XML Viewer</b> component can be used to browse the XML documents available in the 
-XML Documents in the XNGR XML Browser application. The user can select elements by defining XPath 
-expressions on the tool-bar. The selected elements are highlighted and expanded. The amount of 
+The <b>XML Viewer</b> service can be used to browse the XML documents available in the 
+XNGR XML Browser application. The user can select nodes by defining XPath 
+expressions on the tool-bar. The selected nodes are highlighted and expanded. The amount of 
 information visible when browsing can be changed to avoid clutter when browsing.
 </p>
-<img src="images/Viewer.gif" align="center"/>
+<p><center><img src="images/Viewer.gif" align="center"/></center></p>
 </section>
 
 <section name="Features">
 <subsection name="XPath Searches">
 <p>
-The user can select elements by defining a XPath expression on the tool-bar and pressing 
-the <b>Select</b> button. The selected elements are highlighted and expanded. Only elements 
-can be selected, XPath expressions that return Strings or Attributes will not return 
+The user can select nodes by defining a XPath expression on the tool-bar and pressing 
+the <b>Select</b> button. The selected nodes are highlighted and expanded. Only nodes 
+can be selected, XPath expressions that return Strings or booleans will not return 
 any results.
 </p>
 <p>
@@ -49,8 +37,8 @@ To search XML with a default Namespaces, use the following expression:<br/>
 <code><b>/*[childelement()='root']/*[childelement()='parentelement']/*[childelement()='childelement']</b></code>
 </p>
 <p>
-When browsing through the elements, the XPath for the current selected element is displayed 
-in the XPath field (this can be used to select similar elements) and the element's universal 
+When browsing through the nodes, the XPath for the current selected nodes is displayed 
+in the XPath field (this can be used to select similar nodes) and the node's universal 
 name is displayed on the status bar.
 </p>
 </subsection>
