@@ -1,0 +1,7 @@
+<project name="XNGR - XML Browser" xmlns="http://maven.apache.org/DECORATION/1.0.0">
+  <skin>
+    <groupId>org.apache.maven.skins</groupId>
+    <artifactId>maven-default-skin</artifactId>
+    <version>1.0</version>
+  </skin>
+</project>
