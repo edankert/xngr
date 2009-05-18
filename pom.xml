@@ -10,8 +10,8 @@
   <description>XNGR XML Browser</description>
 
   <issueManagement>
-    <system>Bugzilla</system>
-    <url>http://sourceforge.net/tracker/?atid=445486&amp;group_id=46235&amp;func=browse</url>
+    <system>sourceforge</system>
+    <url>http://sourceforge.net/tracker/?group_id=46235</url>
   </issueManagement>
 
   <distributionManagement>
