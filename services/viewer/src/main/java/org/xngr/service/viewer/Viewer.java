@@ -70,6 +70,7 @@ import org.bounce.util.URIUtils;
 import org.bounce.viewer.xml.DOMNodeTree;
 import org.bounce.viewer.xml.NodeTreeNode;
 import org.bounce.viewer.xml.ScannerUtils;
+import org.bounce.xml.DOMUtils;
 import org.bounce.xml.NamespaceContextMap;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Comment;
@@ -531,7 +532,7 @@ public class Viewer extends JFrame {
 			} else if (node instanceof ProcessingInstruction) {
 				builder.insert(0, "/processing-instruction()");
 			} else if (node instanceof Element) {
-				builder.insert(0, "/" + ScannerUtils.getQName((Element) node));
+				builder.insert(0, "/" + DOMUtils.getQName((Element) node));
 			}
 			node = node.getParentNode();
 		}
@@ -542,10 +543,10 @@ public class Viewer extends JFrame {
 	private static String getUniversalName(Node node) {
 		if (node instanceof Element) {
 			if (((Element) node).getNamespaceURI() != null) {
-				return "{" + ((Element) node).getNamespaceURI() + "}" + ScannerUtils.getName((Element) node);
+				return "{" + ((Element) node).getNamespaceURI() + "}" + DOMUtils.getName((Element) node);
 			}
 
-			return ScannerUtils.getName((Element) node);
+			return DOMUtils.getName((Element) node);
 		}
 
 		return "";
@@ -598,7 +599,7 @@ public class Viewer extends JFrame {
 			String prefix = attribute.getPrefix();
 
 			if (prefix != null && prefix.length() > 0 && "xmlns".equals(prefix)) {
-				map.put(ScannerUtils.getName(attribute), attribute.getValue());
+				map.put(DOMUtils.getName(attribute), attribute.getValue());
 			}
 		}
 		

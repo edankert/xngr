@@ -1,5 +1,5 @@
 /*
- * $Id: Service.java 51 2009-03-24 22:37:03Z edankert $
+ * $Id: $
  *
  * The contents of this file are subject to the Mozilla Public License 
  * Version 1.1 (the "License"); you may not use this file except in 
@@ -13,7 +13,7 @@
  * The Original Code is eXchaNGeR code. (org.xngr.*)
  *
  * The Initial Developer of the Original Code is Edwin Dankert. Portions created 
- * by the Initial Developer are Copyright (C) 2002 - 2008 the Initial Developer. 
+ * by the Initial Developer are Copyright (C) 2009 the Initial Developer. 
  * All Rights Reserved. 
  *
  * Contributor(s): Edwin Dankert <edankert@gmail.com>
@@ -34,36 +34,36 @@ interface NodePresentation extends Presentation {
 	/**
 	 * The icon is normally used to identify the object type and state.
 	 * 
-	 * @param object
-	 *            the object to return the icon for. Note: the provided object
-	 *            should not be modified.
+	 * @param node
+	 *            the node to return the icon for. 
+	 *            Note: the provided node should not be modified.
 	 * 
-	 * @return the icon for the object.
+	 * @return the icon for the node.
 	 */
 	public Icon getIcon(Node node);
 
 	/**
 	 * The name is normally used to (uniquely) identify the object in a view.
 	 * 
-	 * @param object
-	 *            the object to return the name for. Note: the provided object
-	 *            should not be modified.
+	 * @param node
+	 *            the node to return the name for. 
+	 *            Note: the provided node should not be modified.
 	 * 
-	 * @return the name for the object.
+	 * @return the name for the node.
 	 */
 	public String getName(Node node);
 
 	/**
 	 * The description is normally used to provide more information for the
-	 * object or the nature of the object, this information is generally not
+	 * node or the nature of the node, this information is generally not
 	 * readily available but will appear after a user-action, like moving the
-	 * mouse over a representation of the object, for instance as a tool-tip
+	 * mouse over a representation of the node, for instance as a tool-tip
 	 * 
-	 * @param object
-	 *            the object to return the description for. Note: the provided
-	 *            object should not be modified.
+	 * @param node
+	 *            the node to return the description for. 
+	 *            Note: the provided node should not be modified.
 	 * 
-	 * @return the description for the object.
+	 * @return the description for the node.
 	 */
 	public String getDescription(Node node);
 }

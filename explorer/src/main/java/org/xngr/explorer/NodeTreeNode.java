@@ -24,7 +24,7 @@ import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
 import org.bounce.image.ImageUtilities;
-import org.bounce.viewer.xml.ScannerUtils;
+import org.bounce.xml.DOMUtils;
 import org.w3c.dom.Attr;
 import org.w3c.dom.CharacterData;
 import org.w3c.dom.Comment;
@@ -168,11 +168,11 @@ public class NodeTreeNode extends ExplorerTreeNode {
 				} else if (node instanceof Text) {
 					builder.insert(0, "/text()");
 				} else if (node instanceof Element) {
-					builder.insert(0, "/" + ScannerUtils.getQName((Element) node));
+					builder.insert(0, "/" + DOMUtils.getQName((Element) node));
 				} else if (node instanceof ProcessingInstruction) {
 					builder.insert(0, "/processing-instruction()");
 				} else if (node instanceof Attr) {
-					builder.insert(0, "/@" + ScannerUtils.getQName((Attr) node));
+					builder.insert(0, "/@" + DOMUtils.getQName((Attr) node));
 				}
 				node = node.getParentNode();
 			}
