@@ -170,7 +170,7 @@ public class DirectoryContext extends URIServiceContext {
 	}
 
 	private static boolean isMarkerDirectory(DirectoryMarker marker, URI uri) {
-		if (marker.getDirectoryName().equals(URIUtils.getName(uri))) {
+		if (marker.getDirectoryName().equals(URIUtils.getDirectoryName(uri))) {
 			return true;
 		}
 		

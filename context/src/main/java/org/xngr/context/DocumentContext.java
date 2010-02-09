@@ -236,10 +236,14 @@ public class DocumentContext extends FileContext {
 
 	/**
 	 * @return an unmodifiable List of node contexts which have been selected
-	 *         using the XPathExpressions for the different services. Note:
+	 *         using the XPathExpressions for the different markers. Note:
 	 *         Nodes for these node contexts are not editable.
 	 */
 	public List<NodeContext> getNodeContexts() {
+		return Collections.unmodifiableList(getNodeContextsInternal());
+	}
+
+	private List<NodeContext> getNodeContextsInternal() {
 		if (contexts == null) {
 			contexts = new ArrayList<NodeContext>();
 
@@ -252,7 +256,7 @@ public class DocumentContext extends FileContext {
 			}
 		}
 
-		return Collections.unmodifiableList(contexts);
+		return contexts;
 	}
 
 	/**
@@ -347,7 +351,7 @@ public class DocumentContext extends FileContext {
 					contexts.add(context);
 					context.getNodeMarkers().add(marker);
 					fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.ADDED);
-				} else {
+				} else if (!context.contains(marker)) {
 					context.getNodeMarkers().add(marker);
 					context.markersChanged(marker, MarkersChangedEvent.Type.ADDED);
 				}
@@ -363,7 +367,6 @@ public class DocumentContext extends FileContext {
 						contexts.remove(context);
 						fireNodeContextsChanged(context, NodeContextsChangedEvent.Type.REMOVED);
 					} else {
-						context.getNodeMarkers().remove(marker);
 						context.markersChanged(marker, MarkersChangedEvent.Type.REMOVED);
 					}
 				}
@@ -371,14 +374,26 @@ public class DocumentContext extends FileContext {
 		}
 	}
 
-	private void serviceChanged(List<NodeContext> contexts, NodeService service) {
+	private void serviceChanged(List<NodeContext> contexts, NodeService service, ServicesChangedEvent.Type type) {
 		if (contexts != null) {
 			for (NodeContext context : contexts) {
-				if (context.getNodeServices().contains(service)) {
-					context.servicesChanged(service, ServicesChangedEvent.Type.CHANGED);
+				if (contains(context.getNodeMarkers(), service) || service.getMarkers() == null || service.getMarkers().size() == 0) {
+					context.servicesChanged(service, type);
 				}
 			}
 		}
+	}
+	
+	private boolean contains(List<NodeMarker> markers, NodeService service) {
+		for (NodeMarker serviceMarker : service.getMarkers()) {
+	 		for (NodeMarker marker : markers) {
+				if (serviceMarker.getIdentifier().equals(marker.getIdentifier())) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 
 	private void fireActionsChanged(List<NodeContext> contexts, Action action, ActionsChangedEvent.Type type) {
@@ -452,15 +467,14 @@ public class DocumentContext extends FileContext {
 			}
 		} else if (service instanceof NodeService) {
 			if (isServiceDocument((NodeService) service, name)) {
+
 				if (type == ServicesChangedEvent.Type.ADDED) {
 					getNodeServices().add((NodeService) service);
 				} else if (type == ServicesChangedEvent.Type.REMOVED) {
 					getNodeServices().remove(service);
-				} else {
-					serviceChanged(contexts, (NodeService) service);
 				}
 
-				fireServicesChanged(service, type);
+				serviceChanged(getNodeContextsInternal(), (NodeService) service, type);
 			}
 		}
 	}
@@ -485,15 +499,15 @@ public class DocumentContext extends FileContext {
 					getNodeMarkers().add((NodeMarker) marker);
 
 					try {
-						addMarker(contexts, (NodeMarker) marker);
+						addMarker(getNodeContextsInternal(), (NodeMarker) marker);
 					} catch (XPathExpressionException e) {
 						e.printStackTrace();
 					}
 				} else if (type == ServicesChangedEvent.Type.REMOVED) {
 					getNodeMarkers().remove(marker);
-					removeMarker(contexts, (NodeMarker) marker);
+					removeMarker(getNodeContextsInternal(), (NodeMarker) marker);
 				} else {
-					markerChanged(contexts, (NodeMarker) marker);
+					markerChanged(getNodeContextsInternal(), (NodeMarker) marker);
 				}
 
 				fireMarkersChanged(marker, type);
@@ -583,7 +597,7 @@ public class DocumentContext extends FileContext {
 		super.actionsChanged(action, type);
 
 		if (action.getService() instanceof NodeService) {
-			fireActionsChanged(contexts, action, type);
+			fireActionsChanged(getNodeContextsInternal(), action, type);
 		}
 	}
 

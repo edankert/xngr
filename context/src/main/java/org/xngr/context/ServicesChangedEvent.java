@@ -40,14 +40,14 @@ import org.xngr.Service;
 public class ServicesChangedEvent extends ServiceContextEvent {
 	private static final long serialVersionUID = 7078864107817508252L;
 
-    ServicesChangedEvent(ServiceContext context, Object source, Type type) {
-        super(context, source, type);
+    ServicesChangedEvent(ServiceContext context, Service service, Type type) {
+        super(context, service, type);
     }
 
 	/**
 	 * @return the service described by this event.
 	 */
     public Service getService() {
-    	return (Service)getSource();
+    	return (Service) getSource();
     }
 }

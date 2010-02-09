@@ -78,7 +78,7 @@ public class NodeContext extends ServiceContext {
 		for (NodeService service : context.getNodeServices()) {
 			if (service.getMarkers() != null && service.getMarkers().size() > 0) {
 				for (Marker marker : service.getMarkers()) {
-					if (getNodeMarkers().contains(marker)) {
+					if (contains(marker)) {
 						services.add(0, service);
 						break;
 					}
@@ -89,6 +89,16 @@ public class NodeContext extends ServiceContext {
 		}
 		
 		return services;
+	}
+	
+	boolean contains(Marker marker) {
+		for (Marker mark : getNodeMarkers()) {
+			if (mark.getIdentifier().equals(marker.getIdentifier())) {
+				return true;
+			}
+		}
+		
+		return false;
 	}
 
 	/**
@@ -121,7 +131,7 @@ public class NodeContext extends ServiceContext {
 	 *            the node-service to open.
 	 */
 	public void open(NodeService service) {
-		service.open(getNode(context.newDocument(), node), new HashMap<String, String>());
+		open(service, new HashMap<String, String>());
 	}
 
 	/**
@@ -146,7 +156,7 @@ public class NodeContext extends ServiceContext {
 	 *            the arguments
 	 */
 	public void open(NodeService service, Map<String, String> arguments) {
-		service.open(getNode(), arguments);
+		service.open(getNode(context.newDocument(), node), arguments);
 	}
 
 	/**
@@ -224,7 +234,7 @@ public class NodeContext extends ServiceContext {
 
 	private static Node getNode(Document document, Node node) {
 		List<Node> path = getPath(node);
-		Node n2 = document.getDocumentElement();
+		Node n2 = document;
 
 		for (Node n1 : path) {
 			n2 = getNode(n1, n2);
@@ -234,29 +244,43 @@ public class NodeContext extends ServiceContext {
 	}
 
 	private static Node getNode(Node node1, Node node2) {
-		if (!(node1.getParentNode() instanceof Document)) {
-			if (node1 instanceof Element) {
-				NodeList nodes = ((Element) node2).getElementsByTagNameNS(node1.getNamespaceURI(), node1.getLocalName());
-				return nodes.item(getIndex((Element) node1));
-			} else if (node1 instanceof Attr) {
-				return ((Element) node2).getAttributeNodeNS(node1.getNamespaceURI(), node1.getLocalName());
-			} else if (node1 instanceof Text) {
-				List<Text> texts = getTextNodes((Element) node2);
-				return texts.get(getIndex((Text) node1));
-			} else if (node1 instanceof Comment) {
-				List<Comment> comments = getCommentNodes((Element) node2);
-				return comments.get(getIndex((Comment) node1));
-			} else if (node1 instanceof ProcessingInstruction) {
-				List<ProcessingInstruction> pis = getProcessingInstructionNodes((Element) node2);
-				return pis.get(getIndex((ProcessingInstruction) node1));
+		if (node1 instanceof Element) {
+			NodeList nodes = null;
+			
+			if (node2 instanceof Element) {
+				nodes = ((Element)node2).getElementsByTagNameNS(node1.getNamespaceURI(), node1.getLocalName());
+			} else if (node2 instanceof Document) {
+				nodes = ((Document)node2).getElementsByTagNameNS(node1.getNamespaceURI(), node1.getLocalName());
 			}
+
+			if (nodes != null) {
+				return nodes.item(getIndex((Element) node1));
+			}
+		} else if (node1 instanceof Attr) {
+			return ((Element)node2).getAttributeNodeNS(node1.getNamespaceURI(), node1.getLocalName());
+		} else if (node1 instanceof Text) {
+			List<Text> texts = getTextNodes(node2);
+			return texts.get(getIndex((Text) node1));
+		} else if (node1 instanceof Comment) {
+			List<Comment> comments = getCommentNodes(node2);
+			return comments.get(getIndex((Comment) node1));
+		} else if (node1 instanceof ProcessingInstruction) {
+			List<ProcessingInstruction> pis = getProcessingInstructionNodes(node2);
+			return pis.get(getIndex((ProcessingInstruction) node1));
 		}
 
 		return node2;
 	}
 
 	private static int getIndex(Element element) {
-		NodeList nodes = ((Element) element.getParentNode()).getElementsByTagNameNS(element.getNamespaceURI(), element.getLocalName());
+		
+		NodeList nodes = null;
+		
+		if (element.getParentNode() instanceof Element) {
+			nodes = ((Element)element.getParentNode()).getElementsByTagNameNS(element.getNamespaceURI(), element.getLocalName());
+		} else if (element.getParentNode() instanceof Document) {
+			nodes = ((Document)element.getParentNode()).getElementsByTagNameNS(element.getNamespaceURI(), element.getLocalName());
+		}
 
 		for (int i = 0; i < nodes.getLength(); i++) {
 			if (nodes.item(i) == element) {
@@ -268,7 +292,7 @@ public class NodeContext extends ServiceContext {
 	}
 
 	private static int getIndex(Text text) {
-		List<Text> nodes = getTextNodes(((Element) text.getParentNode()));
+		List<Text> nodes = getTextNodes(text.getParentNode());
 
 		for (int i = 0; i < nodes.size(); i++) {
 			if (nodes.get(i) == text) {
@@ -280,7 +304,7 @@ public class NodeContext extends ServiceContext {
 	}
 
 	private static int getIndex(Comment comment) {
-		List<Comment> nodes = getCommentNodes(((Element) comment.getParentNode()));
+		List<Comment> nodes = getCommentNodes(comment.getParentNode());
 
 		for (int i = 0; i < nodes.size(); i++) {
 			if (nodes.get(i) == comment) {
@@ -292,7 +316,7 @@ public class NodeContext extends ServiceContext {
 	}
 
 	private static int getIndex(ProcessingInstruction pi) {
-		List<ProcessingInstruction> nodes = getProcessingInstructionNodes(((Element) pi.getParentNode()));
+		List<ProcessingInstruction> nodes = getProcessingInstructionNodes(pi.getParentNode());
 
 		for (int i = 0; i < nodes.size(); i++) {
 			if (nodes.get(i) == pi) {
@@ -303,9 +327,9 @@ public class NodeContext extends ServiceContext {
 		return -1;
 	}
 
-	private static List<Text> getTextNodes(Element element) {
+	private static List<Text> getTextNodes(Node node) {
 		List<Text> texts = new ArrayList<Text>();
-		NodeList list = element.getChildNodes();
+		NodeList list = node.getChildNodes();
 
 		for (int i = 0; i < list.getLength(); i++) {
 			if (list.item(i) instanceof Text) {
@@ -316,9 +340,9 @@ public class NodeContext extends ServiceContext {
 		return texts;
 	}
 
-	private static List<Comment> getCommentNodes(Element element) {
+	private static List<Comment> getCommentNodes(Node node) {
 		List<Comment> comments = new ArrayList<Comment>();
-		NodeList list = element.getChildNodes();
+		NodeList list = node.getChildNodes();
 
 		for (int i = 0; i < list.getLength(); i++) {
 			if (list.item(i) instanceof Comment) {
@@ -329,9 +353,9 @@ public class NodeContext extends ServiceContext {
 		return comments;
 	}
 
-	private static List<ProcessingInstruction> getProcessingInstructionNodes(Element element) {
+	private static List<ProcessingInstruction> getProcessingInstructionNodes(Node node) {
 		List<ProcessingInstruction> pis = new ArrayList<ProcessingInstruction>();
-		NodeList list = element.getChildNodes();
+		NodeList list = node.getChildNodes();
 
 		for (int i = 0; i < list.getLength(); i++) {
 			if (list.item(i) instanceof ProcessingInstruction) {
@@ -345,7 +369,7 @@ public class NodeContext extends ServiceContext {
 	private static List<Node> getPath(Node node) {
 		List<Node> path = new ArrayList<Node>();
 
-		while (node != null && !(node instanceof Document)) {
+		while (node != null) {
 			path.add(0, node);
 
 			if (node instanceof Attr) {

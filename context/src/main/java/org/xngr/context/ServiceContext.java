@@ -52,12 +52,12 @@ public abstract class ServiceContext {
 	public List<Action> getActions() {
 		if (actions == null) {
 			actions = new ArrayList<Action>();
-	
+			
 			for (Service service : getServices()) {
 				actions.addAll(manager.getActions(service));
 			}
 		}
-
+		
 		return actions;
 	}
 
@@ -149,10 +149,10 @@ public abstract class ServiceContext {
 	void actionsChanged(Action action, ActionsChangedEvent.Type type) {
 		for (Service service : getServices()) {
 			if (action.getService() == service) {
-				if (type == ActionsChangedEvent.Type.ADDED) {
-					actions.add(action);
+				if (type == ActionsChangedEvent.Type.ADDED && !getActions().contains(action)) {
+					getActions().add(action);
 				} else if (type == ActionsChangedEvent.Type.REMOVED) {
-					actions.remove(action);
+					getActions().remove(action);
 				}
 				
 				fireActionsChanged(action, type);

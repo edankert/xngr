@@ -52,7 +52,8 @@ public abstract class URIServiceContext extends ServiceContext {
 	 * context from the list of contexts maintained by the context-manager.
 	 */
 	public void dispose() {
-		super.dispose();
 		getServiceContextManager().removeContext(this);
+		
+		super.dispose();
 	}
 }

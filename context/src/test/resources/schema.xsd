@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--  eXchaNGeR Service v0.2 -->
 <!-- Root element -->
+<?test test="pi1"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
   <xs:element name="service-description">
     <xs:complexType>
@@ -21,6 +22,9 @@
     </xs:complexType>
   </xs:element>
 
+  <?pi2 test="pi2"?>
+  <!--  Comment 1 -->
+
   <xs:element name="title" type="xs:string">
     <xs:annotation>
       <xs:documentation>
@@ -29,7 +33,10 @@
     </xs:annotation>
   </xs:element>
   
+  <!--  Comment 2 -->
+
   <xs:element name="description" type="xs:string">
+    <?pi3 test="pi3"?>
     <xs:annotation>
       <xs:documentation>
         [The example service.] A longer description, tooltip text
