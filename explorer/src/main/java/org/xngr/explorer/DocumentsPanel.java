@@ -584,6 +584,7 @@ public class DocumentsPanel extends TreePanel implements NodeChangeListener {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	public static void updateTree(DefaultTreeModel model, MutableTreeNode parent, List<NodeTreeNode> siblings, boolean real) {
 		List<NodeTreeNode> list = convert((Enumeration<NodeTreeNode>)parent.children());
 
