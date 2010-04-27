@@ -424,7 +424,6 @@ public class DocumentContextTest extends TestCase {
 
 	private static class SchemaFileServiceImpl implements FileService {
 		private List<FileMarker> markers = null;
-		public String executed = null;
 
 		public SchemaFileServiceImpl() {
 			markers = new ArrayList<FileMarker>();
@@ -452,7 +451,6 @@ public class DocumentContextTest extends TestCase {
 
 		public void open(URI object, Map<String, String> arguments) {
 			System.out.println("SchemaFileServiceImpl.open("+object+")");
-			executed = "SchemaFileServiceImpl.open("+object+", "+arguments+")";
 		}
 
 		@Override

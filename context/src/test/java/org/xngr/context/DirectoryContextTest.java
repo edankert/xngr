@@ -361,41 +361,6 @@ public class DirectoryContextTest extends TestCase {
 		}
 	}
 
-	private static class OtherDirectoryMarker implements DirectoryMarker {
-		@Override
-		public String getIdentifier() {
-			return "org.xngr.service.test.OtherDirectoryMarker";
-		}
-		
-		@Override
-		public String getDescription(URI uri) {
-			return "Other Directory marker desription";
-		}
-
-		@Override
-		public Icon getIcon(URI uri) {
-			return null;
-		}
-
-		@Override
-		public String getName(URI uri) {
-			return "Other Directory marker name";
-		}
-
-		@Override
-		public String getDirectoryName() {
-			String dir = System.getProperty("java.io.tmpdir");
-			dir = dir.replace('\\', '/');
-			return dir.substring(dir.lastIndexOf("/") + 1);
-		}
-
-		@Override
-		public Map<String, Object> getProperties(URI uri) {
-			// TODO Auto-generated method stub
-			return null;
-		}
-	}
-
 	private static class DirectoryAction implements Action {
 		Service service = null;
 		

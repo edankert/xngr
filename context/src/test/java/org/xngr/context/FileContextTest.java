@@ -347,39 +347,6 @@ public class FileContextTest extends TestCase {
 		}
 	}
 
-	private static class SchemaFileMarker implements FileMarker {
-		@Override
-		public String getIdentifier() {
-			return "org.xngr.service.test.SchemaFileMarker";
-		}
-		
-		@Override
-		public String getDescription(URI uri) {
-			return "Schema file marker desription";
-		}
-
-		@Override
-		public Icon getIcon(URI uri) {
-			return null;
-		}
-
-		@Override
-		public String getName(URI uri) {
-			return "Schema file marker name";
-		}
-
-		@Override
-		public String getFileExtension() {
-			return "xsd";
-		}
-
-		@Override
-		public Map<String, Object> getProperties(URI uri) {
-			// TODO Auto-generated method stub
-			return null;
-		}
-	}
-
 	private static class TextAction implements Action {
 		Service service = null;
 		
