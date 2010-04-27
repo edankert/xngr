@@ -35,7 +35,11 @@ import org.w3c.dom.ProcessingInstruction;
 import org.w3c.dom.Text;
 import org.xngr.NodeMarker;
 import org.xngr.NodeService;
+import org.xngr.context.ActionsChangedEvent;
+import org.xngr.context.MarkersChangedEvent;
 import org.xngr.context.NodeContext;
+import org.xngr.context.ServiceContextListener;
+import org.xngr.context.ServicesChangedEvent;
 import org.xngr.explorer.action.DefaultAction;
 
 /**
@@ -44,7 +48,7 @@ import org.xngr.explorer.action.DefaultAction;
  * @version $Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class NodeTreeNode extends ExplorerTreeNode {
+public class NodeTreeNode extends ExplorerTreeNode implements ServiceContextListener {
 	private static final long serialVersionUID = -3783139821436856654L;
 	private static final Icon ATTRIBUTE_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/att_URI_obj.gif"));
 	private static final Icon ELEMENT_ICON = new ImageIcon(NodeTreeNode.class.getResource("/org/xngr/explorer/icons/element.gif"));
@@ -76,6 +80,13 @@ public class NodeTreeNode extends ExplorerTreeNode {
 	 */
 	public NodeContext getNodeContext() {
 		return context;
+	}
+
+	/** 
+	 * Set the node context for this node.
+	 */
+	public void setNodeContext(NodeContext context) {
+		this.context = context;
 	}
 
 	/**
@@ -261,5 +272,19 @@ public class NodeTreeNode extends ExplorerTreeNode {
 
 	private NodeService getDefaultService() {
 		return DefaultAction.getService(context);
+	}
+
+	public void actionsChanged(ActionsChangedEvent event) {
+	}
+
+	public void markersChanged(MarkersChangedEvent event) {
+		if (context.getMarkers().size() == 0) {
+			fireNodeRemoved();
+		} else {
+			fireNodeChanged();
+		}
+	}
+
+	public void servicesChanged(ServicesChangedEvent event) {
 	}
 }

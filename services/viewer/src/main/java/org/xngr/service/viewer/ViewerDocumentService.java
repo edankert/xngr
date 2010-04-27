@@ -87,4 +87,9 @@ public class ViewerDocumentService implements DocumentService {
 			}
 		});
 	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
+	}
 }

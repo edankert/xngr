@@ -36,7 +36,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.InputEvent;
@@ -58,17 +57,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Reader;
-import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
-import java.util.Vector;
 
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
@@ -168,6 +164,11 @@ import org.w3c.dom.svg.SVGDocument;
 public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderListener, GVTTreeBuilderListener, SVGLoadEventDispatcherListener, GVTTreeRendererListener, LinkActivationListener, UpdateManagerListener {
 
 	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 798252638820579350L;
+
+	/**
 	 * Kind of ugly, but we need to know if we are running before or after
 	 * 1.4...
 	 */
@@ -258,7 +259,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	/**
 	 * The input handlers
 	 */
-	protected static Vector handlers;
+	protected static List<SquiggleInputHandler> handlers;
 
 	/**
 	 * The default input handler
@@ -444,28 +445,28 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	private Interactor imageZoomInteractor = new AbstractImageZoomInteractor() {
 		public boolean startInteraction(InputEvent ie) {
 			int mods = ie.getModifiers();
-			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & ie.BUTTON1_MASK) != 0;
+			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & InputEvent.BUTTON1_MASK) != 0;
 		}
 	};
 
 	private Interactor panInteractor = new AbstractPanInteractor() {
 		public boolean startInteraction(InputEvent ie) {
 			int mods = ie.getModifiers();
-			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & ie.BUTTON1_MASK) != 0;
+			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & InputEvent.BUTTON1_MASK) != 0;
 		}
 	};
 
 	private Interactor rotateInteractor = new AbstractRotateInteractor() {
 		public boolean startInteraction(InputEvent ie) {
 			int mods = ie.getModifiers();
-			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & ie.BUTTON1_MASK) != 0;
+			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & InputEvent.BUTTON1_MASK) != 0;
 		}
 	};
 
 	private Interactor zoomInteractor = new AbstractZoomInteractor() {
 		public boolean startInteraction(InputEvent ie) {
 			int mods = ie.getModifiers();
-			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & ie.BUTTON1_MASK) != 0;
+			return ie.getID() == MouseEvent.MOUSE_PRESSED && (mods & InputEvent.BUTTON1_MASK) != 0;
 		}
 	};
 
@@ -488,6 +489,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 		// of unnecessary large images.
 		//
 		svgCanvas = new JSVGCanvas(userAgent, true, true) {
+			private static final long serialVersionUID = -5895629156529756748L;
+
 			Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
 
 			{
@@ -854,6 +857,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To show the about dialog
 	 */
 	public class AboutAction extends AbstractAction {
+		private static final long serialVersionUID = -1954219905090721034L;
 		private AboutDialog dialog = null;
 
 		public AboutAction() {
@@ -871,7 +875,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			}
 
 			dialog.setLocationRelativeTo(SVGViewer.this);
-			dialog.show();
+			dialog.setVisible(true);
 			dialog.toFront();
 		}
 	}
@@ -880,6 +884,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To open a new file.
 	 */
 	public class OpenAction extends AbstractAction {
+		private static final long serialVersionUID = -3521626873072682225L;
 
 		public OpenAction() {
 		}
@@ -904,7 +909,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			//
 			// Add file filters from the handlers map
 			//
-			Iterator iter = getHandlers().iterator();
+			Iterator<SquiggleInputHandler> iter = getHandlers().iterator();
 			while (iter.hasNext()) {
 				SquiggleInputHandler handler = (SquiggleInputHandler) iter.next();
 				fileChooser.addChoosableFileFilter(new SquiggleInputHandlerFilter(handler));
@@ -915,14 +920,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				File f = fileChooser.getSelectedFile();
 
 				currentPath = f;
-				try {
-					String furl = f.toURL().toString();
-					showSVGDocument(furl);
-				} catch (MalformedURLException ex) {
-					if (userAgent != null) {
-						userAgent.displayError(ex);
-					}
-				}
+				showSVGDocument(f.toURI().toString());
 			}
 		}
 	}
@@ -960,7 +958,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * Returns the input handler for the given URI
 	 */
 	public SquiggleInputHandler getInputHandler(ParsedURL purl) throws IOException {
-		Iterator iter = getHandlers().iterator();
+		Iterator<SquiggleInputHandler> iter = getHandlers().iterator();
 		SquiggleInputHandler handler = null;
 
 		while (iter.hasNext()) {
@@ -982,12 +980,12 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	/**
 	 * Returns the list of input file handler.
 	 */
-	protected static Vector getHandlers() {
+	protected static List<SquiggleInputHandler> getHandlers() {
 		if (handlers != null) {
 			return handlers;
 		}
 
-		handlers = new Vector();
+		handlers = new ArrayList<SquiggleInputHandler>();
 		registerHandler(new SVGInputHandler());
 
 		// Iterator iter = NodeService.providers(SquiggleInputHandler.class);
@@ -1013,16 +1011,14 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 *            the new input handler to register.
 	 */
 	public static synchronized void registerHandler(SquiggleInputHandler handler) {
-		Vector handlers = getHandlers();
-		handlers.addElement(handler);
+		getHandlers().add(handler);
 	}
 
 	/**
 	 * To open a new document.
 	 */
 	public class OpenLocationAction extends AbstractAction {
-		public OpenLocationAction() {
-		}
+		private static final long serialVersionUID = 5044016094618236919L;
 
 		public void actionPerformed(ActionEvent e) {
 			if (uriChooser == null) {
@@ -1082,8 +1078,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To open a new window.
 	 */
 	public class NewWindowAction extends AbstractAction {
-		public NewWindowAction() {
-		}
+		private static final long serialVersionUID = 3320185658844092156L;
 
 		public void actionPerformed(ActionEvent e) {
 			// SVGViewer vf = application.createAndShowJSVGViewerFrame();
@@ -1101,8 +1096,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To show the preferences.
 	 */
 	public class PreferencesAction extends AbstractAction {
-		public PreferencesAction() {
-		}
+		private static final long serialVersionUID = -1261002205032488593L;
 
 		public void actionPerformed(ActionEvent e) {
 			// application.showPreferenceDialog(SVGViewer.this);
@@ -1113,6 +1107,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To close the last document.
 	 */
 	public class CloseAction extends AbstractAction {
+		private static final long serialVersionUID = -7498943831685692704L;
+
 		public CloseAction() {
 			super("Close");
 		}
@@ -1127,6 +1123,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To reload the current document.
 	 */
 	public class ReloadAction extends AbstractAction {
+		private static final long serialVersionUID = -2869429770857901586L;
+
 		public ReloadAction() {
 			super("Reload");
 
@@ -1149,7 +1147,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To go back to the previous document
 	 */
 	public class BackAction extends AbstractAction {
-		List components = new LinkedList();
+		private static final long serialVersionUID = 8130847263137663674L;
 
 		public BackAction() {
 			super("Back");
@@ -1179,7 +1177,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To go forward to the previous document
 	 */
 	public class ForwardAction extends AbstractAction {
-		List components = new LinkedList();
+		private static final long serialVersionUID = -4672289262389365109L;
 
 		public ForwardAction() {
 			super("Forward");
@@ -1194,12 +1192,6 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				localHistory.forward();
 			}
 		}
-
-		// public void addJComponent(JComponent c) {
-		// components.add(c);
-		// c.setEnabled(false);
-		// }
-
 		protected void update() {
 			setEnabled(localHistory.canGoForward());
 		}
@@ -1209,6 +1201,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To print the current document.
 	 */
 	public class PrintAction extends AbstractAction {
+		private static final long serialVersionUID = 8080751009316810579L;
+
 		public PrintAction() {
 			super("Print");
 
@@ -1237,11 +1231,11 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 						//
 						// Set transcoding hints
 						//
-						pt.addTranscodingHint(pt.KEY_XML_PARSER_CLASSNAME, XMLResourceDescriptor.getXMLParserClassName());
+						pt.addTranscodingHint(PrintTranscoder.KEY_XML_PARSER_CLASSNAME, XMLResourceDescriptor.getXMLParserClassName());
 
-						pt.addTranscodingHint(pt.KEY_SHOW_PAGE_DIALOG, Boolean.TRUE);
+						pt.addTranscodingHint(PrintTranscoder.KEY_SHOW_PAGE_DIALOG, Boolean.TRUE);
 
-						pt.addTranscodingHint(pt.KEY_SHOW_PRINTER_DIALOG, Boolean.TRUE);
+						pt.addTranscodingHint(PrintTranscoder.KEY_SHOW_PRINTER_DIALOG, Boolean.TRUE);
 
 						//
 						// Do transcoding now
@@ -1266,6 +1260,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To save the current document as JPG.
 	 */
 	public class ExportAsJPGAction extends AbstractAction {
+		private static final long serialVersionUID = -8739407445731436778L;
+
 		public ExportAsJPGAction() {
 			super("Export as JPG");
 
@@ -1325,6 +1321,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To save the current document as PNG.
 	 */
 	public class ExportAsPNGAction extends AbstractAction {
+		private static final long serialVersionUID = -4707228520970063639L;
+
 		public ExportAsPNGAction() {
 			super("Export as PNG");
 
@@ -1390,6 +1388,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To save the current document as TIFF.
 	 */
 	public class ExportAsTIFFAction extends AbstractAction {
+		private static final long serialVersionUID = -8849842611099051315L;
+
 		public ExportAsTIFFAction() {
 			super("Export as TIFF");
 
@@ -1439,22 +1439,23 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class DefaultMouseAction extends AbstractAction {
-		private Vector toggles = null;
+		private static final long serialVersionUID = -8408356061871429875L;
+		private List<AbstractButton> toggles = null;
 
 		public DefaultMouseAction(String string) {
 			super(string);
 
-			toggles = new Vector();
+			toggles = new ArrayList<AbstractButton>();
 		}
 
 		public void setSelected(boolean enabled) {
-			for (int i = 0; i < toggles.size(); i++) {
-				((AbstractButton) toggles.elementAt(i)).setSelected(enabled);
+			for (AbstractButton button : toggles) {
+				button.setSelected(enabled);
 			}
 		}
 
 		public void addToggle(AbstractButton e) {
-			toggles.addElement(e);
+			toggles.add(e);
 		}
 
 		public void actionPerformed(ActionEvent e) {
@@ -1465,6 +1466,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class ZoomAction extends DefaultMouseAction {
+		private static final long serialVersionUID = 7247014249222164233L;
+
 		public ZoomAction() {
 			super("Zoom");
 
@@ -1480,6 +1483,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class ZoomSelectionAction extends DefaultMouseAction {
+		private static final long serialVersionUID = -2941044206287856019L;
+
 		public ZoomSelectionAction() {
 			super("Zoom Selection");
 
@@ -1495,6 +1500,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class SelectAction extends DefaultMouseAction {
+		private static final long serialVersionUID = 4490011206794856066L;
+
 		public SelectAction() {
 			super("Select");
 
@@ -1510,6 +1517,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class RotateAction extends DefaultMouseAction {
+		private static final long serialVersionUID = -4309878665036624354L;
+
 		public RotateAction() {
 			super("Rotate");
 
@@ -1525,6 +1534,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	}
 
 	public class PanAction extends DefaultMouseAction {
+		private static final long serialVersionUID = 9177090117868848752L;
+
 		public PanAction() {
 			super("Pan");
 
@@ -1543,8 +1554,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To view the source of the current document.
 	 */
 	public class ViewSourceAction extends AbstractAction {
-		public ViewSourceAction() {
-		}
+		private static final long serialVersionUID = -1346894781995700616L;
 
 		public void actionPerformed(ActionEvent e) {
 			if (svgDocument == null) {
@@ -1584,7 +1594,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 						ta.setDocument(doc);
 						ta.setEditable(false);
 						ta.setBackground(Color.white);
-						fr.show();
+						fr.setVisible(true);
 					} catch (Exception ex) {
 						userAgent.displayError(ex);
 					}
@@ -1597,8 +1607,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To flush image cache (purely for debugging purposes)
 	 */
 	public class FlushAction extends AbstractAction {
-		public FlushAction() {
-		}
+		private static final long serialVersionUID = 6221837334319757595L;
 
 		public void actionPerformed(ActionEvent e) {
 			svgCanvas.flush();
@@ -1611,7 +1620,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To go back to the previous transform
 	 */
 	public class PreviousTransformAction extends AbstractAction {
-		List components = new LinkedList();
+		private static final long serialVersionUID = -2175732443184123818L;
 
 		public PreviousTransformAction() {
 			super("Previous Transform");
@@ -1640,7 +1649,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To go forward to the next transform
 	 */
 	public class NextTransformAction extends AbstractAction {
-		List components = new LinkedList();
+		private static final long serialVersionUID = -4227590973143655500L;
 
 		public NextTransformAction() {
 			super("Next Transform");
@@ -1659,8 +1668,6 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 		}
 
 		protected void update() {
-			// System.out.println( "NextTransformAction.update()
-			// ["+transformHistory.canGoForward()+"]");
 			setEnabled(transformHistory.canGoForward());
 		}
 	}
@@ -1669,8 +1676,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To apply the selected author stylesheet
 	 */
 	public class UseStylesheetAction extends AbstractAction implements JComponentModifier {
-
-		List components = new LinkedList();
+		private static final long serialVersionUID = -1374898105797626688L;
+		List<JComponent> components = new ArrayList<JComponent>();
 
 		public UseStylesheetAction() {
 			super("Stylesheet");
@@ -1686,7 +1693,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 
 		protected void update() {
 			alternateStyleSheet = null;
-			Iterator it = components.iterator();
+			Iterator<JComponent> it = components.iterator();
 			SVGDocument doc = svgCanvas.getSVGDocument();
 			while (it.hasNext()) {
 				JComponent stylesheetMenu = (JComponent) it.next();
@@ -1695,7 +1702,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 
 				ButtonGroup buttonGroup = new ButtonGroup();
 
-				for (Node n = doc.getFirstChild(); n != null && n.getNodeType() != n.ELEMENT_NODE; n = n.getNextSibling()) {
+				for (Node n = doc.getFirstChild(); n != null && n.getNodeType() != Node.ELEMENT_NODE; n = n.getNextSibling()) {
 					if (n instanceof StyleSheetProcessingInstruction) {
 						StyleSheetProcessingInstruction sspi;
 						sspi = (StyleSheetProcessingInstruction) n;
@@ -1730,7 +1737,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To restart after a pause.
 	 */
 	public class PlayAction extends AbstractAction {
-		java.util.List components = new LinkedList();
+		private static final long serialVersionUID = 42759051461742194L;
 
 		public PlayAction() {
 			super("Play");
@@ -1749,7 +1756,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To pause a document.
 	 */
 	public class PauseAction extends AbstractAction {
-		java.util.List components = new LinkedList();
+		private static final long serialVersionUID = 3029913863813378679L;
 
 		public PauseAction() {
 			super("Pause");
@@ -1768,7 +1775,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To stop the current processing.
 	 */
 	public class StopAction extends AbstractAction {
-		java.util.List components = new LinkedList();
+		private static final long serialVersionUID = -4127764507377192548L;
 
 		public StopAction() {
 			super("Stop");
@@ -1787,6 +1794,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To show the set transform dialog
 	 */
 	public class SetTransformAction extends AbstractAction {
+		private static final long serialVersionUID = -4494004468003711979L;
+
 		public SetTransformAction() {
 			super("Transform");
 
@@ -1817,8 +1826,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To display the memory monitor.
 	 */
 	public class MonitorAction extends AbstractAction {
-		public MonitorAction() {
-		}
+		private static final long serialVersionUID = 3372130204780397729L;
 
 		public void actionPerformed(ActionEvent e) {
 			if (memoryMonitorFrame == null) {
@@ -1827,7 +1835,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				Dimension md = memoryMonitorFrame.getSize();
 				memoryMonitorFrame.setLocation(fr.x + (fr.width - md.width) / 2, fr.y + (fr.height - md.height) / 2);
 			}
-			memoryMonitorFrame.show();
+			memoryMonitorFrame.setVisible(true);
 		}
 	}
 
@@ -1835,6 +1843,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To display the Find dialog
 	 */
 	public class FindDialogAction extends AbstractAction {
+		private static final long serialVersionUID = -8950098449686261202L;
+
 		public FindDialogAction() {
 			super("Find");
 
@@ -1851,7 +1861,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				Dimension td = findDialog.getSize();
 				findDialog.setLocation(fr.x + (fr.width - td.width) / 2, fr.y + (fr.height - td.height) / 2);
 			}
-			findDialog.show();
+			findDialog.setVisible(true);
 		}
 	}
 
@@ -1859,6 +1869,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To display the Thumbnail dialog
 	 */
 	public class ThumbnailDialogAction extends AbstractAction {
+		private static final long serialVersionUID = 2664062941457681892L;
+
 		public ThumbnailDialogAction() {
 			super("Thumbnail");
 
@@ -1874,7 +1886,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				Dimension td = thumbnailDialog.getSize();
 				thumbnailDialog.setLocation(fr.x + (fr.width - td.width) / 2, fr.y + (fr.height - td.height) / 2);
 			}
-			thumbnailDialog.show();
+			thumbnailDialog.setVisible(true);
 		}
 	}
 
@@ -1882,6 +1894,8 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To display the document full screen
 	 */
 	public class FullScreenAction extends AbstractAction {
+		private static final long serialVersionUID = 6931320490185230172L;
+
 		public FullScreenAction() {
 			super("Full Screen");
 
@@ -1915,8 +1929,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	 * To display the DOM viewer of the document
 	 */
 	public class DOMViewerAction extends AbstractAction {
-		public DOMViewerAction() {
-		}
+		private static final long serialVersionUID = -5452753262563384940L;
 
 		public void actionPerformed(ActionEvent e) {
 			if (domViewer == null) {
@@ -1928,7 +1941,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 				Dimension td = domViewer.getSize();
 				domViewer.setLocation(fr.x + (fr.width - td.width) / 2, fr.y + (fr.height - td.height) / 2);
 			}
-			domViewer.show();
+			domViewer.setVisible(true);
 		}
 	}
 
@@ -1937,7 +1950,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 	/**
 	 * The map that contains the action listeners
 	 */
-	protected Map listeners = new HashMap();
+	protected Map<String, Action> listeners = new HashMap<String, Action>();
 
 	/**
 	 * Returns the action associated with the given string or null on error
@@ -2387,7 +2400,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			JOptionPane pane = new JOptionPane(message, JOptionPane.ERROR_MESSAGE);
 			JDialog dialog = pane.createDialog(SVGViewer.this, "ERROR");
 			dialog.setModal(false);
-			dialog.show();
+			dialog.setVisible(true);
 		}
 
 		/**
@@ -2400,7 +2413,7 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			JErrorPane pane = new JErrorPane(ex, JOptionPane.ERROR_MESSAGE);
 			JDialog dialog = pane.createDialog(SVGViewer.this, "ERROR");
 			dialog.setModal(false);
-			dialog.show();
+			dialog.setVisible(true);
 		}
 
 		/**
@@ -2738,30 +2751,16 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 		 * The menu which contains the history.
 		 */
 		// protected JMenu menu;
-		/**
-		 * The index of the first history item in this menu.
-		 */
-		protected int index;
 
 		/**
 		 * The visited URIs.
 		 */
-		protected List visitedURIs = new ArrayList();
+		protected List<String> visitedURIs = new ArrayList<String>();
 
 		/**
 		 * The index of the current URI.
 		 */
 		protected int currentURI = -1;
-
-		/**
-		 * The button group for the menu items.
-		 */
-		protected ButtonGroup group = new ButtonGroup();
-
-		/**
-		 * The action listener.
-		 */
-		protected ActionListener actionListener = new RadioListener();
 
 		/**
 		 * The current state.
@@ -2880,25 +2879,6 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			}
 
 			state = STABLE_STATE;
-
-			// Computes the button text.
-			String text = uri;
-			int i = uri.lastIndexOf("/");
-			if (i == -1) {
-				i = uri.lastIndexOf("\\");
-				if (i != -1) {
-					text = uri.substring(i + 1);
-				}
-			} else {
-				text = uri.substring(i + 1);
-			}
-
-			// JMenuItem mi = new JRadioButtonMenuItem(text);
-			// mi.setActionCommand(uri);
-			// mi.addActionListener(actionListener);
-			// group.add(mi);
-			// mi.setSelected(true);
-			// menu.insert(mi, index + currentURI);
 		}
 
 		/**
@@ -2915,35 +2895,10 @@ public class SVGViewer extends JFrame implements ActionMap, SVGDocumentLoaderLis
 			case STABLE_STATE:
 			}
 		}
-
-		/**
-		 * To listen to the radio buttons.
-		 */
-		protected class RadioListener implements ActionListener {
-			public RadioListener() {
-			}
-
-			public void actionPerformed(ActionEvent e) {
-				// String uri = e.getActionCommand();
-				// currentURI = getItemIndex((JMenuItem)e.getSource()) - 1;
-				// svgFrame.showSVGDocument(uri);
-			}
-			// public int getItemIndex(JMenuItem item) {
-			// int ic = menu.getItemCount();
-			// for (int i = index; i < ic; i++) {
-			// if (menu.getItem(i) == item) {
-			// return i - index;
-			// }
-			// }
-			// throw new InternalError();
-			// }
-		}
 	}
 
 	protected class ToggleButtonToolBar extends JToolBar {
-		public ToggleButtonToolBar() {
-			super();
-		}
+		private static final long serialVersionUID = -6404711340708407071L;
 
 		JToggleButton addToggleButton(Action a) {
 			JToggleButton tb = new JToggleButton((String) a.getValue(Action.NAME), (Icon) a.getValue(Action.SMALL_ICON));

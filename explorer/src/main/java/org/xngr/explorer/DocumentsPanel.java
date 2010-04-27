@@ -21,12 +21,15 @@
 package org.xngr.explorer;
 
 import java.awt.Component;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 
@@ -59,10 +62,11 @@ import org.xngr.explorer.utils.MenuUtils;
  * The documents panel, allows for adding and removing exchanger documents also
  * keeps track of document update events and category update events.
  * 
- * @version $Revision$, $Date$
+ * @version $Revision$, $Date: 2009-04-09 23:11:18 +0100 (Thu, 09 Apr 2009)
+ *          $
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentsPanel extends TreePanel {
+public class DocumentsPanel extends TreePanel implements NodeChangeListener {
 	private static final long serialVersionUID = -2657264019063965525L;
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 	protected static final FileComparator FILE_COMPARATOR = new FileComparator();
@@ -204,7 +208,7 @@ public class DocumentsPanel extends TreePanel {
 					Runnable runner = new Runnable() {
 						public void run() {
 							DocumentContext context = ((DocumentTreeNode) node).getDocumentContext();
-							final List<NodeTreeNode> roots = buildTreeAndGetRoots(context.getNodeContexts());
+							final List<NodeTreeNode> roots = buildTreeAndGetRoots(context.getNodeContexts(), DocumentsPanel.this);
 
 							SwingUtilities.invokeLater(new Runnable() {
 								public void run() {
@@ -228,6 +232,79 @@ public class DocumentsPanel extends TreePanel {
 				}
 			}
 		});
+
+		getTree().addFocusListener(new FocusListener() {
+			public void focusGained(FocusEvent e) {
+				DocumentsPanel.this.explorer.focusGained();
+			}
+
+			public void focusLost(FocusEvent e) {
+			}
+		});
+	}
+
+	/**
+	 * Called periodically and after the tool gets focus.
+	 */
+	@SuppressWarnings("unchecked")
+	public void refreshUpdatedNodes() {
+		final DirectoryTreeNode root = (DirectoryTreeNode) ((DefaultTreeModel) getTree().getModel()).getRoot();
+		final File[] files = FILE_SYSTEM_VIEW.getFiles(root.getFile(), false);
+		Enumeration<AbstractFileTreeNode> children = root.children();
+		final List<AbstractFileTreeNode> fileNodes = new ArrayList<AbstractFileTreeNode>();
+		
+		while (children.hasMoreElements()) {
+			fileNodes.add(children.nextElement());
+		}
+
+		// Create a runnable object ...
+		Runnable runner = new Runnable() {
+			public void run() {
+				int progress = 0;
+
+				// Enable wait...
+				SwingUtilities.invokeLater(new Runnable() {
+					public void run() {
+						explorer.setWait(true);
+						explorer.setStatus("Loading...");
+					}
+				});
+
+				for (File file : files) {
+					AbstractFileTreeNode node = getNode(fileNodes, file);
+					
+					if (node == null) {
+						addNode(processFile(file, getContext(file)));
+					} else {
+						fileNodes.remove(node);
+						
+						if (node.isModified()) {
+							modified(node, file);
+						}
+					}
+
+					progress++;
+				}
+				
+				for (AbstractFileTreeNode node : fileNodes) {
+					removeNode(node);
+				}
+
+				// Finish progress...
+				// Disable wait...
+				SwingUtilities.invokeLater(new Runnable() {
+					public void run() {
+						explorer.clearProgress();
+						explorer.setStatus("Done");
+						explorer.setWait(false);
+					}
+				});
+			}
+		};
+
+		// Create and start the thread ...
+		Thread thread = new Thread(runner);
+		thread.start();
 	}
 
 	public void refreshSelectedNode() {
@@ -244,14 +321,15 @@ public class DocumentsPanel extends TreePanel {
 
 				Runnable runner = new Runnable() {
 					public void run() {
-						final AbstractFileTreeNode newNode = processFile(file);
-						
+						final AbstractFileTreeNode newNode = processFile(file, getContext(file));
+						removeListener((FileTreeNode)node);
+
 						SwingUtilities.invokeLater(new Runnable() {
 							public void run() {
-								((DefaultTreeModel)getTree().getModel()).removeNodeFromParent(node);
+								((DefaultTreeModel) getTree().getModel()).removeNodeFromParent(node);
 								addNode(newNode);
 								getTree().setSelectionPath(new TreePath(newNode.getPath()));
-								
+
 								explorer.clearProgress();
 								explorer.setStatus("Done");
 								explorer.setWait(false);
@@ -267,7 +345,7 @@ public class DocumentsPanel extends TreePanel {
 		}
 	}
 
-	private Node getParent(Node node) {
+	private static Node getParent(Node node) {
 		if (node instanceof Attr) {
 			return ((Attr) node).getOwnerElement();
 		} else if (node instanceof Document) {
@@ -285,12 +363,26 @@ public class DocumentsPanel extends TreePanel {
 	 */
 	public void setFolder(File folder) {
 		if (folder != null) {
+			removeListeners();
+			
 			DirectoryTreeNode parent = new DirectoryTreeNode(folder, null);
 			((DefaultTreeModel) getTree().getModel()).setRoot(parent);
 			loadDocuments(parent, FILE_SYSTEM_VIEW.getFiles(folder, false));
 		}
 
 		nodeChanged(getRoot());
+	}
+
+	private void removeListeners() {
+		MutableTreeNode root = (MutableTreeNode)getTree().getModel().getRoot();
+
+		for (int i = 0; i < root.getChildCount(); i++) {
+			removeListener(((AbstractFileTreeNode)root.getChildAt(i)));
+		}
+	}
+
+	private void removeListener(AbstractFileTreeNode node) {
+		node.removeNodeChangedListener(this);
 	}
 
 	private void loadDocuments(final AbstractFileTreeNode parent, final File[] files) {
@@ -309,9 +401,9 @@ public class DocumentsPanel extends TreePanel {
 				});
 
 				for (File file : files) {
-					final AbstractFileTreeNode node = processFile(file);
+					final AbstractFileTreeNode node = processFile(file, getContext(file));
 					final int i = progress;
-					
+
 					SwingUtilities.invokeLater(new Runnable() {
 						public void run() {
 							addNode(node);
@@ -338,25 +430,54 @@ public class DocumentsPanel extends TreePanel {
 		Thread thread = new Thread(runner);
 		thread.start();
 	}
+	
+	private ServiceContext getContext(File file) {
+		ServiceContext context = null;
+		
+		try {
+			context = explorer.getServiceManager().getContext(file.toURI());
+		} catch (IOException e) {
+			// should never happen
+			e.printStackTrace();
+		}
+		
+		return context;
+	}
 
-	private AbstractFileTreeNode processFile(File file) {
+	private AbstractFileTreeNode processFile(File file, ServiceContext context) {
 		AbstractFileTreeNode node = null;
 
-		try {
-			ServiceContext context = explorer.getServiceManager().getContext(file.toURI());
-
-			if (context instanceof DocumentContext) {
-				node = new DocumentTreeNode(file, (DocumentContext) context);
-			} else if (context instanceof FileContext) {
-				node = new FileTreeNode(file, (FileContext) context);
-			} else {
-				node = new LeafDirectoryTreeNode(file, (DirectoryContext) context);
-			}
-		} catch (IOException e) {
-			e.printStackTrace();
+		if (context instanceof DocumentContext) {
+			node = new DocumentTreeNode(file, (DocumentContext) context);
+			node.addNodeChangedListener(this);
+		} else if (context instanceof FileContext) {
+			node = new FileTreeNode(file, (FileContext) context);
+			node.addNodeChangedListener(this);
+		} else {
+			node = new LeafDirectoryTreeNode(file, (DirectoryContext) context);
+			node.addNodeChangedListener(this);
 		}
 
 		return node;
+	}
+
+	private static synchronized void updateNode(DefaultTreeModel model, final ExplorerTreeNode node) {
+		model.nodeChanged(node);
+	}
+
+	private synchronized void replaceNode(ExplorerTreeNode oldNode, ExplorerTreeNode newNode, DefaultTreeModel model) {
+		MutableTreeNode parent = (MutableTreeNode) oldNode.getParent();
+
+		model.insertNodeInto(newNode, parent, parent.getIndex(oldNode));
+		model.removeNodeFromParent(oldNode);
+
+//		if (parent != null && parent.getIndex(oldNode) != -1) {
+//			model.insertNodeInto(newNode, parent, parent.getIndex(oldNode));
+//			model.removeNodeFromParent(oldNode);
+//		} else { // should not happen
+//			parent = (MutableTreeNode) model.getRoot();
+//			model.insertNodeInto(newNode, parent, parent.getChildCount());
+//		}
 	}
 
 	private synchronized void addNode(final AbstractFileTreeNode node) {
@@ -387,12 +508,13 @@ public class DocumentsPanel extends TreePanel {
 		}
 	}
 
-	private List<NodeTreeNode> buildTreeAndGetRoots(List<NodeContext> contexts) {
+	protected static List<NodeTreeNode> buildTreeAndGetRoots(List<NodeContext> contexts, NodeChangeListener listener) {
 		List<NodeTreeNode> list = new ArrayList<NodeTreeNode>();
 		HashMap<Node, NodeTreeNode> map = new HashMap<Node, NodeTreeNode>();
 
 		for (NodeContext context : contexts) {
 			NodeTreeNode node = new NodeTreeNode(context);
+			node.addNodeChangedListener(listener);
 
 			map.put(context.getNode(), node);
 			list.add(node);
@@ -421,5 +543,168 @@ public class DocumentsPanel extends TreePanel {
 
 		return rootNodes;
 	}
+	
+	private AbstractFileTreeNode getNode(List<AbstractFileTreeNode> nodes, File file) {
+		for (AbstractFileTreeNode node : nodes) {
+			if (node.getFile().equals(file)) {
+				return node;
+			}
+		}
 
+		return null;
+	}
+
+	protected void modified(AbstractFileTreeNode oldNode, File file) {
+		DefaultTreeModel model = (DefaultTreeModel)getTree().getModel();
+		ServiceContext context = getContext(file);
+		
+		if (oldNode instanceof DirectoryTreeNode) {
+			oldNode.resetModified();
+			updateNode(model, oldNode);
+		} else if (oldNode instanceof DocumentTreeNode) {
+			if (context instanceof DocumentContext) {
+				//   update the modified value
+				//   re-parse the document,
+				//   update the document-context
+				((DocumentTreeNode)oldNode).setDocumentContext((DocumentContext)context);
+
+				//   update the nodes
+				updateTree(model, oldNode, buildTreeAndGetRoots(((DocumentContext) context).getNodeContexts(), this), false);
+			} else { // replace the node!
+				replaceNode(oldNode, processFile(file, context), model);
+			}
+			
+		} else if (oldNode instanceof FileTreeNode) {
+			if (context instanceof DocumentContext) { // replace the node!
+				replaceNode(oldNode, processFile(file, context), model);
+			} else {
+				oldNode.resetModified();
+				updateNode(model, oldNode);
+			}
+		}
+	}
+
+	public static void updateTree(DefaultTreeModel model, MutableTreeNode parent, List<NodeTreeNode> siblings, boolean real) {
+		List<NodeTreeNode> list = convert((Enumeration<NodeTreeNode>)parent.children());
+
+		NodeTreeNode previousNode = null;
+		
+		for (NodeTreeNode node : siblings) {
+			NodeTreeNode currentNode = findChildNode(list, node, real);
+			
+			if (currentNode == null) {
+				int index = 0;
+				
+				if (previousNode != null) {
+					index = parent.getIndex(previousNode) + 1;
+				}
+				
+				model.insertNodeInto(node, parent, index);
+				
+				previousNode = node;
+			} else {
+				// Go to the next level!
+				updateTree(model, currentNode, convert((Enumeration<NodeTreeNode>)node.children()), real);
+
+				currentNode.setNodeContext(node.getNodeContext());
+				model.nodeChanged(currentNode);
+				list.remove(currentNode);
+
+				previousNode = currentNode;
+			}
+		}
+		
+		// remove not updated nodes ...
+		for (NodeTreeNode node : list) {
+			model.removeNodeFromParent(node);
+		}
+	}
+
+	/*
+	 * Find the equivalent child-node from the parent or null of nothing could be found.
+	 *  
+	 * @param parent
+	 * @param node
+	 * @return
+	 */
+	public static NodeTreeNode findChildNode(List<NodeTreeNode> list, NodeTreeNode node, boolean real) {
+		if (list.size() > 0) {
+			if (!real) {
+				Node oldNode = NodeContext.getNode(list.get(0).getNodeContext().getNode().getOwnerDocument(), node.getNodeContext().getNode());
+		
+				if (oldNode != null) {
+					for (NodeTreeNode child : list) {
+						if (child.getNodeContext().getNode() == oldNode) {
+							return child;
+						}
+					}
+				}
+			} else {
+				for (NodeTreeNode child : list) {
+					if (child.getNodeContext() == node.getNodeContext()) {
+						return child;
+					}
+				}
+			}
+		}
+		
+		return null;
+	}
+	
+	public static List<NodeTreeNode> convert(Enumeration<NodeTreeNode> enumeration) {
+		List<NodeTreeNode> list = new ArrayList<NodeTreeNode>();
+	
+		while (enumeration.hasMoreElements()) {
+			list.add(enumeration.nextElement());
+		}
+		
+		return list;
+	}
+
+	public void nodeChanged(NodeChangedEvent event) {
+		updateNode((DefaultTreeModel)getTree().getModel(), event.getNode());
+	}
+
+	public void nodeRemoved(NodeChangedEvent event) {
+		removeNode(event.getNode());
+	}
+
+	public void nodeChildrenChanged(NodeChangedEvent event) {
+		if (event.getNode() instanceof DocumentTreeNode) {
+			updateTree((DefaultTreeModel)getTree().getModel(), event.getNode(), buildTreeAndGetRoots(((DocumentTreeNode)event.getNode()).getDocumentContext().getNodeContexts(), this), true);
+		}
+	}
+
+	/**
+	 * Update Events:
+	 * [1] User generated refresh on a specific node:
+	 *     Results in:
+	 * [x] - checking if node changed, if so reloading the contents:
+	 * [x]   - changed from file to document
+	 * [x]   - changed from document to file
+	 * [x]   - file changed
+	 * [x]   - document changed
+	 * [x]     - update the nodes
+	 * [x]       - update changed nodes,
+	 * [x]       - remove removed nodes,
+	 * [x]       - add added nodes.
+	 *           
+	 * [2] Document or File Marker added
+	 * [x] - update document or file node
+	 *     
+	 * [3] Document or File Marker removed
+	 * [x] - update document or file node
+	 *     
+	 * [4] Node Marker added
+	 *     - re-build node tree.
+     *     - update the nodes
+     *       - update changed nodes (nodes should be the same ==),
+     *       - add added nodes.
+     *       
+	 * [5] Node Marker removed
+	 *     - re-build node tree.
+     *     - update the nodes
+     *       - update changed nodes (nodes should be the same ==),
+     *       - remove removed nodes.
+	 */
 }

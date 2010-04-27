@@ -20,6 +20,9 @@
  */
 package org.xngr.explorer;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.swing.Icon;
 import javax.swing.tree.DefaultMutableTreeNode;
 
@@ -30,11 +33,58 @@ import javax.swing.tree.DefaultMutableTreeNode;
  * @author Edwin Dankert <edankert@gmail.com>
  */
 public abstract class ExplorerTreeNode extends DefaultMutableTreeNode {
+	private static final long serialVersionUID = -7243335051066940489L;
+
+	private List<NodeChangeListener> listeners = null;
+
 	public abstract String getName();
 	public abstract Icon getIcon();
 	public abstract String getDescription();
 	
 	public ExplorerTreeNode(Object userObject) {
 		super(userObject);
+		
+		listeners = new ArrayList<NodeChangeListener>();
+	}
+	
+	/**
+	 * Adds a service context listener, duplicate listeners will only be added
+	 * once.
+	 * 
+	 * @param listener
+	 *            the listener to add to the listener list.
+	 */
+	public void addNodeChangedListener(NodeChangeListener listener) {
+		if (!listeners.contains(listener)) {
+			listeners.add(listener);
+		}
+	}
+
+	protected synchronized void fireNodeChanged() {
+		for (NodeChangeListener listener : listeners) {
+			listener.nodeChanged(new NodeChangedEvent(this));
+		}
+	}
+
+	protected synchronized void fireNodeRemoved() {
+		for (NodeChangeListener listener : listeners) {
+			listener.nodeRemoved(new NodeChangedEvent(this));
+		}
+	}
+
+	protected synchronized void fireNodeChildrenChanged() {
+		for (NodeChangeListener listener : listeners) {
+			listener.nodeChildrenChanged(new NodeChangedEvent(this));
+		}
+	}
+
+	/**
+	 * Remove the node change listener.
+	 * 
+	 * @param listener
+	 *            the listener to be removed from the listener list.
+	 */
+	public void removeNodeChangedListener(NodeChangeListener listener) {
+		listeners.remove(listener);
 	}
 } 

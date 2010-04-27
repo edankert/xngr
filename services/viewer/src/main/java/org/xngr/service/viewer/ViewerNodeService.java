@@ -65,4 +65,9 @@ public class ViewerNodeService implements NodeService {
 		});
 	}
 
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
+	}
+
 }

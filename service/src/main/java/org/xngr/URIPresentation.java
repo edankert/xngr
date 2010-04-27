@@ -21,6 +21,7 @@
 package org.xngr;
 
 import java.net.URI;
+import java.util.Map;
 
 import javax.swing.Icon;
 
@@ -34,38 +35,47 @@ import javax.swing.Icon;
  */
 interface URIPresentation extends Presentation {
 	/**
-	 * The icon is normally used to identify the object type and state.
+	 * The icon is normally used to identify the uri type and state.
 	 * 
-	 * @param object
-	 *            the object to return the icon for. Note: the provided object
-	 *            should not be modified.
+	 * @param uri
+	 *            the URI to return the icon for.
 	 * 
-	 * @return the icon for the object.
+	 * @return the icon for the uri.
 	 */
 	public Icon getIcon(URI uri);
 
 	/**
-	 * The name is normally used to (uniquely) identify the object in a view.
+	 * The name is normally used to (uniquely) identify the uri in a view.
 	 * 
-	 * @param object
-	 *            the object to return the name for. Note: the provided object
-	 *            should not be modified.
+	 * @param uri
+	 *            the URI to return the name for.
 	 * 
-	 * @return the name for the object.
+	 * @return the name for the uri.
 	 */
 	public String getName(URI uri);
 
 	/**
 	 * The description is normally used to provide more information for the
-	 * object or the nature of the object, this information is generally not
+	 * uri or the nature of the uri, this information is generally not
 	 * readily available but will appear after a user-action, like moving the
-	 * mouse over a representation of the object, for instance as a tool-tip
+	 * mouse over a representation of the uri, for instance as a tool-tip
 	 * 
-	 * @param object
-	 *            the object to return the description for. Note: the provided
-	 *            object should not be modified.
+	 * @param uri
+	 *            the URI to return the description for.
 	 * 
-	 * @return the description for the object.
+	 * @return the description for the uri.
 	 */
 	public String getDescription(URI uri);
+	
+	/**
+	 * Specify application specific properties associated with the uri. For instance 
+	 * an application could provide functionality which uses a different size icon, 
+	 * or a different type of description, etc for a URI.
+	 * 
+	 * @param uri
+	 *            the URI to return the properties for.
+	 * 
+	 * @return the properties associated with the URI, null is allowed.
+	 */
+	public Map<String, Object> getProperties(URI uri);
 }

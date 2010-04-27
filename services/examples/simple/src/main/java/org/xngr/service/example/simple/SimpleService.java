@@ -82,4 +82,9 @@ public class SimpleService implements NodeService {
 	public String getName() {
 		return "Simple Service";
 	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
+	}
 }

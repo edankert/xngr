@@ -66,11 +66,7 @@ public class SystemService implements FileService {
 		String os = System.getProperty("os.name").toLowerCase();
 
 		if (os.indexOf("windows") > -1) {
-			if ((os.indexOf("nt") > -1) || (os.indexOf("2000") > -1) || (os.indexOf("xp") > -1) || (os.indexOf("vista") > -1)) {
-				command = "cmd.exe /c";
-			} else {
-				command = "command.com /c";
-			}
+			command = "cmd.exe /c";
 		}
 		
 		if (uri.getScheme() == null || "file".equals(uri.getScheme())) {
@@ -144,5 +140,10 @@ public class SystemService implements FileService {
 				e.printStackTrace();
 			}
 		}
+	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
 	}
 }

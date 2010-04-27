@@ -19,7 +19,6 @@ import javax.xml.xpath.XPathFactory;
 import junit.framework.TestCase;
 
 import org.bounce.xml.NamespaceContextMap;
-import org.osgi.framework.ServiceEvent;
 import org.w3c.dom.CharacterData;
 import org.w3c.dom.Node;
 import org.w3c.dom.ProcessingInstruction;
@@ -680,6 +679,12 @@ public class NodeContextTest extends TestCase {
 		public void open(Node node, Map<String, String> arguments) {
 			value = markers.get(0).getName(node);
 		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaElementMarker implements NodeMarker {
@@ -727,6 +732,12 @@ public class NodeContextTest extends TestCase {
 		}
 
 		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			// TODO Auto-generated method stub
 			return null;
 		}
@@ -780,6 +791,12 @@ public class NodeContextTest extends TestCase {
 			// TODO Auto-generated method stub
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaAttributeMarker implements NodeMarker {
@@ -823,6 +840,12 @@ public class NodeContextTest extends TestCase {
 			return null;
 		}
 
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
 	}
 
 	private static class SchemaTextMarker implements NodeMarker {
@@ -862,6 +885,12 @@ public class NodeContextTest extends TestCase {
 		}
 
 		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			// TODO Auto-generated method stub
 			return null;
 		}
@@ -911,6 +940,12 @@ public class NodeContextTest extends TestCase {
 			// TODO Auto-generated method stub
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaPIMarker implements NodeMarker {
@@ -954,6 +989,12 @@ public class NodeContextTest extends TestCase {
 		}
 
 		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			// TODO Auto-generated method stub
 			return null;
 		}
@@ -1003,6 +1044,12 @@ public class NodeContextTest extends TestCase {
 			// TODO Auto-generated method stub
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaAllPIMarker implements NodeMarker {
@@ -1046,6 +1093,12 @@ public class NodeContextTest extends TestCase {
 		}
 
 		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			// TODO Auto-generated method stub
 			return null;
 		}

@@ -440,6 +440,10 @@ public class Explorer extends View {
 		MenuUtilities.alignMenu(editMenu);
 	}
 
+	void focusGained() {
+		System.out.println("Focus Gained !!!");
+	}
+
 	private JToolBar createToolBar() {
 		JToolBar toolbar = new JToolBar();
 		toolbar.setFloatable(false);
@@ -488,4 +492,32 @@ public class Explorer extends View {
 			super.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		}
 	}
+	/**
+	 * Update Events:
+	 * [1] User generated refresh on a specific node:
+	 *     Results in:
+	 *     - checking if node changed, if so reloading the contents:
+	 *       - changed from file to document
+	 *       - changed from document to file
+	 *       - file changed
+	 *       - document changed
+	 *         - update the nodes
+	 *           - update changed nodes,
+	 *           - remove removed nodes,
+	 *           - add added nodes.
+	 * [2] Document or File Marker added
+	 *     - update document or file node
+	 * [2] Document or File Marker removed
+	 *     - update document or file node
+	 * [5] Node Marker added
+	 *     - re-build node tree.
+     *     - update the nodes
+     *       - update changed nodes (nodes should be the same ==),
+     *       - add added nodes.
+	 * [6] Node Marker removed
+	 *     - re-build node tree.
+     *     - update the nodes
+     *       - update changed nodes (nodes should be the same ==),
+     *       - remove removed nodes.
+	 */
 }

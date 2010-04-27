@@ -156,7 +156,13 @@ public class NodeContext extends ServiceContext {
 	 *            the arguments
 	 */
 	public void open(NodeService service, Map<String, String> arguments) {
-		service.open(getNode(context.newDocument(), node), arguments);
+		Node n = getNode(context.newDocument(), node);
+		
+		if (n != null) {
+			service.open(n, arguments);
+		} else {
+			System.err.println("Unable to find node: "+node.toString());
+		}
 	}
 
 	/**
@@ -232,12 +238,25 @@ public class NodeContext extends ServiceContext {
 		fireMarkersChanged(marker, type);
 	}
 
-	private static Node getNode(Document document, Node node) {
+	/**
+	 * Utility method to return the equivalent node contained in 
+	 * the document for the node provided.
+	 * 
+	 * @param document the document to get the equivalent node from.
+	 * @param node the node to get the equivalent node for.
+	 * 
+	 * @return the equivalent node or null.
+	 */
+	public static Node getNode(Document document, Node node) {
 		List<Node> path = getPath(node);
 		Node n2 = document;
 
 		for (Node n1 : path) {
 			n2 = getNode(n1, n2);
+			
+			if (n2 == null) {
+				break;
+			}
 		}
 
 		return n2;
@@ -254,22 +273,40 @@ public class NodeContext extends ServiceContext {
 			}
 
 			if (nodes != null) {
-				return nodes.item(getIndex((Element) node1));
+				int index = getIndex((Element) node1);
+				if (nodes.getLength() > index) {
+					return nodes.item(index);
+				}
 			}
 		} else if (node1 instanceof Attr) {
 			return ((Element)node2).getAttributeNodeNS(node1.getNamespaceURI(), node1.getLocalName());
 		} else if (node1 instanceof Text) {
 			List<Text> texts = getTextNodes(node2);
-			return texts.get(getIndex((Text) node1));
+			int index = getIndex((Text) node1);
+			
+			if (texts.size() > index) {
+				return texts.get(index);
+			}
 		} else if (node1 instanceof Comment) {
 			List<Comment> comments = getCommentNodes(node2);
-			return comments.get(getIndex((Comment) node1));
+			int index = getIndex((Comment) node1);
+
+			if (comments.size() > index) {
+				return comments.get(index);
+			}
 		} else if (node1 instanceof ProcessingInstruction) {
 			List<ProcessingInstruction> pis = getProcessingInstructionNodes(node2);
-			return pis.get(getIndex((ProcessingInstruction) node1));
+
+			int index = getIndex((ProcessingInstruction) node1);
+			
+			if (pis.size() > index) {
+				return pis.get(index);
+			}
+		} else if (node1 instanceof Document) {
+			return node2;
 		}
 
-		return node2;
+		return null;
 	}
 
 	private static int getIndex(Element element) {

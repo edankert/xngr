@@ -81,7 +81,6 @@ import javax.swing.undo.UndoManager;
 
 import org.bounce.event.PopupListener;
 import org.bounce.text.ScrollableEditorPanel;
-import org.bounce.text.xml.XMLDocument;
 import org.bounce.text.xml.XMLEditorKit;
 import org.bounce.util.URIUtils;
 import org.w3c.dom.Document;
@@ -140,10 +139,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 		undoManager.setLimit(100);
 
 		editor = new XmlEditor();
-		XMLEditorKit kit = new XMLEditorKit(true);
-
-		// Set the wrapping style.
-		kit.setWrapStyleWord(true);
+		XMLEditorKit kit = new XMLEditorKit();
 
 		editor.setEditorKit(kit);
 
@@ -731,7 +727,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 		int end = Math.max(editor.getSelectionStart(), editor.getSelectionEnd());
 		;
 
-		XMLDocument document = (XMLDocument) editor.getDocument();
+		javax.swing.text.Document document = (javax.swing.text.Document) editor.getDocument();
 		Element root = document.getDefaultRootElement();
 		int startElementIndex = root.getElementIndex(start);
 		int endElementIndex = root.getElementIndex(end > start ? end - 1 : end);
@@ -772,7 +768,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 
 		if (tab) {
 			if (start != end) {
-				XMLDocument document = (XMLDocument) editor.getDocument();
+				javax.swing.text.Document document = (javax.swing.text.Document) editor.getDocument();
 				Element root = document.getDefaultRootElement();
 				int startElementIndex = root.getElementIndex(start);
 				int endElementIndex = root.getElementIndex(end);
@@ -794,7 +790,7 @@ public class Editor extends JFrame implements CaretListener, UndoableEditListene
 				editor.replaceSelection(getTabString());
 			}
 		} else {
-			XMLDocument document = (XMLDocument) editor.getDocument();
+			javax.swing.text.Document document = (javax.swing.text.Document) editor.getDocument();
 			Element root = document.getDefaultRootElement();
 			int startElementIndex = root.getElementIndex(start);
 			int endElementIndex = root.getElementIndex(end > start ? end - 1 : end);

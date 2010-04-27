@@ -189,20 +189,27 @@ public class SVGService implements DocumentService {
 
 		@Override
 		public String getDescription(URI uri) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public Icon getIcon(URI uri) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public String getName(URI uri) {
-			// TODO Auto-generated method stub
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			return null;
+		}
+	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
 	}
 }

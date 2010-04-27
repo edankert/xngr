@@ -21,6 +21,8 @@
 package org.xngr.explorer;
 
 import java.awt.Component;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -136,6 +138,14 @@ public class DirectoryPanel extends TreePanel {
 					refreshSelectedNode();
 				}
 			}
+		});
+		
+		getTree().addFocusListener(new FocusListener() {
+			public void focusGained(FocusEvent e) {
+				DirectoryPanel.this.explorer.focusGained();
+			}
+
+			public void focusLost(FocusEvent e) {}
 		});
 	}
 

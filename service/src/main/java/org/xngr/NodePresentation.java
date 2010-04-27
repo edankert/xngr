@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.Map;
+
 import javax.swing.Icon;
 
 import org.w3c.dom.Node;
@@ -66,4 +68,17 @@ interface NodePresentation extends Presentation {
 	 * @return the description for the node.
 	 */
 	public String getDescription(Node node);
+	
+	/**
+	 * Specify application specific properties associated with the node. For instance 
+	 * an application could provide functionality which uses a different size icon, 
+	 * or a different type of description, etc for the Node.
+	 * 
+	 * @param node
+	 *            the node to return the properties for. 
+	 *            Note: the provided node should not be modified.
+	 * 
+	 * @return the properties associated with the node, null is allowed.
+	 */
+	public Map<String, Object> getProperties(Node node);
 }

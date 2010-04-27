@@ -31,6 +31,8 @@ import org.xngr.FileMarker;
 import org.xngr.FileService;
 import org.xngr.URIService;
 import org.xngr.context.DocumentContext;
+import org.xngr.context.DocumentContextListener;
+import org.xngr.context.NodeContextsChangedEvent;
 import org.xngr.explorer.action.DefaultAction;
 
 /**
@@ -39,7 +41,7 @@ import org.xngr.explorer.action.DefaultAction;
  * @version	$Revision$, $Date$
  * @author Edwin Dankert <edankert@gmail.com>
  */
-public class DocumentTreeNode extends FileTreeNode {
+public class DocumentTreeNode extends FileTreeNode implements DocumentContextListener {
 	private static final long serialVersionUID = 8675799494872099543L;
 	
 	private DocumentContext context = null;
@@ -62,6 +64,23 @@ public class DocumentTreeNode extends FileTreeNode {
 	 */	
 	public DocumentContext getDocumentContext() {
 		return context;
+	}
+
+	/** 
+	 * Set the document context for this node.
+	 */
+	public void setDocumentContext(DocumentContext context) {
+		if (this.context != null) {
+			this.context.removeDocumentContextListener(this);
+		}
+		
+		this.context = context;
+
+		if (this.context != null) {
+			this.context.addDocumentContextListener(this);
+		}
+		
+		fireNodeChanged();
 	}
 
 	/**
@@ -192,5 +211,11 @@ public class DocumentTreeNode extends FileTreeNode {
 	@Override
 	public boolean isLeaf() {
 		return context.getNodeMarkers().size() == 0;
+	}
+
+	public void nodeContextsChanged(NodeContextsChangedEvent event) {
+		if (event.getType() == NodeContextsChangedEvent.Type.ADDED) {
+			fireNodeChildrenChanged();
+		}
 	}
 } 

@@ -10,10 +10,14 @@ import javax.swing.Icon;
 import org.bounce.image.ImageUtilities;
 import org.xngr.FileMarker;
 import org.xngr.FileService;
+import org.xngr.context.ActionsChangedEvent;
 import org.xngr.context.FileContext;
+import org.xngr.context.MarkersChangedEvent;
+import org.xngr.context.ServiceContextListener;
+import org.xngr.context.ServicesChangedEvent;
 import org.xngr.explorer.action.DefaultAction;
 
-class FileTreeNode extends AbstractFileTreeNode {
+class FileTreeNode extends AbstractFileTreeNode implements ServiceContextListener {
 	private static final long serialVersionUID = 3717042738151403601L;
 
 	private FileContext context = null;
@@ -23,7 +27,7 @@ class FileTreeNode extends AbstractFileTreeNode {
 
 		this.context = context;
 	}
-
+	
 	/**
 	 * Gets the default icon for this node.
 	 * 
@@ -119,10 +123,41 @@ class FileTreeNode extends AbstractFileTreeNode {
 		return description;
 	}
 
+	/** 
+	 * Set the file Context for this node and fires a node changes event.
+	 */
+	public void setFileContext(FileContext context) {
+		if (this.context != null) {
+			this.context.removeServiceContextListener(this);
+		}
+		
+		this.context = context;
+
+		if (this.context != null) {
+			this.context.addServiceContextListener(this);
+		}
+
+		fireNodeChanged();
+	}
+
 	/**
 	 * @return the context for this node.
 	 */
 	public FileContext getFileContext() {
 		return context;
+	}
+
+	public void actionsChanged(ActionsChangedEvent event) {
+		// nothing to be done ...
+	}
+
+	public void markersChanged(MarkersChangedEvent event) {
+		// update the icon / text
+		fireNodeChanged();
+	}
+
+	public void servicesChanged(ServicesChangedEvent event) {
+		// update the icon / text
+		fireNodeChanged();
 	}
 }

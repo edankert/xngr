@@ -179,5 +179,14 @@ public class AddressService implements NodeService {
 
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			return null;
+		}
+	}
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
 	}
 }

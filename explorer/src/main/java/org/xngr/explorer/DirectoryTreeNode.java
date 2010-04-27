@@ -17,6 +17,13 @@ class DirectoryTreeNode extends AbstractFileTreeNode {
 		this.context = context;
 	}
 	
+	/** 
+	 * Set the directory Context for this node.
+	 */
+	public void setDirectoryContext(DirectoryContext context) {
+		this.context = context;
+	}
+
 	public DirectoryContext getDirectoryContext() {
 		return context;
 	}

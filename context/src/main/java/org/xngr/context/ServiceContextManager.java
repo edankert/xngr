@@ -109,7 +109,7 @@ public class ServiceContextManager {
 		actionTracker.open();
 	}
 
-	protected ServiceContextManager() {
+	public ServiceContextManager() {
 		factory = SAXParserFactory.newInstance();
 		factory.setValidating(false);
 		factory.setNamespaceAware(true);

@@ -162,5 +162,17 @@ public class AddressesService implements NodeService {
 		public String getName(Node node) {
 			return "Addresses";
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 } 

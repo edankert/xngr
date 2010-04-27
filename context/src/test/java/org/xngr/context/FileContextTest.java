@@ -4,31 +4,18 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import javax.xml.namespace.QName;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathExpression;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 
 import junit.framework.TestCase;
 
-import org.bounce.xml.NamespaceContextMap;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 import org.xngr.Action;
-import org.xngr.DocumentMarker;
-import org.xngr.DocumentService;
 import org.xngr.FileMarker;
 import org.xngr.FileService;
-import org.xngr.NodeMarker;
-import org.xngr.NodeService;
 import org.xngr.Service;
 
 public class FileContextTest extends TestCase {	
@@ -284,6 +271,12 @@ public class FileContextTest extends TestCase {
 			System.out.println("TxtFileServiceImpl.open("+object+")");
 			executed = "TxtFileServiceImpl.open("+object+", "+arguments+")";
 		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class TextFileServiceImpl2 extends TextFileServiceImpl {
@@ -329,6 +322,12 @@ public class FileContextTest extends TestCase {
 		public String getFileExtension() {
 			return "txt";
 		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class TextFileMarker2 extends TextFileMarker {
@@ -372,6 +371,12 @@ public class FileContextTest extends TestCase {
 		@Override
 		public String getFileExtension() {
 			return "xsd";
+		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
 		}
 	}
 

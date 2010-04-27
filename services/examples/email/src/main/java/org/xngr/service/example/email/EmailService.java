@@ -122,19 +122,16 @@ public class EmailService implements NodeService {
 		
 		@Override
 		public String getDescription(Node node) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public Icon getIcon(Node node) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public String getName(Node node) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
@@ -161,5 +158,15 @@ public class EmailService implements NodeService {
 
 			return expression;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			return null;
+		}
+	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		return null;
 	}
 }

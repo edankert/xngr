@@ -12,14 +12,12 @@ import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
+import junit.framework.TestCase;
+
 import org.xngr.Action;
 import org.xngr.DirectoryMarker;
 import org.xngr.DirectoryService;
-import org.xngr.FileMarker;
-import org.xngr.FileService;
 import org.xngr.Service;
-
-import junit.framework.TestCase;
 
 public class DirectoryContextTest extends TestCase {
     public void testDirectoryMarkers() throws IOException, URISyntaxException {
@@ -284,6 +282,12 @@ public class DirectoryContextTest extends TestCase {
 			System.out.println("TestDirectoryServiceImpl.open("+object+")");
 			executed = "TestDirectoryServiceImpl.open("+object+", "+arguments+")";
 		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class TestDirectoryServiceImpl2 extends TestDirectoryServiceImpl {
@@ -332,6 +336,12 @@ public class DirectoryContextTest extends TestCase {
 			System.out.println(dir.substring(dir.lastIndexOf("/")));
 			return dir.substring(dir.lastIndexOf("/") + 1);
 		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class TestDirectoryMarker2 extends TestDirectoryMarker {
@@ -377,6 +387,12 @@ public class DirectoryContextTest extends TestCase {
 			String dir = System.getProperty("java.io.tmpdir");
 			dir = dir.replace('\\', '/');
 			return dir.substring(dir.lastIndexOf("/") + 1);
+		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
 		}
 	}
 

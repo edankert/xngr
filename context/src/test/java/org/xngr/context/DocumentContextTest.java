@@ -20,7 +20,6 @@ import javax.xml.xpath.XPathFactory;
 import junit.framework.TestCase;
 
 import org.bounce.xml.NamespaceContextMap;
-import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xngr.Action;
 import org.xngr.DocumentMarker;
@@ -28,7 +27,6 @@ import org.xngr.DocumentService;
 import org.xngr.FileMarker;
 import org.xngr.FileService;
 import org.xngr.NodeMarker;
-import org.xngr.NodeService;
 import org.xngr.Service;
 
 public class DocumentContextTest extends TestCase {	
@@ -398,6 +396,12 @@ public class DocumentContextTest extends TestCase {
 			System.out.println("SchemaDocumentServiceImpl.open("+object+")");
 			executed = "SchemaDocumentServiceImpl.open("+object+", "+arguments+")";
 		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaDocumentServiceImpl2 extends SchemaDocumentServiceImpl {
@@ -455,6 +459,12 @@ public class DocumentContextTest extends TestCase {
 		public List<FileMarker> getMarkers() {
 			return markers;
 		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaDocumentMarker implements DocumentMarker {
@@ -482,6 +492,12 @@ public class DocumentContextTest extends TestCase {
 		public String getName(URI uri) {
 			return "Schema document marker name";
 		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaFileMarker implements FileMarker {
@@ -508,6 +524,12 @@ public class DocumentContextTest extends TestCase {
 		@Override
 		public String getFileExtension() {
 			return "xsd";
+		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
+			// TODO Auto-generated method stub
+			return null;
 		}
 	}
 
@@ -578,6 +600,12 @@ public class DocumentContextTest extends TestCase {
 			// TODO Auto-generated method stub
 			return null;
 		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
 	}
 
 	private static class SchemaAttributeMarker implements NodeMarker {
@@ -625,6 +653,12 @@ public class DocumentContextTest extends TestCase {
 		}
 
 		public ImageIcon getIcon(Node node) {
+			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			// TODO Auto-generated method stub
 			return null;
 		}

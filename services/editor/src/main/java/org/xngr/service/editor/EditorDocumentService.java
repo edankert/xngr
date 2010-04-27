@@ -87,4 +87,10 @@ public class EditorDocumentService implements DocumentService {
 			}
 		});
 	}
+
+	@Override
+	public Map<String, Object> getProperties() {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

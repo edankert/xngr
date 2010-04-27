@@ -13,6 +13,8 @@ abstract class AbstractFileTreeNode extends ExplorerTreeNode {
 	
 	protected static final FileSystemView FILE_SYSTEM_VIEW = FileSystemView.getFileSystemView();
 
+	protected long lastModified;
+	
 	protected File file;
 	protected Icon icon;
     protected String name;
@@ -20,9 +22,21 @@ abstract class AbstractFileTreeNode extends ExplorerTreeNode {
 	public AbstractFileTreeNode(File file) {
     	super(file);
 
+    	this.lastModified = file.lastModified();
+
     	this.file = file;
     }
     
+	public void resetModified() {
+		this.lastModified = file.lastModified();
+    }
+
+	public void setFile(File file) {
+		this.lastModified = file.lastModified();
+
+    	this.file = file;
+    }
+
 	public boolean equals(Object obj) {
         if (this == obj) {
             return true;
@@ -76,5 +90,9 @@ abstract class AbstractFileTreeNode extends ExplorerTreeNode {
 	@Override
 	public String getDescription() {
 		return null;
+	}
+	
+	public boolean isModified() {
+		return lastModified != file.lastModified();
 	}
 }

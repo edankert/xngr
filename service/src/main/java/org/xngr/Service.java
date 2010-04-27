@@ -20,6 +20,8 @@
  */
 package org.xngr;
 
+import java.util.Map;
+
 import javax.swing.Icon;
 
 /**
@@ -72,4 +74,14 @@ public interface Service {
 	 *         process!
 	 */
 	public boolean close();
+	
+	/**
+	 * Specify properties associated with the service. For instance an application 
+	 * could provide a property which specifies a different size icon, different 
+	 * type of description, etc ...
+	 * 
+	 * @return the properties to associate the service with application specific
+	 *         functionality, null is allowed.
+	 */
+	public Map<String, Object> getProperties();
 }

@@ -153,7 +153,6 @@ public class Main {
 	private static class DocumentServiceImpl implements DocumentService {
 
 		public boolean close() {
-			// TODO Auto-generated method stub
 			return false;
 		}
 
@@ -166,7 +165,6 @@ public class Main {
 		}
 
 		public ImageIcon getIcon() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
@@ -180,7 +178,11 @@ public class Main {
 
 		@Override
 		public List<DocumentMarker> getMarkers() {
-			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties() {
 			return null;
 		}
 	}
@@ -198,7 +200,6 @@ public class Main {
 		}
 
 		public boolean close() {
-			// TODO Auto-generated method stub
 			return false;
 		}
 
@@ -207,7 +208,6 @@ public class Main {
 		}
 
 		public ImageIcon getIcon() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
@@ -221,6 +221,11 @@ public class Main {
 
 		public void open(URI object, Map<String, String> arguments) {
 			System.out.println("SchemaDocumentServiceImpl.open("+object+")");
+		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			return null;
 		}
 	}
 
@@ -237,19 +242,21 @@ public class Main {
 
 		@Override
 		public String getDescription(URI uri) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public Icon getIcon(URI uri) {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		@Override
 		public String getName(URI uri) {
-			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(URI uri) {
 			return null;
 		}
 	}
@@ -268,7 +275,6 @@ public class Main {
 		}
 
 		public boolean close() {
-			// TODO Auto-generated method stub
 			return false;
 		}
 
@@ -277,17 +283,14 @@ public class Main {
 		}
 
 		public String getDescription() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public ImageIcon getIcon() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public String getName() {
-			// TODO Auto-generated method stub
 			return "Schema Element Viewer";
 		}
 
@@ -307,6 +310,11 @@ public class Main {
 			attribute = node.getAttributes().getNamedItem("ref");
  			
 			return "Element: ref = "+attribute.getTextContent();
+		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			return null;
 		}
 	}
 
@@ -355,7 +363,11 @@ public class Main {
 		}
 
 		public ImageIcon getIcon(Node node) {
-			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			return null;
 		}
 	}
@@ -374,7 +386,6 @@ public class Main {
 		}
 
 		public boolean close() {
-			// TODO Auto-generated method stub
 			return false;
 		}
 
@@ -383,22 +394,24 @@ public class Main {
 		}
 
 		public String getDescription() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public ImageIcon getIcon() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public String getName() {
-			// TODO Auto-generated method stub
 			return "Schema Attribute Viewer";
 		}
 
 		public void open(Node object, Map<String, String> arguments) {
 			System.out.println("SchemaAttributeServiceImpl.open("+object+")");
+		}
+
+		@Override
+		public Map<String, Object> getProperties() {
+			return null;
 		}
 		
 	}
@@ -448,7 +461,11 @@ public class Main {
 		}
 
 		public ImageIcon getIcon(Node node) {
-			// TODO Auto-generated method stub
+			return null;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
 			return null;
 		}
 
@@ -482,37 +499,30 @@ public class Main {
 		}
 
 		public Map<String, String> getArguments() {
-			// TODO Auto-generated method stub
 			return arguments;
 		}
 
 		public String getDescription() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public Icon getIcon() {
-			// TODO Auto-generated method stub
 			return null;
 		}
 
 		public String getIdentifier() {
-			// TODO Auto-generated method stub
 			return "org.xngr.service."+getName();
 		}
 
 		public String getName() {
-			// TODO Auto-generated method stub
 			return name;
 		}
 
 		public Map<String, Object> getProperties() {
-			// TODO Auto-generated method stub
 			return properties;
 		}
 
 		public Service getService() {
-			// TODO Auto-generated method stub
 			return service;
 		}
 	}
@@ -560,6 +570,11 @@ public class Main {
 
 		public ImageIcon getIcon(Node node) {
 			return icon;
+		}
+
+		@Override
+		public Map<String, Object> getProperties(Node node) {
+			return null;
 		}
 
 	}
